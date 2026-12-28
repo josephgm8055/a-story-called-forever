@@ -22,12 +22,12 @@ export const weddingConfig = {
 
   couple: {
     brideDisplayName: {
-      value: "[BRIDE_DISPLAY_NAME]",
+      value: "[Bride Name]",
       isPlaceholder: true,
       note: "Replace with bride's preferred display name.",
     },
     groomDisplayName: {
-      value: "[GROOM_DISPLAY_NAME]",
+      value: "[Groom Name]",
       isPlaceholder: true,
       note: "Replace with groom's preferred display name.",
     },
@@ -37,12 +37,12 @@ export const weddingConfig = {
       note: "Replace with the couple's two-letter monogram.",
     },
     brideParents: {
-      value: "[BRIDE_PARENTS_AND_HOUSE_NAME]",
+      value: "[Bride's Parents & House Name]",
       isPlaceholder: true,
       note: "Optional parents and Tharavad / parish origin.",
     },
     groomParents: {
-      value: "[GROOM_PARENTS_AND_HOUSE_NAME]",
+      value: "[Groom's Parents & House Name]",
       isPlaceholder: true,
       note: "Optional parents and Tharavad / parish origin.",
     },
@@ -50,65 +50,124 @@ export const weddingConfig = {
 
   weddingSummary: {
     dateLabel: {
-      value: "[WEDDING_DATE_IST]",
+      value: "Date To Be Announced",
       isPlaceholder: true,
       note: "ISO UTC timestamp and display date configured in Supabase.",
     },
     parishLocation: {
-      value: "[PARISH_CHURCH_NAME · CITY, KERALA]",
+      value: "[Parish Church Name · Kerala]",
       isPlaceholder: true,
       note: "Confirmed church name, diocese (optional), and city.",
     },
     scripturePlaceholder: {
-      value: "[PREFERRED_SCRIPTURE_VERSE_AND_REFERENCE]",
+      value: "[Preferred Scripture Verse & Reference]",
       isPlaceholder: true,
       note: "Supply your chosen liturgical verse and translation.",
     },
     malayalamGreeting: {
-      value: "[OPTIONAL_MALAYALAM_LITURGICAL_GREETING]",
+      value: "സ്നേഹം എന്നെന്നും നിലനിൽക്കുന്നു",
       isPlaceholder: true,
-      note: "Toggle off if English-only copy is preferred.",
+      note: "Illustrative Malayalam line ('Love endures forever') — confirm or toggle off.",
+    },
+    malayalamTranslation: {
+      value: "Illustrative phrase — replace with your chosen liturgical Malayalam blessing.",
+      isPlaceholder: true,
+      note: "Caption clarifying this is replaceable sample liturgical phrasing.",
     },
   } satisfies Record<string, PlaceholderField<string>>,
+
+  media: {
+    heroPortrait: {
+      src: "/images/hero-couple-portrait.jpg",
+      alt: "Back-view editorial illustration of a Kerala Christian bride and groom beneath a heritage parish church arch",
+      isEditorialArtwork: true,
+    },
+    heroLandscape: {
+      src: "/images/hero-couple-landscape.jpg",
+      alt: "Wide editorial illustration of a Kerala Christian bride and groom walking hand in hand across a sunlit parish courtyard",
+      isEditorialArtwork: true,
+    },
+    stationeryStillLife: {
+      src: "/images/stationery-still-life.jpg",
+      alt: "Deckled ivory cotton envelope with gold wax seal, wedding bands, fresh Kerala jasmine, and olive leaves",
+      isEditorialArtwork: true,
+    },
+  },
+
+  audio: {
+    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables gentle ambient preview chord. */
+    voiceNoteUrl: null as string | null,
+    title: "Voice Invitation Preview",
+    speakerLabel: "Bride & Groom (Recording Pending)",
+    transcriptPlaceholder:
+      "[Your personal spoken invitation transcript will appear here once recorded. In preview mode, playback sounds a quiet ambient organ-inspired chord so you can test volume, pause, and accessibility controls without autoplay.]",
+  },
 
   ceremonySlots: [
     {
       slug: "betrothal",
       title: "Betrothal (Manassammatham)",
-      malayalamSubtitle: null,
+      malayalamSubtitle: "മനസ്സമ്മതം",
       eventType: "betrothal",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[BETROTHAL_PARISH_OR_VENUE]",
-      dressCodeNote: "[DRESS_CODE_TO_BE_CONFIRMED]",
-      etiquetteNote: "Include only if a separate betrothal ceremony is celebrated.",
+      venueLabel: "[Betrothal Parish or Venue]",
+      dressCodeNote: "[Modest traditional or formal attire]",
+      etiquetteNote:
+        "Include this slot only if a separate betrothal ceremony is celebrated before the wedding day.",
       isPlaceholder: true,
     },
     {
       slug: "holy-matrimony",
       title: "Holy Matrimony (Syro-Malabar Qurbana)",
-      malayalamSubtitle: null,
+      malayalamSubtitle: "വിവാഹ ആശീർവ്വാദം",
       eventType: "holy_matrimony",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[PARISH_CHURCH_NAME]",
-      dressCodeNote: "[MODEST_CHURCH_ATTIRE_GUIDANCE]",
-      etiquetteNote: "Minnukettu, Manthrakodi, and liturgical photography notes go here.",
+      venueLabel: "[Parish Church Name, Kerala]",
+      dressCodeNote: "[Modest church attire — Kerala Kasavu or formal]",
+      etiquetteNote:
+        "Sacrament of Holy Matrimony featuring the blessing of the rings, Minnukettu, and Manthrakodi.",
       isPlaceholder: true,
     },
     {
       slug: "reception",
       title: "Wedding Reception",
-      malayalamSubtitle: null,
+      malayalamSubtitle: "സദ്യയും സ്വീകരണവും",
       eventType: "reception",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[RECEPTION_HALL_NAME]",
-      dressCodeNote: "[RECEPTION_ATTIRE_GUIDANCE]",
-      etiquetteNote: "Seating, parking, and dining schedule notes go here.",
+      venueLabel: "[Reception Hall Name]",
+      dressCodeNote: "[Evening formal or festive Kerala attire]",
+      etiquetteNote:
+        "Dining schedule, parking access, and family celebration notes will be confirmed here.",
       isPlaceholder: true,
     },
   ] satisfies readonly CeremonySlotConfig[],
+
+  storyChaptersPreview: [
+    {
+      chapter: "Chapter I",
+      dateLabel: "[First Meeting Date]",
+      title: "Where paths first crossed",
+      location: "[City / Parish]",
+      body: "[Replace this chapter with the true story of how you met — a quiet memory, a shared prayer, or a conversation that lingered.]",
+    },
+    {
+      chapter: "Chapter II",
+      dateLabel: "[Season & Year]",
+      title: "Growing in grace & friendship",
+      location: "[City / Region]",
+      body: "[Share the moments, journeys, and family blessings that shaped your bond and led you closer together.]",
+    },
+    {
+      chapter: "Chapter III",
+      dateLabel: "[Proposal / Engagement Date]",
+      title: "A promise before God and family",
+      location: "[Location]",
+      body: "[Tell loved ones about the engagement or the moment both families gathered to bless your future together.]",
+    },
+  ] as const,
 
   features: {
     aiPortraitStudioEnabled: false,
@@ -157,7 +216,7 @@ export const editorialColorTokens: readonly EditorialDesignToken[] = [
   {
     name: "Obsidian Olive",
     cssVar: "--color-obsidian",
-    hex: "#1B1C19",
+    hex: "#181916",
     role: "Dark cinematic staging & primary editorial ink",
     contrastNote: "Used for envelope stage, hero scrim & finale.",
   },
@@ -168,28 +227,32 @@ export const deliveryRoadmap: readonly PhaseRoadmapItem[] = [
     phase: "Phase 0",
     title: "Foundation & Design System",
     status: "current",
-    summary: "Next.js 16, strict TypeScript, Tailwind v4 tokens, motifs, UI primitives, and Supabase wiring.",
+    summary:
+      "Next.js 16, strict TypeScript, Tailwind v4 tokens, motifs, UI primitives, and Supabase wiring.",
     features: ["App Shell", "Design Tokens", "Christian Motifs", "CI & Tests"],
   },
   {
     phase: "Phase 1",
     title: "Database, Auth & Security Core",
     status: "next",
-    summary: "PostgreSQL migrations, RLS policies, storage quarantine buckets, rate limits, and admin MFA.",
+    summary:
+      "PostgreSQL migrations, RLS policies, storage quarantine buckets, rate limits, and admin MFA.",
     features: ["Supabase Schema", "RLS Policies", "Admin Auth", "Audit Logs"],
   },
   {
     phase: "Phase 2",
     title: "Core Editorial Invitation",
     status: "planned",
-    summary: "Envelope reveal, personalised links, hero, love story, illustrated map, schedule, and voice audio.",
+    summary:
+      "Envelope reveal, personalised links, hero, love story, illustrated map, schedule, and voice audio.",
     features: ["Envelope Opening", "Personalised Invite", "Illustrated Map", "Voice Invitation"],
   },
   {
     phase: "Phase 3",
     title: "Interactive Guest Flows",
     status: "planned",
-    summary: "Validated RSVP, pre-moderated blessings, curated gallery with uploads, and server-graded quiz.",
+    summary:
+      "Validated RSVP, pre-moderated blessings, curated gallery with uploads, and server-graded quiz.",
     features: ["RSVP", "Blessing Wall", "Wedding Gallery", "Couple Quiz"],
   },
   {
@@ -203,7 +266,8 @@ export const deliveryRoadmap: readonly PhaseRoadmapItem[] = [
     phase: "Phase 5–6",
     title: "Live Mode, Keepsakes & Launch",
     status: "planned",
-    summary: "Wedding-day live feed, sealed time capsule, budget-capped AI portrait studio, thank-you finale, QA.",
+    summary:
+      "Wedding-day live feed, sealed time capsule, budget-capped AI portrait studio, thank-you finale, QA.",
     features: ["Live Mode", "Time Capsule", "AI Portrait Studio", "Thank-You Finale"],
   },
 ] as const;

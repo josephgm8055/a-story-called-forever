@@ -7,6 +7,7 @@ interface SectionHeadingProps {
   description?: string;
   align?: "left" | "center";
   tone?: "light" | "dark";
+  as?: "h1" | "h2";
   showRule?: boolean;
   className?: string;
   id?: string;
@@ -18,6 +19,7 @@ export function SectionHeading({
   description,
   align = "center",
   tone = "light",
+  as: HeadingTag = "h2",
   showRule = true,
   className,
   id,
@@ -43,7 +45,7 @@ export function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <h2
+      <HeadingTag
         id={id}
         className={cn(
           "font-serif text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[-0.015em]",
@@ -51,7 +53,7 @@ export function SectionHeading({
         )}
       >
         {title}
-      </h2>
+      </HeadingTag>
       {showRule ? (
         <OliveRule
           tone={isDark ? "light" : "gold"}

@@ -4,7 +4,7 @@ import { buttonClasses } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <section className="paper-grain flex min-h-[68dvh] items-center justify-center px-5 py-20 text-center">
+    <section className="paper-grain flex min-h-[75dvh] items-center justify-center px-5 pb-20 pt-28 text-center">
       <div className="mx-auto flex max-w-xl flex-col items-center gap-5">
         <SyroMalabarCross size={32} className="text-gold-ink" />
         <p className="editorial-eyebrow text-gold-ink">404 — Page Not Found</p>

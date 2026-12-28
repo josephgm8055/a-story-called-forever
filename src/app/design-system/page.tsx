@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KeralaArchDivider } from "@/components/motifs/KeralaArchDivider";
 import { MonogramCrest } from "@/components/motifs/MonogramCrest";
 import { OliveRule } from "@/components/motifs/OliveRule";
+import { SanctuarySilhouetteFallback } from "@/components/motifs/SanctuarySilhouetteFallback";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
+import { WaxSealMedallion } from "@/components/motifs/WaxSealMedallion";
 import {
   Badge,
   Card,
@@ -43,7 +46,7 @@ export default function DesignSystemPage() {
   ] as const;
 
   return (
-    <div className="paper-grain">
+    <div className="paper-grain pt-16 sm:pt-[4.5rem]">
       {/* Header */}
       <section className="border-b border-linen/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 text-center">
@@ -134,28 +137,47 @@ export default function DesignSystemPage() {
             </div>
           </Card>
 
-          <Card tone="obsidian" className="flex flex-col items-center justify-center gap-8 text-center">
-            <p className="editorial-eyebrow text-gold-soft">Syro-Malabar Motifs</p>
-            <div className="flex flex-wrap items-center justify-center gap-8">
+          <Card tone="obsidian" className="flex flex-col items-center justify-center gap-7 text-center">
+            <p className="editorial-eyebrow text-gold-soft">Syro-Malabar Motifs &amp; Fallbacks</p>
+            <div className="flex flex-wrap items-end justify-center gap-7">
               <div className="flex flex-col items-center gap-3">
-                <SyroMalabarCross size={44} className="text-gold-soft" label="St. Thomas Cross motif" />
-                <span className="text-[0.68rem] uppercase tracking-[0.18em] text-ivory/65">
+                <div className="flex h-24 items-center justify-center">
+                  <SyroMalabarCross size={44} className="text-gold-soft" label="St. Thomas Cross motif" />
+                </div>
+                <span className="text-[0.65rem] uppercase tracking-[0.18em] text-ivory/65">
                   Mar Thoma Cross
                 </span>
               </div>
               <div className="flex flex-col items-center gap-3">
-                <MonogramCrest
-                  initials={weddingConfig.couple.monogramInitials.value}
-                  size="lg"
-                  tone="light"
-                  isPlaceholder
-                />
-                <span className="text-[0.68rem] uppercase tracking-[0.18em] text-ivory/65">
+                <div className="flex h-24 items-center justify-center">
+                  <MonogramCrest
+                    initials={weddingConfig.couple.monogramInitials.value}
+                    size="md"
+                    tone="light"
+                    isPlaceholder
+                  />
+                </div>
+                <span className="text-[0.65rem] uppercase tracking-[0.18em] text-ivory/65">
                   Monogram Crest
                 </span>
               </div>
+              <div className="flex flex-col items-center gap-3">
+                <div className="flex h-24 items-center justify-center">
+                  <WaxSealMedallion initials={weddingConfig.couple.monogramInitials.value} className="h-20 w-20 sm:h-20 sm:w-20" />
+                </div>
+                <span className="text-[0.65rem] uppercase tracking-[0.18em] text-ivory/65">
+                  Wax Seal
+                </span>
+              </div>
             </div>
-            <OliveRule tone="light" className="max-w-xs" />
+            <KeralaArchDivider className="max-w-xs text-gold-soft" />
+            <div className="w-full overflow-hidden rounded-[var(--radius-editorial)] border border-gold-soft/20">
+              <SanctuarySilhouetteFallback
+                label="Image fallback illustration"
+                tone="dark"
+                className="py-6"
+              />
+            </div>
           </Card>
         </div>
       </section>
