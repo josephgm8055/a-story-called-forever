@@ -10,6 +10,7 @@ import {
   listAdminGalleryItems,
   listAdminHouseholds,
 } from "@/lib/dal/admin";
+import { ensureCanonicalWeddingEvents } from "@/lib/dal/ensureEvents";
 import { getPublicSiteSettings, getPublicWeddingEvents } from "@/lib/dal/public";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,11 @@ export default async function AdminPage() {
 
   const canManageGuests = admin.role === "owner" || admin.role === "editor";
   const canViewAudit = admin.role === "owner";
+
+  // Self-heal missing Betrothal (Engagement) row so ceremony scoping always has all 3 real events.
+  if (canManageGuests) {
+    await ensureCanonicalWeddingEvents().catch(() => []);
+  }
 
   const [
     stats,

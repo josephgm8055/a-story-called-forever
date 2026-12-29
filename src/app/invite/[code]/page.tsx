@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { CinematicEnvelope } from "@/components/envelope/CinematicEnvelope";
 import { CoupleHero } from "@/components/hero/CoupleHero";
+import { InviteSideSync } from "@/components/invitation/InviteSideSync";
 import { PersonalisedInvitationSection } from "@/components/invitation/PersonalisedInvitationSection";
 import { MapTeaserSection } from "@/components/map/MapTeaserSection";
 import { CountdownScheduleSection } from "@/components/schedule/CountdownScheduleSection";
@@ -103,14 +104,17 @@ export default async function InvitePage({
 
   return (
     <>
+      <InviteSideSync side={invitation.side} />
       <CinematicEnvelope
         isVerified
         eventScope={eventScope}
+        side={invitation.side}
         initialSalutation={invitation.salutation}
         initialRelationshipLabel={sideLabel}
       />
       <CoupleHero
         eventScope={eventScope}
+        side={invitation.side}
         initialSalutation={invitation.salutation}
       />
       <PersonalisedInvitationSection
@@ -118,6 +122,7 @@ export default async function InvitePage({
         initialRelationshipLabel={sideLabel}
         verifiedMode
         eventScope={eventScope}
+        side={invitation.side}
       />
       <CountdownScheduleSection eventScope={eventScope} />
       <MapTeaserSection eventScope={eventScope} />

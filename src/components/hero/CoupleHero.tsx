@@ -13,6 +13,8 @@ import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { buttonClasses } from "@/components/ui/Button";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import { getCouplePresentation } from "@/lib/couple/presentation";
+import type { HouseholdSide } from "@/lib/dal/types";
 import type { InviteEventScope } from "@/types/domain";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -25,9 +27,11 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 export function CoupleHero({
   eventScope = "both",
   initialSalutation,
+  side = "mutual",
 }: {
   eventScope?: InviteEventScope;
   initialSalutation?: string;
+  side?: HouseholdSide;
 }) {
   const {
     envelopeState,
@@ -38,6 +42,7 @@ export function CoupleHero({
   } = useInvitationExperience();
 
   const displayedSalutation = initialSalutation?.trim() || guestSalutation;
+  const couple = getCouplePresentation(side);
 
   const [imageFailed, setImageFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -173,9 +178,9 @@ export function CoupleHero({
 
         <div data-hero-line className="flex flex-col items-center gap-1.5">
           <p className="flex flex-col items-center font-serif text-[clamp(1.45rem,3.6vw,2.2rem)] leading-tight tracking-[0.04em] text-ivory/95 sm:flex-row sm:gap-3">
-            <span className="whitespace-nowrap">{weddingConfig.couple.groomDisplayName.value}</span>
+            <span className="whitespace-nowrap">{couple.firstName}</span>
             <span className="font-serif text-lg italic text-gold-soft sm:text-[1em]">&amp;</span>
-            <span className="whitespace-nowrap">{weddingConfig.couple.brideDisplayName.value}</span>
+            <span className="whitespace-nowrap">{couple.secondName}</span>
           </p>
           <p className="text-xs uppercase tracking-[0.2em] text-ivory/85">
             {dateLine}

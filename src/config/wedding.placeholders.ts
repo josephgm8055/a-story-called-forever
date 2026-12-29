@@ -48,6 +48,8 @@ export const weddingConfig = {
     },
   } satisfies Record<string, PlaceholderField<string>>,
 
+  bestCompliments: ["Thomas George", "Seenamol Thomas"] as const,
+
   weddingSummary: {
     dateLabel: {
       value: "23 January 2027 · 11:00 AM",

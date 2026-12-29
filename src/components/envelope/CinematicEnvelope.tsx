@@ -12,6 +12,8 @@ import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { WaxSealMedallion } from "@/components/motifs/WaxSealMedallion";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import { getCouplePresentation } from "@/lib/couple/presentation";
+import type { HouseholdSide } from "@/lib/dal/types";
 import { cn } from "@/lib/utils/cn";
 import type { InviteEventScope } from "@/types/domain";
 
@@ -31,11 +33,13 @@ export function CinematicEnvelope({
   eventScope = "both",
   initialSalutation,
   initialRelationshipLabel,
+  side = "mutual",
 }: {
   isVerified?: boolean;
   eventScope?: InviteEventScope;
   initialSalutation?: string;
   initialRelationshipLabel?: string;
+  side?: HouseholdSide;
 }) {
   const {
     envelopeState,
@@ -50,6 +54,7 @@ export function CinematicEnvelope({
 
   const displayedSalutation = initialSalutation?.trim() || guestSalutation;
   const displayedRelationship = initialRelationshipLabel?.trim() || guestRelationshipLabel;
+  const couple = getCouplePresentation(side);
 
   const [introLoaded, setIntroLoaded] = useState(false);
   const [countdownSec, setCountdownSec] = useState(AUTO_OPEN_SECONDS);
@@ -460,9 +465,9 @@ export function CinematicEnvelope({
                   Together with their families
                 </p>
                 <p className="font-serif text-[1.12rem] leading-tight text-obsidian sm:text-[1.6rem]">
-                  {weddingConfig.couple.groomDisplayName.value}
+                  {couple.firstName}
                   <span className="mx-1.5 italic text-gold-ink">&amp;</span>
-                  {weddingConfig.couple.brideDisplayName.value}
+                  {couple.secondName}
                 </p>
                 <p className="mt-0.5 font-serif text-xs italic text-ink-muted sm:text-sm">
                   {displayedSalutation} · {displayedRelationship}
@@ -633,7 +638,7 @@ export function CinematicEnvelope({
                   !reducedMotion && !isOpening ? "seal-breathe" : "",
                 )}
               >
-                <WaxSealMedallion initials={weddingConfig.couple.monogramInitials.value} />
+                <WaxSealMedallion initials={couple.monogram} />
               </button>
             </div>
           </div>
@@ -655,7 +660,7 @@ export function CinematicEnvelope({
           </p>
           <div className="opacity-80">
             <MonogramCrest
-              initials={weddingConfig.couple.monogramInitials.value}
+              initials={couple.monogram}
               size="sm"
               tone="light"
             />
@@ -666,9 +671,7 @@ export function CinematicEnvelope({
       {/* Bottom subtle notice */}
       <p className="relative z-20 safe-pb text-center text-[0.68rem] tracking-[0.14em] text-ivory/50">
         {weddingConfig.brandTitle} ·{" "}
-        {isVerified
-          ? "Personalised Invitation"
-          : `${weddingConfig.couple.groomDisplayName.value} & ${weddingConfig.couple.brideDisplayName.value}`}
+        {isVerified ? "Personalised Invitation" : couple.pairLabel}
       </p>
     </div>
   );

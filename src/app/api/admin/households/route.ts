@@ -2,6 +2,10 @@ import { resolveRequestOrigin } from "@/lib/http/origin";
 import { logAuditEvent, requireAdmin } from "@/lib/auth/require-admin";
 import { listAdminHouseholds } from "@/lib/dal/admin";
 import {
+  ensureCanonicalWeddingEvents,
+  selectEventIdsForScope,
+} from "@/lib/dal/ensureEvents";
+import {
   handleAdminError,
   jsonError,
   jsonValidationError,
@@ -51,6 +55,19 @@ export async function POST(request: Request) {
     const tokenHint = getTokenHint(rawToken);
     const admin = createSupabaseAdminClient();
 
+    // Always ensure Betrothal + Holy Matrimony + Reception exist and map strictly by inviteScope.
+    const canonicalEvents = await ensureCanonicalWeddingEvents();
+    const scopedEventIds = selectEventIdsForScope(canonicalEvents, parsed.data.inviteScope);
+    const assignedEventIds = scopedEventIds.length > 0 ? scopedEventIds : parsed.data.eventIds;
+
+    if (assignedEventIds.length === 0) {
+      return jsonError(
+        "Unable to resolve ceremony events for the selected scope.",
+        400,
+        "EVENT_ASSIGN_FAILED",
+      );
+    }
+
     const { data: household, error: createErr } = await admin
       .from("households")
       .insert({
@@ -73,7 +90,7 @@ export async function POST(request: Request) {
       return jsonError("Unable to create household record.", 500, "DB_ERROR");
     }
 
-    const inviteRows = parsed.data.eventIds.map((eventId) => ({
+    const inviteRows = assignedEventIds.map((eventId) => ({
       household_id: household.id,
       event_id: eventId,
     }));
@@ -98,7 +115,7 @@ export async function POST(request: Request) {
       metadata: {
         side: parsed.data.side,
         maxSeats: parsed.data.maxSeats,
-        eventCount: parsed.data.eventIds.length,
+        eventCount: assignedEventIds.length,
         inviteScope: parsed.data.inviteScope,
         tokenHint,
       },

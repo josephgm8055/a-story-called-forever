@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 
+import type { HouseholdSide } from "@/lib/dal/types";
+
 export type EnvelopeState = "sealed" | "opening" | "revealed";
 
 interface InvitationExperienceContextValue {
@@ -31,6 +33,8 @@ interface InvitationExperienceContextValue {
   setIsAudioPlaying: (playing: boolean) => void;
   activeCeremonyTab: "engagement" | "wedding";
   setActiveCeremonyTab: (tab: "engagement" | "wedding") => void;
+  inviteSide: HouseholdSide;
+  setInviteSide: (side: HouseholdSide) => void;
 }
 
 const DEFAULT_SALUTATION = "Dear Honoured Guest";
@@ -90,6 +94,7 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
   const [audioDrawerOpen, setAudioDrawerOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [activeCeremonyTab, setActiveCeremonyTab] = useState<"engagement" | "wedding">("wedding");
+  const [inviteSide, setInviteSide] = useState<HouseholdSide>("mutual");
 
   // Sync reduced-motion flag to root DOM attribute for CSS media + toggle parity
   useEffect(() => {
@@ -150,6 +155,8 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       setIsAudioPlaying,
       activeCeremonyTab,
       setActiveCeremonyTab,
+      inviteSide,
+      setInviteSide,
     }),
     [
       envelopeState,
@@ -166,6 +173,7 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       audioDrawerOpen,
       isAudioPlaying,
       activeCeremonyTab,
+      inviteSide,
     ],
   );
 

@@ -62,12 +62,12 @@ export function AdminHouseholdsPanel({
       const ids = events
         .filter((e) => e.eventType === "betrothal" || e.slug.includes("betrothal") || e.slug.includes("engagement"))
         .map((e) => e.id);
-      if (ids.length > 0) setSelectedEvents(ids);
+      setSelectedEvents(ids);
     } else {
       const ids = events
         .filter((e) => e.eventType === "holy_matrimony" || e.eventType === "reception" || e.slug.includes("matrimony") || e.slug.includes("reception"))
         .map((e) => e.id);
-      if (ids.length > 0) setSelectedEvents(ids);
+      setSelectedEvents(ids);
     }
   };
 

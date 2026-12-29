@@ -8,12 +8,14 @@ import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { primaryNavItems } from "@/config/navigation";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import { getCouplePresentation } from "@/lib/couple/presentation";
 
 export function SiteFooter() {
   const pathname = usePathname();
   const router = useRouter();
-  const { replayEnvelope, setAudioDrawerOpen, reducedMotion, toggleReducedMotion } =
+  const { replayEnvelope, setAudioDrawerOpen, reducedMotion, toggleReducedMotion, inviteSide } =
     useInvitationExperience();
+  const couple = getCouplePresentation(inviteSide);
 
   const handleReplay = () => {
     const isHeroPage = pathname === "/" || pathname.startsWith("/invite/");
@@ -32,6 +34,17 @@ export function SiteFooter() {
           {weddingConfig.traditionLabel}
         </p>
         <OliveRule tone="light" className="max-w-xs" />
+
+        <div className="w-full max-w-sm rounded-[var(--radius-editorial)] border border-gold-soft/30 bg-obsidian-soft/55 px-6 py-4">
+          <p className="text-[0.6rem] uppercase tracking-[0.24em] text-gold-soft/85">
+            With Best Compliments From
+          </p>
+          <p className="mt-1.5 font-serif text-lg leading-snug text-ivory sm:text-xl">
+            {weddingConfig.bestCompliments[0]}
+            <span className="mx-2 italic text-gold-soft">&amp;</span>
+            {weddingConfig.bestCompliments[1]}
+          </p>
+        </div>
 
         <nav
           aria-label="Footer navigation"
@@ -81,8 +94,7 @@ export function SiteFooter() {
         </div>
 
         <p className="max-w-lg text-xs leading-relaxed text-ivory/70">
-          {weddingConfig.couple.groomDisplayName.value} &amp;{" "}
-          {weddingConfig.couple.brideDisplayName.value} ·{" "}
+          {couple.pairLabel} ·{" "}
           {weddingConfig.weddingSummary.bothDatesLabel.value} · St. Mary&apos;s Mount Church,
           Mannar &amp; St. Thomas Mount Church, Nambiyakulam.
         </p>

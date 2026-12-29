@@ -21,27 +21,40 @@ values (
 )
 on conflict (id) do nothing;
 
-insert into public.wedding_events (slug, title, subtitle, event_type, venue_name, venue_address, is_public, sort_order)
+insert into public.wedding_events (slug, title, subtitle, event_type, starts_at, venue_name, venue_address, is_public, sort_order)
 values
   (
-    'holy-matrimony',
-    'Holy Matrimony (Syro-Malabar Qurbana)',
-    'Kothanalloor Parish Ceremony',
-    'holy_matrimony',
-    'St. Thomas Mount Syro-Malabar Catholic Church',
-    'Kothanalloor, Kanakkary P.O., Kerala 686632',
+    'betrothal',
+    'Betrothal (Manassammatham)',
+    'Mannar Parish Ceremony · 12:00 Noon (Lunch at Parish Hall)',
+    'betrothal',
+    '2027-01-16T12:00:00+05:30',
+    'St. Mary''s Mount Syro-Malabar Church · Mannar',
+    'QFG9+C4F, Mannar, Poozhikol, Kerala 686604',
     true,
     1
   ),
   (
-    'reception',
-    'Wedding Reception',
-    'Parish Hall Celebration',
-    'reception',
-    'St. Thomas Mount Parish Hall',
-    'PG5M+8G4, Kothanalloor, Kanakkary, Kerala 686632',
+    'holy-matrimony',
+    'Holy Matrimony (Syro-Malabar Qurbana)',
+    'Nambiyakulam Parish Ceremony · 11:00 AM',
+    'holy_matrimony',
+    '2027-01-23T11:00:00+05:30',
+    'St. Thomas Mount Church · Nambiyakulam',
+    'Nambiyakulam, Kanakkary P.O., Kerala 686632',
     true,
     2
+  ),
+  (
+    'reception',
+    'Wedding Reception',
+    'Parish Hall Celebration · 1:00 PM',
+    'reception',
+    '2027-01-23T13:00:00+05:30',
+    'St. Thomas Mount Parish Hall · Nambiyakulam',
+    'PG5M+8G4, Nambiyakulam, Kanakkary, Kerala 686632',
+    true,
+    3
   )
 on conflict (slug) do nothing;
 
