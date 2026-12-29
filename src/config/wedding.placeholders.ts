@@ -48,7 +48,15 @@ export const weddingConfig = {
     },
   } satisfies Record<string, PlaceholderField<string>>,
 
-  bestCompliments: ["Thomas George", "Seenamol Thomas"] as const,
+  bestCompliments: {
+    groom: ["Thomas George", "Seenamol Thomas"] as const,
+    bride: [
+      "Sachin George Thomas",
+      "Prestymol James",
+      "Aiden Thomas Sachin",
+      "Adam Thomas Sachin",
+    ] as const,
+  },
 
   weddingSummary: {
     dateLabel: {
@@ -210,15 +218,6 @@ export const weddingConfig = {
     ],
   },
 
-  audio: {
-    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables uplifting instrumental background music. */
-    voiceNoteUrl: null as string | null,
-    title: "Background Music & Voice Invitation",
-    speakerLabel: "Joseph & Christymol",
-    transcriptPlaceholder:
-      "Our spoken invitation will appear here shortly. Enjoy a warm, uplifting instrumental melody in the meantime.",
-  },
-
   ceremonySlots: [
     {
       slug: "betrothal",
@@ -364,7 +363,7 @@ export const deliveryRoadmap: readonly PhaseRoadmapItem[] = [
     status: "planned",
     summary:
       "Envelope reveal, personalised links, hero, love story, illustrated map, schedule, and voice audio.",
-    features: ["Envelope Opening", "Personalised Invite", "Illustrated Map", "Voice Invitation"],
+    features: ["Envelope Opening", "Personalised Invite", "Illustrated Map", "Background Music"],
   },
   {
     phase: "Phase 3",

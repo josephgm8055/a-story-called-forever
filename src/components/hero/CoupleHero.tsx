@@ -6,7 +6,7 @@ import { getImageProps } from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, RotateCcw, Volume2 } from "lucide-react";
+import { ArrowDown, RotateCcw } from "lucide-react";
 import { OliveRule } from "@/components/motifs/OliveRule";
 import { SanctuarySilhouetteFallback } from "@/components/motifs/SanctuarySilhouetteFallback";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
@@ -21,7 +21,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
  * Full-screen couple hero with masked typography reveal, subtle scroll
- * parallax, scoped Engagement / Wedding date lines, and voice-note launcher.
+ * parallax, and scoped Engagement / Wedding date lines.
  * Uses `<picture>` + `getImageProps` so mobile devices download strictly ONE image.
  */
 export function CoupleHero({
@@ -37,7 +37,6 @@ export function CoupleHero({
     envelopeState,
     reducedMotion,
     replayEnvelope,
-    setAudioDrawerOpen,
     guestSalutation,
   } = useInvitationExperience();
 
@@ -185,14 +184,16 @@ export function CoupleHero({
           <p className="text-xs uppercase tracking-[0.2em] text-ivory/85">
             {dateLine}
           </p>
-          <div className="mt-3 inline-flex max-w-full flex-col items-center gap-0.5 rounded-full border border-gold-soft/45 bg-obsidian/55 px-6 py-2.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)] backdrop-blur-md">
-            <span className="text-[0.58rem] font-medium uppercase tracking-[0.26em] text-gold-soft/90">
-              Cordially Welcoming
-            </span>
-            <span className="font-serif text-[clamp(1.15rem,3.2vw,1.5rem)] leading-tight text-ivory">
-              {displayedSalutation}
-            </span>
-          </div>
+          {displayedSalutation ? (
+            <div className="mt-3 inline-flex max-w-full flex-col items-center gap-0.5 rounded-full border border-gold-soft/45 bg-obsidian/55 px-6 py-2.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)] backdrop-blur-md">
+              <span className="text-[0.58rem] font-medium uppercase tracking-[0.26em] text-gold-soft/90">
+                Cordially Welcoming
+              </span>
+              <span className="font-serif text-[clamp(1.15rem,3.2vw,1.5rem)] leading-tight text-ivory">
+                {displayedSalutation}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div
@@ -210,21 +211,6 @@ export function CoupleHero({
           >
             Read invitation
           </Link>
-
-          <button
-            id="hero-open-audio"
-            type="button"
-            onClick={() => setAudioDrawerOpen(true)}
-            className={buttonClasses({
-              variant: "outline",
-              size: "md",
-              className:
-                "w-full border-gold-soft/55 bg-obsidian/45 text-ivory backdrop-blur-sm hover:border-gold-soft hover:bg-obsidian/70 hover:text-gold-soft sm:w-auto",
-            })}
-          >
-            <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            Voice invitation
-          </button>
 
           <button
             id="hero-replay-envelope"

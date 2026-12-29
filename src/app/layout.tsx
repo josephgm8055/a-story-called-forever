@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Serif_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
-import { VoiceInvitationDock } from "@/components/audio/VoiceInvitationDock";
+import { BackgroundMusicButton } from "@/components/audio/BackgroundMusicButton";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -75,7 +75,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
-          <VoiceInvitationDock />
+          <BackgroundMusicButton />
         </InvitationExperienceProvider>
       </body>
     </html>

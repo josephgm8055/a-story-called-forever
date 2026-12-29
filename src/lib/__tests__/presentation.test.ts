@@ -3,16 +3,17 @@ import { getCouplePresentation } from "@/lib/couple/presentation";
 import { selectEventIdsForScope } from "@/lib/dal/ensureEvents";
 
 describe("side-aware couple presentation", () => {
-  it("shows groom parents only and groom first for groom-side invitations", () => {
+  it("shows groom parents only, groom first, and Thomas & Seenamol for groom-side invitations", () => {
     const view = getCouplePresentation("groom");
     expect(view.firstName).toBe("Joseph George");
     expect(view.secondName).toBe("Christymol James");
     expect(view.monogram).toBe("J·C");
     expect(view.parentsList).toHaveLength(1);
     expect(view.parentsList[0]).toContain("Mukalel");
+    expect(view.compliments).toEqual(["Thomas George", "Seenamol Thomas"]);
   });
 
-  it("shows bride parents only and bride first for bride-side invitations", () => {
+  it("shows bride parents only, bride first, and bride-side compliments list", () => {
     const view = getCouplePresentation("bride");
     expect(view.firstName).toBe("Christymol James");
     expect(view.secondName).toBe("Joseph George");
@@ -20,6 +21,12 @@ describe("side-aware couple presentation", () => {
     expect(view.parentsList).toHaveLength(1);
     expect(view.parentsList[0]).toContain("CV James");
     expect(view.parentsList[0]).toContain("Chakkalayil");
+    expect(view.compliments).toEqual([
+      "Sachin George Thomas",
+      "Prestymol James",
+      "Aiden Thomas Sachin",
+      "Adam Thomas Sachin",
+    ]);
   });
 
   it("shows both families and groom first for mutual invitations", () => {
@@ -30,6 +37,7 @@ describe("side-aware couple presentation", () => {
     expect(view.parentsList).toHaveLength(2);
     expect(view.parentsList[0]).toContain("Mukalel");
     expect(view.parentsList[1]).toContain("Chakkalayil");
+    expect(view.compliments).toEqual(["Thomas George", "Seenamol Thomas"]);
   });
 });
 

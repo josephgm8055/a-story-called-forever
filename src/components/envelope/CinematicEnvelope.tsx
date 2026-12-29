@@ -413,9 +413,11 @@ export function CinematicEnvelope({
           )}
         >
           <p className="editorial-eyebrow text-gold-soft/85">{weddingConfig.traditionLabel}</p>
-          <p className="font-serif text-xl italic text-ivory/90 sm:text-2xl">
-            {displayedSalutation}
-          </p>
+          {displayedSalutation ? (
+            <p className="font-serif text-xl italic text-ivory/90 sm:text-2xl">
+              {displayedSalutation}
+            </p>
+          ) : null}
         </div>
 
         {/* Tactile 3D Cotton Envelope */}
@@ -469,9 +471,11 @@ export function CinematicEnvelope({
                   <span className="mx-1.5 italic text-gold-ink">&amp;</span>
                   {couple.secondName}
                 </p>
-                <p className="mt-0.5 font-serif text-xs italic text-ink-muted sm:text-sm">
-                  {displayedSalutation} · {displayedRelationship}
-                </p>
+                {displayedSalutation ? (
+                  <p className="mt-0.5 font-serif text-xs italic text-ink-muted sm:text-sm">
+                    {displayedSalutation} · {displayedRelationship}
+                  </p>
+                ) : null}
               </div>
               <OliveRule className="max-w-[140px]" />
               <p className="text-[0.55rem] uppercase tracking-[0.16em] text-gold-ink sm:text-[0.62rem]">

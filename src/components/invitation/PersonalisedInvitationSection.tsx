@@ -122,18 +122,23 @@ export function PersonalisedInvitationSection({
                   <Badge tone="neutral">{displayedRelationship}</Badge>
                 </div>
 
-                <p className="editorial-eyebrow pt-1 text-gold-ink">
+                <p
+                  id={!displayedSalutation ? "invitation-heading" : undefined}
+                  className="editorial-eyebrow pt-1 text-gold-ink"
+                >
                   {couple.parentsList.length > 1
                     ? "Together with their families"
                     : "With the blessings of family"}
                 </p>
 
-                <h2
-                  id="invitation-heading"
-                  className="letterpress-subtle font-serif text-[clamp(1.9rem,4.5vw,3rem)] leading-[1.12] text-obsidian"
-                >
-                  {displayedSalutation}
-                </h2>
+                {displayedSalutation ? (
+                  <h2
+                    id="invitation-heading"
+                    className="letterpress-subtle font-serif text-[clamp(1.9rem,4.5vw,3rem)] leading-[1.12] text-obsidian"
+                  >
+                    {displayedSalutation}
+                  </h2>
+                ) : null}
 
                 <div className="flex flex-col items-center gap-1 pt-1">
                   <p
