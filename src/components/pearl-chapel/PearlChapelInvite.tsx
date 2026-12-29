@@ -89,7 +89,41 @@ const RING_STARDUST: readonly CSSProperties[] = [
   { left: "52%", top: "36%", animationDelay: "0.4s" },
 ];
 
-type OpeningPhase = "loading" | "ready" | "approach" | "opening" | "aisle" | "near" | "there";
+const LANTERN_GLOWS: readonly CSSProperties[] = [
+  // Interior pew brass candle lanterns (center-anchored via translate: -50% -50%)
+  { left: "29.5%", top: "76.2%", width: "7.5%", animationDelay: "0s" },
+  { left: "71.0%", top: "76.4%", width: "7.5%", animationDelay: "-0.7s" },
+  { left: "33.6%", top: "72.1%", width: "6.4%", animationDelay: "-1.2s" },
+  { left: "66.7%", top: "72.1%", width: "6.4%", animationDelay: "-0.4s" },
+  { left: "37.1%", top: "66.8%", width: "5.2%", animationDelay: "-1.6s" },
+  { left: "63.2%", top: "66.8%", width: "5.2%", animationDelay: "-0.9s" },
+  // Delicate altar candlesticks
+  { left: "41.2%", top: "50.8%", width: "4.0%", animationDelay: "-0.3s" },
+  { left: "43.2%", top: "50.8%", width: "4.0%", animationDelay: "-1.1s" },
+  { left: "56.8%", top: "50.8%", width: "4.0%", animationDelay: "-0.6s" },
+  { left: "59.4%", top: "50.8%", width: "4.0%", animationDelay: "-1.5s" },
+];
+
+const EXTERIOR_LANTERN_GLOWS: readonly CSSProperties[] = [
+  { left: "25.5%", top: "89.8%", width: "6.2%", animationDelay: "0s" },
+  { left: "75.0%", top: "89.8%", width: "6.2%", animationDelay: "-0.8s" },
+  { left: "28.7%", top: "82.8%", width: "5.4%", animationDelay: "-1.3s" },
+  { left: "72.1%", top: "82.8%", width: "5.4%", animationDelay: "-0.5s" },
+  { left: "31.2%", top: "77.7%", width: "4.8%", animationDelay: "-0.2s" },
+  { left: "69.4%", top: "77.7%", width: "4.8%", animationDelay: "-1.0s" },
+  { left: "33.8%", top: "73.1%", width: "4.2%", animationDelay: "-1.6s" },
+  { left: "67.0%", top: "73.1%", width: "4.2%", animationDelay: "-0.7s" },
+];
+
+type OpeningPhase =
+  | "loading"
+  | "ready"
+  | "approach"
+  | "opening"
+  | "threshold"
+  | "aisle"
+  | "near"
+  | "there";
 
 function CeremonyShowcaseBlock({
   event,
@@ -379,7 +413,8 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
       .catch(() => setMusicPlaying(false));
   }, []);
 
-  // 4-Beat Cinematic Walkthrough: approach door -> doors swing wide -> walk down aisle -> altar arrival!
+  // 5-Beat Single-Take Photorealistic Walkthrough:
+  // Approach steps (doors swing inward) -> Wide open arch -> Edge-on doors -> 4s Aisle Walk -> Altar Arrival!
   const handleOpenDoors = useCallback(() => {
     if (phase !== "ready" && phase !== "loading") return;
     startMusicOnTap();
@@ -391,9 +426,10 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     setPhase("approach");
     timersRef.current.push(
       window.setTimeout(() => setPhase("opening"), 820),
-      window.setTimeout(() => setPhase("aisle"), 1720),
-      window.setTimeout(() => setPhase("near"), 4250),
-      window.setTimeout(() => setPhase("there"), 4950),
+      window.setTimeout(() => setPhase("threshold"), 1720),
+      window.setTimeout(() => setPhase("aisle"), 3020),
+      window.setTimeout(() => setPhase("near"), 6870),
+      window.setTimeout(() => setPhase("there"), 7650),
     );
   }, [phase, reducedMotion, startMusicOnTap]);
 
@@ -532,6 +568,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   const inWalkSequence =
     phase === "approach" ||
     phase === "opening" ||
+    phase === "threshold" ||
     phase === "aisle" ||
     phase === "near" ||
     phase === "there";
@@ -541,6 +578,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     phase !== "loading" ? "is-ready" : "",
     phase === "approach" ? "is-approach" : "",
     phase === "opening" ? "is-opening" : "",
+    phase === "threshold" ? "is-threshold" : "",
     phase === "aisle" ? "is-aisle" : "",
     phase === "near" || phase === "there" ? "is-near" : "",
     phase === "there" ? "is-there" : "",
@@ -551,21 +589,32 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   return (
     <div className="pc-root">
       <audio ref={audioRef} src={MUSIC_SRC} loop playsInline preload="auto" aria-hidden="true" />
-      <ButterflyCanvas active={phase === "there" && !reducedMotion} burstTrigger={burstCount} />
+      <ButterflyCanvas
+        active={(phase === "aisle" || phase === "near" || phase === "there") && !reducedMotion}
+        burstTrigger={burstCount}
+      />
 
       <div className="pc-page">
-        {/* 1. 4-BEAT CINEMATIC CHAPEL WALKTHROUGH */}
+        {/* 1. PHOTOREALISTIC 5-BEAT SINGLE-TAKE CHAPEL WALKTHROUGH */}
         <section ref={stageRef} id="pc-stage" className={stageClass} aria-label="Opening">
           <div ref={filmMainRef} className="pc-film">
-            {/* Interior altar dolly starting on pews/flowers & moving forward to altar */}
-            <div className="pc-altar-dolly">
+            {/* Single-take photorealistic sanctuary interior dolly */}
+            <div className="pc-interior-dolly">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/altar.webp" alt="" className="pc-altar-img" />
+              <img src="/pearl-chapel/chapel-interior.webp" alt="" className="pc-altar-img" />
+              {/* Warm flickering candle-lantern halos flanking pews + soft cross aura */}
+              <div className="pc-lantern-glows" aria-hidden="true">
+                {LANTERN_GLOWS.map((style, idx) => (
+                  <i key={`l-${idx}`} style={style} />
+                ))}
+                <i
+                  className="pc-cross-glow"
+                  style={{ left: "49.9%", top: "39.2%" }}
+                />
+              </div>
             </div>
 
-            <div className="pc-aisle-vignette" aria-hidden="true" />
-
-            {/* Floating golden motes & white petals rushing past camera during walk */}
+            {/* Drifting golden light motes & white petals gliding past camera */}
             <div className="pc-aisle-particles" aria-hidden="true">
               {AISLE_MOTES.map((style, idx) => (
                 <span key={`m-${idx}`} className="pc-mote" style={style} />
@@ -575,21 +624,30 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               ))}
             </div>
 
-            {/* Exterior chapel + exact painted Gothic 3D double doors */}
+            {/* Exterior photorealistic facade + exact semicircular slate-blue doors swinging INWARD */}
             <div className="pc-exterior-wrap" aria-hidden="true">
               <div className="pc-door-aperture">
-                <div className="pc-door-glow" />
                 <div className="pc-door-leaf pc-door-left">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/pearl-chapel/door-left.webp" alt="" />
+                  <img src="/pearl-chapel/door-photo-left.webp" alt="" />
                 </div>
                 <div className="pc-door-leaf pc-door-right">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/pearl-chapel/door-right.webp" alt="" />
+                  <img src="/pearl-chapel/door-photo-right.webp" alt="" />
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/church-frame.webp" alt="" className="pc-church-frame-img" />
+              <img
+                src="/pearl-chapel/church-photo-frame.webp"
+                alt=""
+                className="pc-church-frame-img"
+              />
+              {/* Warm flickering candle halos along exterior step lanterns */}
+              <div className="pc-ext-lantern-glows">
+                {EXTERIOR_LANTERN_GLOWS.map((style, idx) => (
+                  <i key={`el-${idx}`} style={style} />
+                ))}
+              </div>
             </div>
           </div>
 
@@ -646,7 +704,10 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               aria-label="Skip the opening"
               className="pc-corner"
             >
-              {phase === "approach" || phase === "opening" || phase === "aisle" ? (
+              {phase === "approach" ||
+              phase === "opening" ||
+              phase === "threshold" ||
+              phase === "aisle" ? (
                 <span>Skip</span>
               ) : (
                 <svg viewBox="0 0 24 24" aria-hidden="true">

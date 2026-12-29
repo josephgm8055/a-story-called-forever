@@ -173,12 +173,15 @@
 }
 
 /* ============================================================================
-   1. 4-BEAT CINEMATIC CHAPEL WALKTHROUGH
-   Beat 1 (is-approach): Camera glides forward to the slate-blue double doors
-   Beat 2 (is-opening):  Doors swing wide open revealing radiant altar light
-   Beat 3 (is-aisle):    Camera moves THROUGH archway down the flower-lined pews
-                         toward the sunlit altar with floating petals & motes
-   Beat 4 (is-there):    Camera settles gently at altar rail + hero reveals
+   1. PHOTOREALISTIC 5-BEAT CINEMATIC CHAPEL WALKTHROUGH
+   Matches exact reference sequence:
+   - Ready:     Tack-sharp exterior with lush white/blue floral arch & lanterns
+   - Approach:  Camera glides up candle-lit steps; doors swing inward revealing
+                the exact interior sanctuary & continuous white runner
+   - Opening:   Doors open wide; sanctuary glows straight through floral arch
+   - Threshold: Exterior glides past; edge-on slate-blue doors frame the screen
+   - Aisle:     Smooth 3.9s dolly forward past walnut pews, flowers & lanterns
+   - Near/There:Seamless pearl mist rises over pews; sunlit altar & cross shine
    ============================================================================ */
 .pc-stage {
   position: sticky;
@@ -187,7 +190,7 @@
   overflow: hidden;
   background: #dfe8ef;
   z-index: 0;
-  perspective: 1100px;
+  perspective: 1200px;
 }
 
 .pc-film {
@@ -201,15 +204,16 @@
   will-change: transform, scale;
 }
 
-/* Interior altar dolly: starts wide showing pews & aisle flowers, moves FORWARD to altar! */
-.pc-altar-dolly {
+/* Main photorealistic chapel interior: continuous single-take aisle camera dolly */
+.pc-interior-dolly {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transform-origin: 50% 44%;
-  transform: scale(1.0) translateY(15%);
-  will-change: transform, opacity;
-  transition: opacity 1s ease 0.1s;
+  z-index: 1;
+  transform-origin: 50% 42%;
+  /* Starts framed cleanly behind the exterior doorway arch with cross centered */
+  transform: scale(0.32) translateY(38%);
+  will-change: transform, filter;
+  transition: transform 1.2s cubic-bezier(0.32, 0.08, 0.25, 1), filter 1s ease;
 }
 
 .pc-altar-img {
@@ -221,66 +225,141 @@
   display: block;
 }
 
-.pc-stage.is-opening .pc-altar-dolly {
-  opacity: 1;
-  transform: scale(1.02) translateY(14%);
+.pc-stage.is-approach .pc-interior-dolly {
+  transform: scale(0.46) translateY(24%);
+  transition: transform 0.9s cubic-bezier(0.34, 0.06, 0.28, 1);
 }
 
-.pc-stage.is-aisle .pc-altar-dolly {
-  opacity: 1;
-  animation: pc-aisle-walk 2.85s cubic-bezier(0.28, 0.1, 0.25, 1) forwards;
+.pc-stage.is-opening .pc-interior-dolly {
+  transform: scale(0.68) translateY(12%);
+  transition: transform 0.96s cubic-bezier(0.3, 0.08, 0.25, 1);
 }
 
-.pc-stage.is-near .pc-altar-dolly,
-.pc-stage.is-there .pc-altar-dolly {
-  opacity: 1;
-  animation: pc-altar-arrive-breathe 14s ease-in-out infinite alternate;
+.pc-stage.is-threshold .pc-interior-dolly {
+  transform: scale(1.0) translateY(0%);
+  transition: transform 0.85s cubic-bezier(0.28, 0.12, 0.25, 1);
 }
 
-@keyframes pc-aisle-walk {
+.pc-stage.is-aisle .pc-interior-dolly {
+  animation: pc-aisle-camera 3.85s cubic-bezier(0.25, 0.08, 0.22, 1) forwards;
+}
+
+.pc-stage.is-near .pc-interior-dolly,
+.pc-stage.is-there .pc-interior-dolly {
+  animation: pc-altar-settle-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes pc-aisle-camera {
   0% {
-    transform: scale(1.0) translateY(15%);
-    filter: brightness(1.12);
+    transform: scale(1.0) translateY(0%);
+    filter: brightness(1.03);
   }
-  28% {
-    transform: scale(1.14) translateY(8%);
-    filter: brightness(1.05);
-  }
-  65% {
-    transform: scale(1.36) translateY(-1%);
+  34% {
+    transform: scale(1.16) translateY(-1.2%);
     filter: brightness(1.02);
   }
+  70% {
+    transform: scale(1.34) translateY(-3.9%);
+    filter: brightness(1.01);
+  }
   100% {
-    transform: scale(1.18) translateY(1%);
+    transform: scale(1.42) translateY(-6.2%);
     filter: brightness(1);
   }
 }
 
-@keyframes pc-altar-arrive-breathe {
+@keyframes pc-altar-settle-breathe {
   0% {
-    transform: scale(1.02) translateY(0%);
+    transform: scale(1.42) translateY(-6.2%);
   }
   100% {
-    transform: scale(1.1) translateY(-1.5%);
+    transform: scale(1.47) translateY(-6.6%);
   }
 }
 
-/* Soft pew/aisle vignette during walk for cinematic 3D depth */
-.pc-aisle-vignette {
+/* Warm flickering lantern candle halos along pews & steps + soft cross aura */
+.pc-lantern-glows {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(ellipse at 50% 44%, transparent 34%, rgba(253, 252, 248, 0.55) 100%);
-  transition: opacity 0.9s ease;
+  transition: opacity 0.75s ease;
 }
 
-.pc-stage.is-aisle .pc-aisle-vignette {
-  opacity: 0.75;
+.pc-stage.is-threshold .pc-lantern-glows,
+.pc-stage.is-aisle .pc-lantern-glows {
+  opacity: 0.92;
 }
 
-/* Drifting golden dust motes & delicate petals rushing past camera during aisle dolly */
+.pc-stage.is-near .pc-lantern-glows,
+.pc-stage.is-there .pc-lantern-glows {
+  opacity: 0.55;
+}
+
+.pc-ext-lantern-glows {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.pc-stage.is-ready .pc-ext-lantern-glows {
+  opacity: 0.78;
+}
+
+.pc-stage.is-opening .pc-ext-lantern-glows,
+.pc-stage.is-threshold .pc-ext-lantern-glows {
+  opacity: 0;
+}
+
+.pc-lantern-glows i,
+.pc-ext-lantern-glows i {
+  position: absolute;
+  width: 7.5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 204, 0.92), rgba(255, 202, 112, 0.32) 44%, transparent 74%);
+  mix-blend-mode: screen;
+  animation: pc-candle-flicker 2.2s ease-in-out infinite alternate;
+}
+
+.pc-lantern-glows i.pc-cross-glow {
+  width: 26%;
+  background: radial-gradient(circle, rgba(255, 236, 178, 0.42), rgba(255, 212, 130, 0.14) 46%, transparent 74%);
+  animation: pc-cross-aura 5.2s ease-in-out infinite alternate;
+}
+
+@keyframes pc-candle-flicker {
+  0% {
+    opacity: 0.42;
+    scale: 0.86;
+  }
+  50% {
+    opacity: 0.94;
+    scale: 1.12;
+  }
+  100% {
+    opacity: 0.62;
+    scale: 0.94;
+  }
+}
+
+@keyframes pc-cross-aura {
+  0% {
+    opacity: 0.5;
+    scale: 0.96;
+  }
+  100% {
+    opacity: 0.92;
+    scale: 1.06;
+  }
+}
+
+/* Soft drifting golden motes & translucent white petals gliding past camera */
 .pc-aisle-particles {
   position: absolute;
   inset: 0;
@@ -291,6 +370,8 @@
   transition: opacity 0.7s ease;
 }
 
+.pc-stage.is-opening .pc-aisle-particles,
+.pc-stage.is-threshold .pc-aisle-particles,
 .pc-stage.is-aisle .pc-aisle-particles,
 .pc-stage.is-near .pc-aisle-particles,
 .pc-stage.is-there .pc-aisle-particles {
@@ -300,25 +381,25 @@
 .pc-mote {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 252, 232, 0.95), rgba(255, 224, 150, 0.35) 55%, transparent);
-  box-shadow: 0 0 10px 2px rgba(255, 236, 178, 0.55);
+  background: radial-gradient(circle, rgba(255, 252, 234, 0.92), rgba(255, 224, 150, 0.3) 55%, transparent);
+  box-shadow: 0 0 10px 2px rgba(255, 236, 178, 0.42);
   animation: pc-mote-drift 6.5s ease-in-out infinite;
 }
 
 .pc-stage.is-aisle .pc-mote {
-  animation-duration: 2.4s;
+  animation-duration: 2.6s;
   animation-name: pc-mote-rush;
 }
 
 @keyframes pc-mote-drift {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(0.8);
-    opacity: 0.28;
+    transform: translate3d(0, 0, 0) scale(0.78);
+    opacity: 0.2;
   }
   50% {
-    transform: translate3d(14px, -22px, 0) scale(1.25);
-    opacity: 0.92;
+    transform: translate3d(14px, -22px, 0) scale(1.18);
+    opacity: 0.78;
   }
 }
 
@@ -328,27 +409,27 @@
     opacity: 0;
   }
   30% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
   100% {
-    transform: translate3d(var(--dx, 36px), var(--dy, 48px), 0) scale(2.2);
+    transform: translate3d(var(--dx, 36px), var(--dy, 48px), 0) scale(1.9);
     opacity: 0;
   }
 }
 
 .pc-petal {
   position: absolute;
-  width: 9px;
-  height: 12px;
-  border-radius: 70% 10% 70% 40%;
-  background: linear-gradient(135deg, #ffffff 0%, #eaf1f7 65%, #d6e4f0 100%);
-  box-shadow: 0 2px 6px rgba(39, 67, 95, 0.14);
+  width: 7px;
+  height: 10px;
+  border-radius: 75% 18% 72% 45%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.88), rgba(235, 242, 248, 0.56) 65%, rgba(214, 228, 240, 0.22));
+  filter: blur(0.45px);
   opacity: 0;
-  animation: pc-petal-float 7.5s ease-in-out infinite;
+  animation: pc-petal-float 8.5s ease-in-out infinite;
 }
 
 .pc-stage.is-aisle .pc-petal {
-  animation: pc-petal-rush 2.6s ease-out infinite;
+  animation: pc-petal-rush 2.8s ease-out infinite;
 }
 
 @keyframes pc-petal-float {
@@ -356,14 +437,14 @@
     transform: translate3d(0, -18px, 0) rotate(0deg);
     opacity: 0;
   }
-  18% {
-    opacity: 0.85;
+  20% {
+    opacity: 0.62;
   }
   80% {
-    opacity: 0.7;
+    opacity: 0.44;
   }
   100% {
-    transform: translate3d(26px, 140px, 0) rotate(240deg);
+    transform: translate3d(24px, 130px, 0) rotate(240deg);
     opacity: 0;
   }
 }
@@ -374,46 +455,47 @@
     opacity: 0;
   }
   25% {
-    opacity: 0.92;
+    opacity: 0.78;
   }
   100% {
-    transform: translate3d(var(--dx, 44px), var(--dy, 120px), 0) scale(1.9) rotate(260deg);
+    transform: translate3d(var(--dx, 44px), var(--dy, 120px), 0) scale(1.7) rotate(260deg);
     opacity: 0;
   }
 }
 
-/* Exterior chapel layer: Beat 1 approaches door, Beat 2 opens doors, Beat 3 glides right through! */
+/* Exterior photorealistic chapel facade + exact semicircular slate-blue doors */
 .pc-exterior-wrap {
   position: absolute;
   inset: 0;
   z-index: 2;
-  transform-origin: 50% 60%;
+  transform-origin: 50% 57.5%;
   will-change: transform, opacity;
-  transition: transform 0.95s cubic-bezier(0.32, 0.08, 0.25, 1), opacity 0.7s ease;
+  transition: transform 0.9s cubic-bezier(0.32, 0.08, 0.25, 1), opacity 0.55s ease;
 }
 
 .pc-stage.is-approach .pc-exterior-wrap {
-  transform: scale(1.52) translateY(1.5%);
-  transition: transform 0.95s cubic-bezier(0.36, 0.05, 0.3, 1);
+  transform: scale(1.52);
+  transition: transform 0.9s cubic-bezier(0.34, 0.06, 0.28, 1);
 }
 
 .pc-stage.is-opening .pc-exterior-wrap {
-  transform: scale(1.68) translateY(2%);
-  transition: transform 1.05s cubic-bezier(0.28, 0.12, 0.28, 1);
+  transform: scale(2.18);
+  transition: transform 0.96s cubic-bezier(0.3, 0.08, 0.25, 1);
 }
 
-.pc-stage.is-aisle .pc-exterior-wrap {
-  transform: scale(4.8) translateY(4%);
+.pc-stage.is-threshold .pc-exterior-wrap {
+  transform: scale(5.8);
   opacity: 0;
   transition:
-    transform 1.35s cubic-bezier(0.45, 0.04, 0.65, 0.2),
-    opacity 0.65s ease 0.42s;
+    transform 0.76s cubic-bezier(0.38, 0.05, 0.62, 0.18),
+    opacity 0.36s ease 0.12s;
   pointer-events: none;
 }
 
+.pc-stage.is-aisle .pc-exterior-wrap,
 .pc-stage.is-near .pc-exterior-wrap,
 .pc-stage.is-there .pc-exterior-wrap {
-  transform: scale(4.8);
+  transform: scale(5.8);
   opacity: 0;
   pointer-events: none;
 }
@@ -428,46 +510,29 @@
   pointer-events: none;
 }
 
+/* EXACT semicircular doorway cutout aligned to church-photo-frame.webp */
 .pc-door-aperture {
   position: absolute;
-  left: 39.95%;
-  top: 49.55%;
-  width: 20.11%;
-  height: 22.77%;
-  perspective: 920px;
+  left: 40.61%;
+  top: 47.92%;
+  width: 19.05%;
+  height: 18.53%;
+  perspective: 820px;
   z-index: 2;
   pointer-events: none;
-}
-
-.pc-door-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 56%,
-    rgba(255, 252, 236, 0.98) 0%,
-    rgba(255, 245, 206, 0.65) 45%,
-    transparent 82%
-  );
-  opacity: 0;
-  transition: opacity 0.85s ease;
-}
-
-.pc-stage.is-opening .pc-door-glow,
-.pc-stage.is-aisle .pc-door-glow {
-  opacity: 1;
 }
 
 .pc-door-leaf {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 50.6%;
+  width: 50.5%;
   overflow: hidden;
   transform-style: preserve-3d;
   backface-visibility: hidden;
   transition:
-    transform 1.2s cubic-bezier(0.28, 0.62, 0.3, 1),
-    filter 1.1s ease;
+    transform 1.1s cubic-bezier(0.26, 0.62, 0.32, 1),
+    filter 0.95s ease;
   will-change: transform;
 }
 
@@ -488,52 +553,64 @@
   transform-origin: right center;
 }
 
+/* Doors swing INWARD into the sunlit nave just like the original reference! */
+.pc-stage.is-approach .pc-door-left {
+  transform: rotateY(70deg);
+  filter: brightness(0.88);
+}
+
+.pc-stage.is-approach .pc-door-right {
+  transform: rotateY(-70deg);
+  filter: brightness(0.88);
+}
+
 .pc-stage.is-opening .pc-door-left,
-.pc-stage.is-aisle .pc-door-left {
-  transform: rotateY(-116deg);
-  filter: brightness(0.8);
+.pc-stage.is-threshold .pc-door-left {
+  transform: rotateY(108deg);
+  filter: brightness(0.82);
 }
 
 .pc-stage.is-opening .pc-door-right,
-.pc-stage.is-aisle .pc-door-right {
-  transform: rotateY(116deg);
-  filter: brightness(0.8);
+.pc-stage.is-threshold .pc-door-right {
+  transform: rotateY(-108deg);
+  filter: brightness(0.82);
 }
 
-/* Soft bright sanctuary flash right as camera crosses doorway threshold */
 .pc-threshold-flash {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 48%, rgba(255, 253, 242, 0.96), rgba(253, 252, 248, 0.72) 55%, transparent 90%);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 253, 242, 0.62), rgba(253, 252, 248, 0.2) 55%, transparent 90%);
   opacity: 0;
 }
 
-.pc-stage.is-aisle .pc-threshold-flash {
-  animation: pc-flash 1.1s ease-out forwards;
+.pc-stage.is-threshold .pc-threshold-flash {
+  animation: pc-flash 0.72s ease-out forwards;
 }
 
 @keyframes pc-flash {
   0% {
-    opacity: 0.78;
+    opacity: 0.62;
   }
   100% {
     opacity: 0;
   }
 }
 
-/* Seamless lower paper fade after arrival */
+/* Seamless lower paper fade after arrival (keeps full ivory altar clear above mist) */
 .pc-film:not(.over)::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 51%, rgba(253, 252, 248, 0.9) 67%, var(--paper) 82%);
+  z-index: 3;
+  background: linear-gradient(transparent 56%, rgba(253, 252, 248, 0.84) 70%, var(--paper) 83%);
   opacity: 0;
-  transition: opacity 0.85s ease;
+  transition: opacity 0.95s ease;
   pointer-events: none;
 }
 
+.pc-stage.is-near .pc-film:not(.over)::after,
 .pc-stage.is-there .pc-film:not(.over)::after {
   opacity: 1;
 }
@@ -544,9 +621,13 @@
   inset: 0;
   z-index: 4;
   opacity: 0;
-  transition: opacity 1.8s ease;
+  transition: opacity 1.5s ease;
   overflow: hidden;
   pointer-events: none;
+}
+
+.pc-stage.is-threshold .pc-rays {
+  opacity: 0.24;
 }
 
 .pc-stage.is-aisle .pc-rays {
@@ -599,11 +680,11 @@
   right: 0;
   bottom: 0;
   z-index: 5;
-  height: max(52%, calc(94 * var(--u)));
+  height: max(46%, calc(82 * var(--u)));
   background: linear-gradient(
     transparent,
-    rgba(253, 252, 248, 0.55) 15%,
-    rgba(253, 252, 248, 0.92) 34%,
+    rgba(253, 252, 248, 0.42) 18%,
+    rgba(253, 252, 248, 0.92) 40%,
     var(--paper) 72%
   );
   opacity: 0;
@@ -614,9 +695,9 @@
   pointer-events: none;
 }
 
-.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-aisle) .pc-mist {
-  opacity: 0.96;
-  transform: translateY(12%);
+.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-threshold):not(.is-aisle) .pc-mist {
+  opacity: 0.94;
+  transform: translateY(14%);
 }
 
 .pc-stage.is-near .pc-mist,
@@ -637,6 +718,7 @@
 
 .pc-stage.is-approach .pc-open,
 .pc-stage.is-opening .pc-open,
+.pc-stage.is-threshold .pc-open,
 .pc-stage.is-aisle .pc-open,
 .pc-stage.is-near .pc-open,
 .pc-stage.is-there .pc-open {
@@ -670,6 +752,7 @@
 
 .pc-stage.is-approach .pc-open span,
 .pc-stage.is-opening .pc-open span,
+.pc-stage.is-threshold .pc-open span,
 .pc-stage.is-aisle .pc-open span,
 .pc-stage.is-near .pc-open span,
 .pc-stage.is-there .pc-open span {
@@ -798,7 +881,7 @@
   filter: none;
 }
 
-.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-aisle):not(.is-near):not(.is-there) .pc-outside > * {
+.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-threshold):not(.is-aisle):not(.is-near):not(.is-there) .pc-outside > * {
   opacity: 1;
   transform: none;
   filter: none;
