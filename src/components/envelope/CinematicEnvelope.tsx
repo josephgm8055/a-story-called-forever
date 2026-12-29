@@ -29,9 +29,13 @@ const AUTO_OPEN_SECONDS = 5;
 export function CinematicEnvelope({
   isVerified = false,
   eventScope = "both",
+  initialSalutation,
+  initialRelationshipLabel,
 }: {
   isVerified?: boolean;
   eventScope?: InviteEventScope;
+  initialSalutation?: string;
+  initialRelationshipLabel?: string;
 }) {
   const {
     envelopeState,
@@ -43,6 +47,9 @@ export function CinematicEnvelope({
     guestSalutation,
     guestRelationshipLabel,
   } = useInvitationExperience();
+
+  const displayedSalutation = initialSalutation?.trim() || guestSalutation;
+  const displayedRelationship = initialRelationshipLabel?.trim() || guestRelationshipLabel;
 
   const [introLoaded, setIntroLoaded] = useState(false);
   const [countdownSec, setCountdownSec] = useState(AUTO_OPEN_SECONDS);
@@ -402,7 +409,7 @@ export function CinematicEnvelope({
         >
           <p className="editorial-eyebrow text-gold-soft/85">{weddingConfig.traditionLabel}</p>
           <p className="font-serif text-xl italic text-ivory/90 sm:text-2xl">
-            {guestSalutation}
+            {displayedSalutation}
           </p>
         </div>
 
@@ -458,7 +465,7 @@ export function CinematicEnvelope({
                   {weddingConfig.couple.brideDisplayName.value}
                 </p>
                 <p className="mt-0.5 font-serif text-xs italic text-ink-muted sm:text-sm">
-                  {guestSalutation} · {guestRelationshipLabel}
+                  {displayedSalutation} · {displayedRelationship}
                 </p>
               </div>
               <OliveRule className="max-w-[140px]" />

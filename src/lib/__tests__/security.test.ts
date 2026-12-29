@@ -6,7 +6,6 @@ import {
   hashClientIdentifier,
   hashInvitationToken,
   safeTimingEqual,
-  sanitizeInviteSlug,
 } from "@/lib/security/crypto";
 import {
   detectImageMimeFromBytes,
@@ -23,18 +22,21 @@ import {
 } from "@/lib/validators/backend";
 
 describe("security crypto helpers", () => {
-  it("generates high-entropy URL-safe invitation tokens and deterministic HMAC hashes", () => {
+  it("generates high-entropy opaque URL-safe invitation tokens and deterministic HMAC hashes", () => {
     const tokenA = generateInvitationToken();
     const tokenB = generateInvitationToken();
     expect(tokenA).not.toBe(tokenB);
     expect(tokenA).toMatch(/^[A-Za-z0-9_-]{24}$/);
 
-    const slugged = generateInvitationToken("George & Family");
-    expect(sanitizeInviteSlug("George & Family")).toBe("george-family");
-    expect(slugged).toMatch(/^george-family-[A-Za-z0-9_-]{22}$/);
     expect(
       qrRequestSchema.safeParse({
-        path: `/invite/${slugged}?event=wedding`,
+        path: `/invite/${tokenA}?event=wedding`,
+        format: "svg",
+      }).success,
+    ).toBe(false);
+    expect(
+      qrRequestSchema.safeParse({
+        path: `/invite/${tokenA}`,
         format: "svg",
       }).success,
     ).toBe(true);

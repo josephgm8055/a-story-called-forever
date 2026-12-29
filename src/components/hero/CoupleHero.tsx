@@ -24,8 +24,10 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
  */
 export function CoupleHero({
   eventScope = "both",
+  initialSalutation,
 }: {
   eventScope?: InviteEventScope;
+  initialSalutation?: string;
 }) {
   const {
     envelopeState,
@@ -34,6 +36,8 @@ export function CoupleHero({
     setAudioDrawerOpen,
     guestSalutation,
   } = useInvitationExperience();
+
+  const displayedSalutation = initialSalutation?.trim() || guestSalutation;
 
   const [imageFailed, setImageFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -176,9 +180,14 @@ export function CoupleHero({
           <p className="text-xs uppercase tracking-[0.2em] text-ivory/85">
             {dateLine}
           </p>
-          <p className="mt-0.5 text-xs italic text-gold-soft/90">
-            Prepared for {guestSalutation}
-          </p>
+          <div className="mt-3 inline-flex max-w-full flex-col items-center gap-0.5 rounded-full border border-gold-soft/45 bg-obsidian/55 px-6 py-2.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <span className="text-[0.58rem] font-medium uppercase tracking-[0.26em] text-gold-soft/90">
+              Cordially Welcoming
+            </span>
+            <span className="font-serif text-[clamp(1.15rem,3.2vw,1.5rem)] leading-tight text-ivory">
+              {displayedSalutation}
+            </span>
+          </div>
         </div>
 
         <div

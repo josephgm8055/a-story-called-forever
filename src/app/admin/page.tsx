@@ -9,7 +9,6 @@ import {
   listAdminBlessings,
   listAdminGalleryItems,
   listAdminHouseholds,
-  listAdminRsvps,
 } from "@/lib/dal/admin";
 import { getPublicSiteSettings, getPublicWeddingEvents } from "@/lib/dal/public";
 
@@ -41,7 +40,6 @@ export default async function AdminPage() {
     settingsRes,
     eventsRes,
     households,
-    rsvps,
     blessings,
     gallery,
     announcements,
@@ -51,7 +49,6 @@ export default async function AdminPage() {
     getPublicSiteSettings(),
     getPublicWeddingEvents(),
     canManageGuests ? listAdminHouseholds() : Promise.resolve([]),
-    canManageGuests ? listAdminRsvps() : Promise.resolve([]),
     listAdminBlessings(),
     listAdminGalleryItems(),
     listAdminAnnouncements(),
@@ -67,7 +64,6 @@ export default async function AdminPage() {
           initialSettings={settingsRes.data}
           events={eventsRes.data}
           households={households}
-          rsvps={rsvps}
           blessings={blessings}
           gallery={gallery}
           initialAnnouncements={announcements}

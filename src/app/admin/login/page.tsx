@@ -41,7 +41,7 @@ export default async function AdminLoginPage({
           as="h1"
           eyebrow="Protected Area"
           title="Wedding Administration"
-          description="Manage guest households, private invitation links, RSVPs, blessing moderation, and announcements."
+          description="Manage guest households, private invitation links, blessing moderation, and announcements."
         />
         <AdminLoginForm
           configured={configured}

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const rawToken = generateInvitationToken(parsed.data.customSlug);
+    const rawToken = generateInvitationToken();
     const tokenHash = hashInvitationToken(rawToken);
     const tokenHint = getTokenHint(rawToken);
     const admin = createSupabaseAdminClient();
@@ -99,16 +99,14 @@ export async function POST(request: Request) {
         side: parsed.data.side,
         maxSeats: parsed.data.maxSeats,
         eventCount: parsed.data.eventIds.length,
+        inviteScope: parsed.data.inviteScope,
         tokenHint,
       },
     });
 
     const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-    const rawInvitePath = `/invite/${rawToken}`;
-    const scopedInvitePath =
-      parsed.data.inviteScope === "both"
-        ? rawInvitePath
-        : `${rawInvitePath}?event=${parsed.data.inviteScope}`;
+    // Pure opaque URL: neither guest name nor invited ceremony is exposed in the link.
+    const invitePath = `/invite/${rawToken}`;
     return safeJsonResponse(
       {
         householdId: household.id,
@@ -116,8 +114,8 @@ export async function POST(request: Request) {
         inviteScope: parsed.data.inviteScope,
         // Returned ONCE only — raw token is NEVER persisted in PostgreSQL.
         oneTimeToken: rawToken,
-        invitePath: scopedInvitePath,
-        inviteUrl: `${siteUrl}${scopedInvitePath}`,
+        invitePath,
+        inviteUrl: `${siteUrl}${invitePath}`,
       },
       201,
     );

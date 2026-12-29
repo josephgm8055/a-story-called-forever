@@ -78,8 +78,8 @@ export async function POST(
     );
     const derivedScope =
       hasEng && !hasWed ? "engagement" : hasWed && !hasEng ? "wedding" : "both";
-    const invitePath =
-      derivedScope === "both" ? `/invite/${rawToken}` : `/invite/${rawToken}?event=${derivedScope}`;
+    // Pure opaque URL: ceremony scope lives strictly in Supabase, never in the URL.
+    const invitePath = `/invite/${rawToken}`;
 
     const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
     return safeJsonResponse({
