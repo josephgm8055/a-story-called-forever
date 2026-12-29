@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const rawToken = generateInvitationToken();
+    const rawToken = generateInvitationToken(parsed.data.customSlug);
     const tokenHash = hashInvitationToken(rawToken);
     const tokenHint = getTokenHint(rawToken);
     const admin = createSupabaseAdminClient();

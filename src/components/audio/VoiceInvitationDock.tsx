@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, Subtitles, Volume2, VolumeX, X } from "lucide-react";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import {
+  LOOP_DURATION_SECONDS,
+  startPositiveWeddingMusic,
+  type AmbientMelodyController,
+} from "@/lib/audio/ambientMelody";
 import { cn } from "@/lib/utils/cn";
 
 const WAVEFORM_BARS = [0.45, 0.72, 0.55, 0.92, 0.64, 0.85, 0.48, 0.78, 0.6, 0.88, 0.52, 0.68];
@@ -16,11 +21,11 @@ function formatSeconds(sec: number): string {
 }
 
 /**
- * Accessible Voice Invitation / Ambient Audio dock.
+ * Accessible Voice Invitation & Background Music dock.
  * - NEVER autoplays unmuted audio.
  * - Plays a real configured `<audio>` recording when `weddingConfig.audio.voiceNoteUrl` is supplied.
- * - In preview mode (no recording URL yet), synthesizes a serene, gentle Web Audio API Dmaj9 ambient
- *   chord pad when the user explicitly clicks Play, so controls remain 100% functional.
+ * - When no voice recording is configured yet, loops a warm, positive-vibe F-major
+ *   instrumental harp & string pad melody generated locally via Web Audio API.
  */
 export function VoiceInvitationDock() {
   const { audioDrawerOpen, setAudioDrawerOpen, isAudioPlaying, setIsAudioPlaying, reducedMotion } =
@@ -28,14 +33,13 @@ export function VoiceInvitationDock() {
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0.55);
   const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(32);
+  const [duration, setDuration] = useState(LOOP_DURATION_SECONDS);
   const [showTranscript, setShowTranscript] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const masterGainRef = useRef<GainNode | null>(null);
-  const oscRefs = useRef<OscillatorNode[]>([]);
+  const melodyRef = useRef<AmbientMelodyController | null>(null);
   const timerRef = useRef<number | null>(null);
 
   const hasRecordingUrl = Boolean(weddingConfig.audio.voiceNoteUrl);
@@ -45,28 +49,10 @@ export function VoiceInvitationDock() {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    const ctx = audioCtxRef.current;
-    const gain = masterGainRef.current;
-    if (ctx && gain) {
-      try {
-        gain.gain.cancelScheduledValues(ctx.currentTime);
-        gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
-      } catch {
-        // Ignore already-closed AudioContext
-      }
+    if (melodyRef.current) {
+      melodyRef.current.stop();
+      melodyRef.current = null;
     }
-    const oldOscs = oscRefs.current;
-    oscRefs.current = [];
-    window.setTimeout(() => {
-      oldOscs.forEach((osc) => {
-        try {
-          osc.stop();
-          osc.disconnect();
-        } catch {
-          // Ignore already stopped oscillators
-        }
-      });
-    }, 180);
   }, []);
 
   const stopAll = useCallback(() => {
@@ -77,19 +63,15 @@ export function VoiceInvitationDock() {
     setIsAudioPlaying(false);
   }, [setIsAudioPlaying, stopSynth]);
 
-  // Keep Web Audio gain / HTML audio volume synced
+  // Keep Web Audio melody / HTML audio volume synced
   useEffect(() => {
     const targetLevel = muted ? 0 : volume;
     if (audioElRef.current) {
       audioElRef.current.volume = targetLevel;
       audioElRef.current.muted = muted;
     }
-    if (masterGainRef.current && audioCtxRef.current) {
-      masterGainRef.current.gain.setTargetAtTime(
-        targetLevel * 0.08,
-        audioCtxRef.current.currentTime,
-        0.08,
-      );
+    if (melodyRef.current) {
+      melodyRef.current.setVolume(targetLevel);
     }
   }, [muted, volume]);
 
@@ -121,7 +103,7 @@ export function VoiceInvitationDock() {
     try {
       const AudioCtor = window.AudioContext;
       if (!AudioCtor) {
-        setErrorMsg("Audio preview is unavailable in this browser.");
+        setErrorMsg("Background music preview is unavailable in this browser.");
         return;
       }
       if (!audioCtxRef.current) {
@@ -134,47 +116,14 @@ export function VoiceInvitationDock() {
 
       stopSynth();
 
-      const master = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 620;
-      master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.gain.exponentialRampToValueAtTime(
-        Math.max(0.001, (muted ? 0 : volume) * 0.08),
-        ctx.currentTime + 0.9,
-      );
+      melodyRef.current = startPositiveWeddingMusic(ctx, muted ? 0 : volume);
 
-      filter.connect(master);
-      master.connect(ctx.destination);
-      masterGainRef.current = master;
-
-      // Warm Dmaj9 liturgical sanctuary pad frequencies (Hz)
-      const freqs = [146.83, 220.0, 277.18, 329.63, 369.99];
-      oscRefs.current = freqs.map((freq, index) => {
-        const osc = ctx.createOscillator();
-        const oscGain = ctx.createGain();
-        osc.type = index % 2 === 0 ? "sine" : "triangle";
-        osc.frequency.value = freq;
-        oscGain.gain.value = index === 0 ? 0.32 : 0.16;
-        osc.connect(oscGain);
-        oscGain.connect(filter);
-        osc.start();
-        return osc;
-      });
-
-      setDuration(32);
+      setDuration(LOOP_DURATION_SECONDS);
       setElapsed(0);
       setIsAudioPlaying(true);
 
       timerRef.current = window.setInterval(() => {
-        setElapsed((prev) => {
-          if (prev + 0.25 >= 32) {
-            stopSynth();
-            setIsAudioPlaying(false);
-            return 0;
-          }
-          return prev + 0.25;
-        });
+        setElapsed((prev) => (prev + 0.25) % LOOP_DURATION_SECONDS);
       }, 250);
     } catch {
       setErrorMsg("Unable to start audio playback. Please check device sound settings.");
@@ -208,7 +157,7 @@ export function VoiceInvitationDock() {
   return (
     <aside
       id="voice-invitation-dock"
-      aria-label="Voice invitation audio controls"
+      aria-label="Voice invitation and background music controls"
       className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-lg rounded-[var(--radius-card)] border border-gold-soft/35 bg-obsidian/96 p-4 text-ivory shadow-[var(--shadow-envelope)] backdrop-blur-md sm:bottom-5 sm:left-auto sm:right-5 sm:w-[25rem]"
     >
       {hasRecordingUrl ? (
@@ -229,7 +178,7 @@ export function VoiceInvitationDock() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="editorial-eyebrow text-gold-soft text-[0.65rem]">
-            {hasRecordingUrl ? "Voice Invitation" : "Ambient Audio Preview · No Autoplay"}
+            {hasRecordingUrl ? "Voice Invitation" : "Uplifting Instrumental · Press Play"}
           </p>
           <p className="mt-0.5 font-serif text-lg leading-tight text-ivory">
             {weddingConfig.audio.speakerLabel}
@@ -255,7 +204,7 @@ export function VoiceInvitationDock() {
           id="audio-play-toggle"
           type="button"
           onClick={togglePlayback}
-          aria-label={isAudioPlaying ? "Pause audio" : "Play audio"}
+          aria-label={isAudioPlaying ? "Pause music" : "Play music"}
           className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold-soft/60 bg-gold-ink text-ivory transition-colors hover:bg-gold hover:text-obsidian cursor-pointer"
         >
           {isAudioPlaying ? (
@@ -295,7 +244,7 @@ export function VoiceInvitationDock() {
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <span>{formatSeconds(duration)}</span>
+            <span>{hasRecordingUrl ? formatSeconds(duration) : "Loop"}</span>
           </div>
         </div>
 
@@ -342,7 +291,7 @@ export function VoiceInvitationDock() {
           aria-expanded={showTranscript}
         >
           <Subtitles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-          Transcript
+          Note
         </button>
       </div>
 

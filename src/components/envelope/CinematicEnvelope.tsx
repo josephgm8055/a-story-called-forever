@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Sparkles } from "lucide-react";
 import { KeralaBotanicalSprig } from "@/components/motifs/KeralaBotanicalSprig";
@@ -14,7 +15,7 @@ import { weddingConfig } from "@/config/wedding.placeholders";
 import { cn } from "@/lib/utils/cn";
 import type { InviteEventScope } from "@/types/domain";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const AUTO_OPEN_SECONDS = 5;
 
@@ -93,6 +94,9 @@ export function CinematicEnvelope({
       if (sheenRef.current) gsap.set(sheenRef.current, { clearProps: "all" });
       if (glowRef.current) gsap.set(glowRef.current, { clearProps: "all" });
       if (stageRef.current) gsap.set(stageRef.current, { clearProps: "opacity,transform" });
+    } else if (envelopeState === "revealed") {
+      const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 140);
+      return () => window.clearTimeout(refreshId);
     }
   }, [envelopeState]);
 

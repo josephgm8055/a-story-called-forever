@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, Heart, Route } from "lucide-react";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { EventScopeSwitcher } from "@/components/schedule/EventScopeSwitcher";
-import { SectionHeading, buttonClasses } from "@/components/ui";
+import { buttonClasses } from "@/components/ui";
 import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
 import { MANNAR_MAP_META } from "@/config/mannar-map-data";
 import { weddingConfig } from "@/config/wedding.placeholders";
@@ -54,23 +54,14 @@ export function MapTeaserSection({
             />
           ) : null}
 
-          <SectionHeading
-            id="map-preview-heading"
-            eyebrow={
-              isEngagement ? "Mannar · Poozhikol, Kerala" : "Nambiyakulam · Kerala"
-            }
-            title={
-              isEngagement
-                ? "Chakkalayil to St. Mary's Mount"
-                : "Mukalel to St. Thomas Mount"
-            }
-            description="True-scale illustrated map built from real roads — follow the animated wedding car straight from home to church, with one-tap Google Maps, Apple Maps, and Waze directions."
-          />
-          <p className="mt-3 font-serif text-xs italic text-gold-ink sm:text-sm">
+          <h2 id="map-preview-heading" className="editorial-eyebrow text-gold-ink">
+            {isEngagement ? "Mannar · Poozhikol, Kerala" : "Nambiyakulam · Kerala"}
+          </h2>
+          <p className="mt-2 font-serif text-xs italic text-gold-ink sm:text-sm">
             “{weddingConfig.verses.map.text}” — {weddingConfig.verses.map.reference}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-xs">
             {isEngagement ? (
               <span className="inline-flex items-center gap-2 rounded-full border border-rose-700/25 bg-rose-50/80 px-3.5 py-1.5 text-rose-900">
                 <Heart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />

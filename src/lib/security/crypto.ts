@@ -13,10 +13,29 @@ function hasConfiguredSecret(value: string | undefined): value is string {
 }
 
 /**
- * Generates a high-entropy 24-character URL-safe invitation token (144 bits of entropy).
- * Only the HMAC-SHA256 hash and a masked hint are persisted in PostgreSQL.
+ * Sanitizes a guest/household name into a clean URL slug prefix (max 24 chars).
  */
-export function generateInvitationToken(): string {
+export function sanitizeInviteSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 24)
+    .replace(/-+$/g, "");
+}
+
+/**
+ * Generates a high-entropy URL-safe invitation token (144 bits of entropy by default).
+ * When an optional `customSlug` is supplied, prefixes the token with the sanitized
+ * guest slug plus 128 bits of random entropy (`slug-<22 chars>`) so links remain
+ * readable yet unguessable. Only the HMAC-SHA256 hash is persisted in PostgreSQL.
+ */
+export function generateInvitationToken(customSlug?: string): string {
+  const cleanSlug = customSlug ? sanitizeInviteSlug(customSlug) : "";
+  if (cleanSlug.length >= 2) {
+    return `${cleanSlug}-${randomBytes(16).toString("base64url")}`;
+  }
   return randomBytes(18).toString("base64url");
 }
 

@@ -42,7 +42,7 @@ export const weddingConfig = {
       note: "Confirmed family and house name (Mukalel).",
     },
     brideParents: {
-      value: "Mr. James (late) & Mrs. Lissy James, Chakkalayil",
+      value: "Mr. CV James (late) & Mrs. Lissy James, Chakkalayil",
       isPlaceholder: false,
       note: "Confirmed family and house name (Chakkalayil).",
     },
@@ -209,12 +209,12 @@ export const weddingConfig = {
   },
 
   audio: {
-    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables gentle ambient organ-inspired chord. */
+    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables uplifting instrumental background music. */
     voiceNoteUrl: null as string | null,
-    title: "Voice Invitation",
+    title: "Background Music & Voice Invitation",
     speakerLabel: "Joseph & Christymol",
     transcriptPlaceholder:
-      "Our spoken invitation recording will appear here shortly. Until then, press play to hear a gentle ambient organ chord.",
+      "Our spoken invitation will appear here shortly. Enjoy a warm, uplifting instrumental melody in the meantime.",
   },
 
   ceremonySlots: [

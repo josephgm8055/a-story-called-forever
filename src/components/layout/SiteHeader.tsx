@@ -114,7 +114,7 @@ export function SiteHeader() {
             id="header-audio-toggle"
             type="button"
             onClick={() => setAudioDrawerOpen(!audioDrawerOpen)}
-            aria-label="Open voice invitation audio controls"
+            aria-label="Open background music and voice invitation controls"
             aria-pressed={audioDrawerOpen}
             className={cn(
               "inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border transition-colors cursor-pointer",

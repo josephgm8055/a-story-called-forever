@@ -39,6 +39,16 @@ export const householdCreateSchema = z.object({
   notes: optionalText(1000),
   eventIds: z.array(z.uuid()).min(1, "Assign at least one event."),
   inviteScope: z.enum(["both", "engagement", "wedding"]).default("both"),
+  customSlug: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(24, "Custom URL name must be 24 characters or fewer.")
+      .regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers, and hyphens only.")
+      .optional(),
+  ),
   isActive: z.boolean().default(true),
 });
 
