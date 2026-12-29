@@ -115,15 +115,7 @@ const EXTERIOR_LANTERN_GLOWS: readonly CSSProperties[] = [
   { left: "67.0%", top: "73.1%", width: "4.2%", animationDelay: "-0.7s" },
 ];
 
-type OpeningPhase =
-  | "loading"
-  | "ready"
-  | "approach"
-  | "opening"
-  | "threshold"
-  | "aisle"
-  | "near"
-  | "there";
+type OpeningPhase = "loading" | "ready" | "walking" | "near" | "there";
 
 function CeremonyShowcaseBlock({
   event,
@@ -342,6 +334,8 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   const { reducedMotion } = useInvitationExperience();
 
   const [phase, setPhase] = useState<OpeningPhase>("loading");
+  const [skippedIntro, setSkippedIntro] = useState(false);
+  const [butterfliesActive, setButterfliesActive] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
@@ -413,35 +407,40 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
       .catch(() => setMusicPlaying(false));
   }, []);
 
-  // 5-Beat Single-Take Photorealistic Walkthrough:
-  // Approach steps (doors swing inward) -> Wide open arch -> Edge-on doors -> 4s Aisle Walk -> Altar Arrival!
+  // Single-take 7.2s continuous GPU camera timeline (.is-walking):
+  // State timers never touch camera/door/glow transforms — only butterflies, words & scroll unlock.
   const handleOpenDoors = useCallback(() => {
     if (phase !== "ready" && phase !== "loading") return;
     startMusicOnTap();
     clearTimers();
     if (reducedMotion) {
+      setSkippedIntro(true);
       setPhase("there");
       return;
     }
-    setPhase("approach");
+    setSkippedIntro(false);
+    setButterfliesActive(false);
+    setPhase("walking");
     timersRef.current.push(
-      window.setTimeout(() => setPhase("opening"), 820),
-      window.setTimeout(() => setPhase("threshold"), 1720),
-      window.setTimeout(() => setPhase("aisle"), 3020),
-      window.setTimeout(() => setPhase("near"), 6870),
-      window.setTimeout(() => setPhase("there"), 7650),
+      window.setTimeout(() => setButterfliesActive(true), 2900),
+      window.setTimeout(() => setPhase("near"), 6050),
+      window.setTimeout(() => setPhase("there"), 7250),
     );
   }, [phase, reducedMotion, startMusicOnTap]);
 
   const handleSkipIntro = useCallback(() => {
     clearTimers();
     startMusicOnTap();
+    setSkippedIntro(true);
+    setButterfliesActive(true);
     setPhase("there");
   }, [startMusicOnTap]);
 
   const handleReplayDoors = useCallback(() => {
     clearTimers();
     window.scrollTo({ top: 0, behavior: "auto" });
+    setSkippedIntro(false);
+    setButterfliesActive(false);
     setPhase("ready");
   }, []);
 
@@ -565,21 +564,13 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }, [content.whatsappShareText, shareUrl]);
 
-  const inWalkSequence =
-    phase === "approach" ||
-    phase === "opening" ||
-    phase === "threshold" ||
-    phase === "aisle" ||
-    phase === "near" ||
-    phase === "there";
+  const inWalkSequence = phase === "walking" || phase === "near" || phase === "there";
 
   const stageClass = [
     "pc-stage",
     phase !== "loading" ? "is-ready" : "",
-    phase === "approach" ? "is-approach" : "",
-    phase === "opening" ? "is-opening" : "",
-    phase === "threshold" ? "is-threshold" : "",
-    phase === "aisle" ? "is-aisle" : "",
+    inWalkSequence && !skippedIntro ? "is-walking" : "",
+    skippedIntro && phase === "there" ? "is-skipped" : "",
     phase === "near" || phase === "there" ? "is-near" : "",
     phase === "there" ? "is-there" : "",
   ]
@@ -590,12 +581,12 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     <div className="pc-root">
       <audio ref={audioRef} src={MUSIC_SRC} loop playsInline preload="auto" aria-hidden="true" />
       <ButterflyCanvas
-        active={(phase === "aisle" || phase === "near" || phase === "there") && !reducedMotion}
+        active={butterfliesActive && !reducedMotion}
         burstTrigger={burstCount}
       />
 
       <div className="pc-page">
-        {/* 1. PHOTOREALISTIC 5-BEAT SINGLE-TAKE CHAPEL WALKTHROUGH */}
+        {/* 1. SEAMLESS SINGLE-TAKE PHOTOREALISTIC CHAPEL WALKTHROUGH (7.2s) */}
         <section ref={stageRef} id="pc-stage" className={stageClass} aria-label="Opening">
           <div ref={filmMainRef} className="pc-film">
             {/* Single-take photorealistic sanctuary interior dolly */}
@@ -704,10 +695,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               aria-label="Skip the opening"
               className="pc-corner"
             >
-              {phase === "approach" ||
-              phase === "opening" ||
-              phase === "threshold" ||
-              phase === "aisle" ? (
+              {phase === "walking" ? (
                 <span>Skip</span>
               ) : (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
