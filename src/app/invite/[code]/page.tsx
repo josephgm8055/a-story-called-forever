@@ -15,10 +15,64 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Personalised Invitation — Christymol James & Joseph George",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{
+    event?: string | string[];
+    side?: string | string[];
+  }>;
+}): Promise<Metadata> {
+  const [{ code }, sp] = await Promise.all([params, searchParams]);
+  const result = await getInvitationByRawToken(code);
+
+  const scope =
+    result.status === "valid"
+      ? deriveInviteScopeFromEvents(result.invitation.events)
+      : parseEventScope(sp.event);
+  const side =
+    result.status === "valid"
+      ? result.invitation.side
+      : parseInviteSide(sp.side, "bride");
+  const content = getPearlChapelContent({ side, scope });
+  const sideKey = side === "groom" ? "groom" : "bride";
+  const ogImage = `/og/${scope}-${sideKey}.jpg`;
+  const title = `${content.pairLabel} | ${content.eventTitleLabel} Invitation`;
+  const description =
+    scope === "engagement"
+      ? `${content.pairLabel} invite you to celebrate their betrothal on 16 January 2027 at St. Mary’s Mount Church, Mannar.`
+      : scope === "wedding"
+        ? `${content.pairLabel} invite you to celebrate their wedding on 23 January 2027 at St. Thomas Mount Church, Nambyakulam.`
+        : `${content.pairLabel} invite you to celebrate their betrothal on 16 January 2027 at St. Mary’s Mount Church and wedding on 23 January 2027 at St. Thomas Mount Church.`;
+
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "A Story Called Forever",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${content.pairLabel} — ${content.eventTitleLabel}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function InvitePage({
   params,

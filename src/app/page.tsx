@@ -28,9 +28,39 @@ export async function generateMetadata({
   const customName = parseCustomGuestName(sp.to, sp.guest);
   const content = getPearlChapelContent({ side, scope, customName });
 
+  const sideKey = side === "groom" ? "groom" : "bride";
+  const ogImage = `/og/${scope}-${sideKey}.jpg`;
+  const title = `${content.pairLabel} | ${content.eventTitleLabel} Invitation`;
+  const description =
+    scope === "engagement"
+      ? `${content.pairLabel} invite you to celebrate their betrothal on 16 January 2027 at St. Mary’s Mount Church, Mannar.`
+      : scope === "wedding"
+        ? `${content.pairLabel} invite you to celebrate their wedding on 23 January 2027 at St. Thomas Mount Church, Nambyakulam.`
+        : `${content.pairLabel} invite you to celebrate their betrothal on 16 January 2027 at St. Mary’s Mount Church and wedding on 23 January 2027 at St. Thomas Mount Church.`;
+
   return {
-    title: `${content.pairLabel} | ${content.eventTitleLabel} Invitation`,
-    description: `${content.invitationMessage} — ${content.heroDateLabel}.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "A Story Called Forever",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${content.pairLabel} — ${content.eventTitleLabel}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

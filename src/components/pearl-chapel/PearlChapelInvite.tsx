@@ -39,16 +39,22 @@ function computeCountdown(targetIso: string): CountdownState {
 }
 
 const HALL_ORBS: readonly CSSProperties[] = [
-  { left: "16%", top: "43%" },
-  { left: "45%", top: "41%", animationDelay: "-1.1s" },
-  { left: "74%", top: "43%", animationDelay: "-2s" },
-  { left: "36%", top: "66%", width: "6%", animationDuration: "1.7s" },
-  { left: "58%", top: "70%", width: "6%", animationDuration: "2.1s", animationDelay: "-0.7s" },
-  { left: "46%", top: "58%", width: "7%", animationDuration: "3.1s" },
-  { left: "9%", top: "78%", width: "6%", animationDelay: "-1.6s" },
-  { left: "85%", top: "78%", width: "6%", animationDuration: "1.9s" },
-  { left: "27%", top: "50%", width: "7%", animationDelay: "-0.4s" },
-  { left: "66%", top: "50%", width: "7%", animationDuration: "2.2s", animationDelay: "-1.3s" },
+  // 3 main crystal chandeliers
+  { left: "29.8%", top: "31.8%", width: "11%", animationDelay: "0s" },
+  { left: "50.0%", top: "26.2%", width: "14%", animationDelay: "-0.9s" },
+  { left: "70.4%", top: "31.8%", width: "11%", animationDelay: "-1.7s" },
+  // 3 inner alcove chandeliers
+  { left: "32.3%", top: "49.5%", width: "8.5%", animationDelay: "-0.4s" },
+  { left: "50.0%", top: "48.2%", width: "9.5%", animationDelay: "-1.3s" },
+  { left: "67.8%", top: "49.5%", width: "8.5%", animationDelay: "-2.0s" },
+  // Side fairy-light curtain glints
+  { left: "17.2%", top: "55.0%", width: "7%", animationDuration: "2.1s", animationDelay: "-0.6s" },
+  { left: "83.0%", top: "55.0%", width: "7%", animationDuration: "2.4s", animationDelay: "-1.5s" },
+  // 4 glowing brass step lanterns
+  { left: "16.2%", top: "94.5%", width: "6.5%", animationDuration: "1.9s", animationDelay: "-0.3s" },
+  { left: "30.0%", top: "90.0%", width: "6%", animationDuration: "2.2s", animationDelay: "-1.1s" },
+  { left: "70.2%", top: "90.0%", width: "6%", animationDuration: "2.0s", animationDelay: "-0.8s" },
+  { left: "83.8%", top: "94.5%", width: "6.5%", animationDuration: "2.3s", animationDelay: "-1.6s" },
 ];
 
 const AISLE_MOTES: readonly CSSProperties[] = [
@@ -803,10 +809,18 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   <div className="pc-halo-ripple r2" />
                 </div>
                 <div className="pc-ring a">
-                  <GoldRingSvg idSuffix="a" />
+                  <GoldRingSvg
+                    idSuffix="a"
+                    engraveName={content.firstName.split(" ")[0]}
+                    engraveOffset={content.firstName.split(" ")[0]!.length > 7 ? "38%" : "43%"}
+                  />
                 </div>
                 <div className="pc-ring b">
-                  <GoldRingSvg idSuffix="b" />
+                  <GoldRingSvg
+                    idSuffix="b"
+                    engraveName={content.secondName.split(" ")[0]}
+                    engraveOffset={content.secondName.split(" ")[0]!.length > 7 ? "59%" : "52%"}
+                  />
                 </div>
                 <div className="pc-ring over">
                   <GoldRingSvg idSuffix="over" />
@@ -836,6 +850,34 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               isFirst={idx === 0}
             />
           ))}
+
+          {/* 4B. FEATURE ARCHED PORTRAIT (single keepsake frame replacing old moments gallery) */}
+          <section id="pc-portrait" className="pc-portrait-feature" aria-labelledby="pc-portrait-heading">
+            <p className="pc-caps pc-reveal">One Promise &middot; A Lifetime</p>
+            <h2 id="pc-portrait-heading" className="pc-reveal">
+              Forever Starts With Us
+            </h2>
+            <p className="pc-portrait-sub pc-reveal">
+              Chosen in prayer, held in grace &mdash; stepping hand in hand into our forever.
+            </p>
+            <div className="pc-window pc-reveal" data-p="">
+              <div className="pc-glass pc-portrait-glass">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/couple-forever-arch.webp"
+                  alt={`${content.firstName} and ${content.secondName} together with a bouquet of roses`}
+                />
+                <div className="pc-glass-sheen" aria-hidden="true" />
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/pearl-chapel/bouquet.webp"
+                alt=""
+                aria-hidden="true"
+                className="pc-bouquet"
+              />
+            </div>
+          </section>
 
           {/* 5. MINIMAL CLICKABLE ROUTE MAPS (Zero zoom/expand controls — tap opens Google Maps!) */}
           <section id="pc-map" className="pc-map-section" aria-labelledby="pc-map-heading">

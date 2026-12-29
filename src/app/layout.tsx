@@ -56,9 +56,24 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Christymol James & Joseph George | Betrothal & Wedding Invitation",
     description:
-      "Join us in prayer and joy for the Betrothal at St. Mary's Mount Church, Mannar and Holy Matrimony at St. Thomas Mount Church, Nambiyakulam.",
+      "Christymol James & Joseph George invite you to celebrate their betrothal on 16 January 2027 at St. Mary's Mount Church and holy matrimony on 23 January 2027 at St. Thomas Mount Church.",
     type: "website",
-    images: [{ url: "/images/couple-hero-portrait.jpg", width: 800, height: 1200 }],
+    siteName: "A Story Called Forever",
+    images: [
+      {
+        url: "/og/both-bride.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Christymol James & Joseph George — Betrothal & Wedding Invitation",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Christymol James & Joseph George | Betrothal & Wedding Invitation",
+    description:
+      "Christymol James & Joseph George invite you to celebrate their betrothal (16 January 2027) and wedding (23 January 2027).",
+    images: ["/og/both-bride.jpg"],
   },
 };
 
