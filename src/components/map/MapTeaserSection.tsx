@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Compass, Heart, Route } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { EventScopeSwitcher } from "@/components/schedule/EventScopeSwitcher";
 import { buttonClasses } from "@/components/ui";
-import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
-import { MANNAR_MAP_META } from "@/config/mannar-map-data";
 import { weddingConfig } from "@/config/wedding.placeholders";
 import type { InviteEventScope } from "@/types/domain";
 
 /**
  * Editorial map teaser rendering strictly ONE map at a time:
- * - Admin / URL scope "wedding"    -> Wedding · Nambiyakulam only (Mukalel → Church)
- * - Admin / URL scope "engagement" -> Engagement · Mannar only (Chakkalayil → Church)
+ * - Admin / URL scope "wedding"    -> Wedding · Nambiyakulam only
+ * - Admin / URL scope "engagement" -> Engagement · Mannar only
  * - Scope "both"                   -> Shows the EventScopeSwitcher synced with the
  *                                     Countdown & Schedule tabs and renders only the
  *                                     currently selected ceremony map.
@@ -42,7 +40,7 @@ export function MapTeaserSection({
       aria-labelledby="map-preview-heading"
       className="paper-grain border-b border-linen/50 px-5 py-16 sm:px-8 sm:py-22"
     >
-      <div className="mx-auto max-w-6xl space-y-10">
+      <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col items-center text-center">
           {eventScope === "both" ? (
             <EventScopeSwitcher
@@ -60,26 +58,6 @@ export function MapTeaserSection({
           <p className="mt-2 font-serif text-xs italic text-gold-ink sm:text-sm">
             “{weddingConfig.verses.map.text}” — {weddingConfig.verses.map.reference}
           </p>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-xs">
-            {isEngagement ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-rose-700/25 bg-rose-50/80 px-3.5 py-1.5 text-rose-900">
-                <Heart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                <span>
-                  Engagement: Chakkalayil → Church{" "}
-                  {MANNAR_MAP_META.brideHomeToChurchRoadMeters}&nbsp;m
-                </span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-700/25 bg-emerald-50/80 px-3.5 py-1.5 text-emerald-900">
-                <Route className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                <span>
-                  Wedding: Mukalel → Church{" "}
-                  {KOTHANALLOOR_MAP_META.groomHomeToChurchRoadMeters}&nbsp;m
-                </span>
-              </span>
-            )}
-          </div>
         </div>
 
         <div className="mx-auto max-w-3xl">
@@ -94,7 +72,7 @@ export function MapTeaserSection({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/mannar-map-preview.svg"
-                  alt="True-scale illustrated Engagement map of Mannar showing Chakkalayil driving route to St. Mary's Mount Church and Mannar Junction"
+                  alt="Illustrated Engagement map of Mannar showing St. Mary's Mount Church, Chakkalayil, and Mannar Junction"
                   width={1000}
                   height={640}
                   loading="lazy"
@@ -122,7 +100,7 @@ export function MapTeaserSection({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/kothanalloor-map-preview.svg"
-                  alt="True-scale illustrated Wedding map of Nambiyakulam showing Mukalel driving route to St. Thomas Mount Church, Parish Hall, and Nambiyakulam Junction"
+                  alt="Illustrated Wedding map of Nambiyakulam showing St. Thomas Mount Church, Parish Hall, Mukalel, and Nambiyakulam Junction"
                   width={1000}
                   height={640}
                   loading="lazy"

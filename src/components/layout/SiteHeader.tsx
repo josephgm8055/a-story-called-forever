@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, RotateCcw, Sparkles, Volume2, X } from "lucide-react";
+import { Menu, RotateCcw, Sparkles, X } from "lucide-react";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { primaryNavItems } from "@/config/navigation";
@@ -16,9 +16,6 @@ export function SiteHeader() {
   const {
     reducedMotion,
     toggleReducedMotion,
-    audioDrawerOpen,
-    setAudioDrawerOpen,
-    isAudioPlaying,
     replayEnvelope,
   } = useInvitationExperience();
 
@@ -110,26 +107,6 @@ export function SiteHeader() {
 
         {/* Utility controls (Android-friendly 44px touch targets) */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            id="header-audio-toggle"
-            type="button"
-            onClick={() => setAudioDrawerOpen(!audioDrawerOpen)}
-            aria-label="Open background music and voice invitation controls"
-            aria-pressed={audioDrawerOpen}
-            className={cn(
-              "inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border transition-colors cursor-pointer",
-              isOverHero
-                ? isAudioPlaying
-                  ? "border-gold-soft bg-gold-soft/20 text-gold-soft"
-                  : "border-ivory/25 text-ivory/85 hover:border-gold-soft hover:text-gold-soft"
-                : isAudioPlaying
-                  ? "border-olive bg-olive-mist text-olive-deep"
-                  : "border-linen/70 text-obsidian hover:border-gold-ink hover:text-gold-ink",
-            )}
-          >
-            <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          </button>
-
           <button
             id="header-motion-toggle"
             type="button"

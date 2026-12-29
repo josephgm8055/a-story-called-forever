@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 import { OliveRule } from "@/components/motifs/OliveRule";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { primaryNavItems } from "@/config/navigation";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import { getCouplePresentation } from "@/lib/couple/presentation";
 
 export function SiteFooter() {
   const pathname = usePathname();
   const router = useRouter();
-  const { replayEnvelope, setAudioDrawerOpen, reducedMotion, toggleReducedMotion } =
+  const { replayEnvelope, reducedMotion, toggleReducedMotion, inviteSide } =
     useInvitationExperience();
+  const couple = getCouplePresentation(inviteSide);
 
   const handleReplay = () => {
     const isHeroPage = pathname === "/" || pathname.startsWith("/invite/");
@@ -32,6 +34,25 @@ export function SiteFooter() {
           {weddingConfig.traditionLabel}
         </p>
         <OliveRule tone="light" className="max-w-xs" />
+
+        <div className="w-full max-w-md rounded-[var(--radius-editorial)] border border-gold-soft/30 bg-obsidian-soft/55 px-6 py-4">
+          <p className="text-[0.6rem] uppercase tracking-[0.24em] text-gold-soft/85">
+            With Best Compliments From
+          </p>
+          {couple.compliments.length === 2 ? (
+            <p className="mt-1.5 font-serif text-lg leading-snug text-ivory sm:text-xl">
+              {couple.compliments[0]}
+              <span className="mx-2 italic text-gold-soft">&amp;</span>
+              {couple.compliments[1]}
+            </p>
+          ) : (
+            <ul className="mt-2 grid gap-1 font-serif text-base leading-snug text-ivory sm:grid-cols-2 sm:gap-x-6 sm:gap-y-1.5 sm:text-lg">
+              {couple.compliments.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         <nav
           aria-label="Footer navigation"
@@ -63,14 +84,6 @@ export function SiteFooter() {
           </button>
           <button
             type="button"
-            onClick={() => setAudioDrawerOpen(true)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-editorial)] border border-gold-soft/30 px-4 text-[0.68rem] uppercase tracking-[0.16em] text-ivory/85 transition-colors hover:border-gold-soft hover:text-gold-soft cursor-pointer"
-          >
-            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            Voice invitation
-          </button>
-          <button
-            type="button"
             onClick={toggleReducedMotion}
             aria-pressed={reducedMotion}
             className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-editorial)] border border-gold-soft/30 px-4 text-[0.68rem] uppercase tracking-[0.16em] text-ivory/85 transition-colors hover:border-gold-soft hover:text-gold-soft cursor-pointer"
@@ -81,8 +94,7 @@ export function SiteFooter() {
         </div>
 
         <p className="max-w-lg text-xs leading-relaxed text-ivory/70">
-          {weddingConfig.couple.groomDisplayName.value} &amp;{" "}
-          {weddingConfig.couple.brideDisplayName.value} ·{" "}
+          {couple.pairLabel} ·{" "}
           {weddingConfig.weddingSummary.bothDatesLabel.value} · St. Mary&apos;s Mount Church,
           Mannar &amp; St. Thomas Mount Church, Nambiyakulam.
         </p>

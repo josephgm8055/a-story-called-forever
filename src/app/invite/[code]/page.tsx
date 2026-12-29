@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldAlert, Sparkles } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { CinematicEnvelope } from "@/components/envelope/CinematicEnvelope";
 import { CoupleHero } from "@/components/hero/CoupleHero";
+import { InviteSideSync } from "@/components/invitation/InviteSideSync";
 import { PersonalisedInvitationSection } from "@/components/invitation/PersonalisedInvitationSection";
 import { MapTeaserSection } from "@/components/map/MapTeaserSection";
-import { VerifiedInviteRsvp } from "@/components/rsvp/VerifiedInviteRsvp";
 import { CountdownScheduleSection } from "@/components/schedule/CountdownScheduleSection";
 import { Badge, buttonClasses, Card, ErrorState } from "@/components/ui";
 import { getInvitationByRawToken } from "@/lib/dal/invitations";
-import { parseEventScope, resolveEffectiveInviteScope } from "@/lib/events/scope";
+import { deriveInviteScopeFromEvents, parseEventScope } from "@/lib/events/scope";
 
 export const dynamic = "force-dynamic";
 
@@ -98,28 +98,31 @@ export default async function InvitePage({
   }
 
   const { invitation } = result;
-  const eventScope = resolveEffectiveInviteScope(sp.event, invitation.events);
+  // Ceremony scope is resolved strictly from Supabase — never exposed in the URL.
+  const eventScope = deriveInviteScopeFromEvents(invitation.events);
+  const sideLabel = SIDE_LABEL[invitation.side];
 
   return (
     <>
-      <CinematicEnvelope isVerified eventScope={eventScope} />
-      <CoupleHero eventScope={eventScope} />
-      <div className="border-b border-gold/30 bg-ivory-soft px-5 py-3 text-center text-xs text-obsidian">
-        <span className="inline-flex items-center gap-1.5 font-medium text-olive-deep">
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-          Verified invitation for {invitation.salutation} ({SIDE_LABEL[invitation.side]})
-        </span>
-      </div>
+      <InviteSideSync side={invitation.side} />
+      <CinematicEnvelope
+        isVerified
+        eventScope={eventScope}
+        side={invitation.side}
+        initialSalutation={invitation.salutation}
+        initialRelationshipLabel={sideLabel}
+      />
+      <CoupleHero
+        eventScope={eventScope}
+        side={invitation.side}
+        initialSalutation={invitation.salutation}
+      />
       <PersonalisedInvitationSection
         initialSalutation={invitation.salutation}
-        initialRelationshipLabel={SIDE_LABEL[invitation.side]}
+        initialRelationshipLabel={sideLabel}
         verifiedMode
         eventScope={eventScope}
-      />
-      <VerifiedInviteRsvp
-        rawToken={code}
-        invitation={invitation}
-        deadlinePassed={invitation.isDeadlinePassed}
+        side={invitation.side}
       />
       <CountdownScheduleSection eventScope={eventScope} />
       <MapTeaserSection eventScope={eventScope} />

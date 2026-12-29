@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 
+import type { HouseholdSide } from "@/lib/dal/types";
+
 export type EnvelopeState = "sealed" | "opening" | "revealed";
 
 interface InvitationExperienceContextValue {
@@ -25,15 +27,13 @@ interface InvitationExperienceContextValue {
   setGuestSalutation: (name: string) => void;
   guestRelationshipLabel: string;
   setGuestRelationshipLabel: (label: string) => void;
-  audioDrawerOpen: boolean;
-  setAudioDrawerOpen: (open: boolean) => void;
-  isAudioPlaying: boolean;
-  setIsAudioPlaying: (playing: boolean) => void;
   activeCeremonyTab: "engagement" | "wedding";
   setActiveCeremonyTab: (tab: "engagement" | "wedding") => void;
+  inviteSide: HouseholdSide;
+  setInviteSide: (side: HouseholdSide) => void;
 }
 
-const DEFAULT_SALUTATION = "Dear Honoured Guest";
+const DEFAULT_SALUTATION = "";
 const DEFAULT_RELATIONSHIP = "Family & Friends";
 const STORAGE_ENVELOPE_KEY = "ascf_envelope_seen_v1";
 const STORAGE_MOTION_KEY = "ascf_reduced_motion_v1";
@@ -87,9 +87,8 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
 
   const [guestSalutation, setGuestSalutationRaw] = useState(DEFAULT_SALUTATION);
   const [guestRelationshipLabel, setGuestRelationshipRaw] = useState(DEFAULT_RELATIONSHIP);
-  const [audioDrawerOpen, setAudioDrawerOpen] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [activeCeremonyTab, setActiveCeremonyTab] = useState<"engagement" | "wedding">("wedding");
+  const [inviteSide, setInviteSide] = useState<HouseholdSide>("mutual");
 
   // Sync reduced-motion flag to root DOM attribute for CSS media + toggle parity
   useEffect(() => {
@@ -123,7 +122,7 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
 
   const setGuestSalutation = useCallback((value: string) => {
     const cleaned = value.trim().slice(0, 72);
-    setGuestSalutationRaw(cleaned || DEFAULT_SALUTATION);
+    setGuestSalutationRaw(cleaned);
   }, []);
 
   const setGuestRelationshipLabel = useCallback((value: string) => {
@@ -144,12 +143,10 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       setGuestSalutation,
       guestRelationshipLabel,
       setGuestRelationshipLabel,
-      audioDrawerOpen,
-      setAudioDrawerOpen,
-      isAudioPlaying,
-      setIsAudioPlaying,
       activeCeremonyTab,
       setActiveCeremonyTab,
+      inviteSide,
+      setInviteSide,
     }),
     [
       envelopeState,
@@ -163,9 +160,8 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       setGuestSalutation,
       guestRelationshipLabel,
       setGuestRelationshipLabel,
-      audioDrawerOpen,
-      isAudioPlaying,
       activeCeremonyTab,
+      inviteSide,
     ],
   );
 

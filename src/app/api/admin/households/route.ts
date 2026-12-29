@@ -1,6 +1,10 @@
-import { getPublicEnv } from "@/config/env";
+import { resolveRequestOrigin } from "@/lib/http/origin";
 import { logAuditEvent, requireAdmin } from "@/lib/auth/require-admin";
 import { listAdminHouseholds } from "@/lib/dal/admin";
+import {
+  ensureCanonicalWeddingEvents,
+  selectEventIdsForScope,
+} from "@/lib/dal/ensureEvents";
 import {
   handleAdminError,
   jsonError,
@@ -46,10 +50,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const rawToken = generateInvitationToken(parsed.data.customSlug);
+    const rawToken = generateInvitationToken();
     const tokenHash = hashInvitationToken(rawToken);
     const tokenHint = getTokenHint(rawToken);
     const admin = createSupabaseAdminClient();
+
+    // Always ensure Betrothal + Holy Matrimony + Reception exist and map strictly by inviteScope.
+    const canonicalEvents = await ensureCanonicalWeddingEvents();
+    const scopedEventIds = selectEventIdsForScope(canonicalEvents, parsed.data.inviteScope);
+    const assignedEventIds = scopedEventIds.length > 0 ? scopedEventIds : parsed.data.eventIds;
+
+    if (assignedEventIds.length === 0) {
+      return jsonError(
+        "Unable to resolve ceremony events for the selected scope.",
+        400,
+        "EVENT_ASSIGN_FAILED",
+      );
+    }
 
     const { data: household, error: createErr } = await admin
       .from("households")
@@ -73,7 +90,7 @@ export async function POST(request: Request) {
       return jsonError("Unable to create household record.", 500, "DB_ERROR");
     }
 
-    const inviteRows = parsed.data.eventIds.map((eventId) => ({
+    const inviteRows = assignedEventIds.map((eventId) => ({
       household_id: household.id,
       event_id: eventId,
     }));
@@ -98,17 +115,15 @@ export async function POST(request: Request) {
       metadata: {
         side: parsed.data.side,
         maxSeats: parsed.data.maxSeats,
-        eventCount: parsed.data.eventIds.length,
+        eventCount: assignedEventIds.length,
+        inviteScope: parsed.data.inviteScope,
         tokenHint,
       },
     });
 
-    const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-    const rawInvitePath = `/invite/${rawToken}`;
-    const scopedInvitePath =
-      parsed.data.inviteScope === "both"
-        ? rawInvitePath
-        : `${rawInvitePath}?event=${parsed.data.inviteScope}`;
+    const siteUrl = resolveRequestOrigin(request);
+    // Pure opaque URL: neither guest name nor invited ceremony is exposed in the link.
+    const invitePath = `/invite/${rawToken}`;
     return safeJsonResponse(
       {
         householdId: household.id,
@@ -116,8 +131,8 @@ export async function POST(request: Request) {
         inviteScope: parsed.data.inviteScope,
         // Returned ONCE only — raw token is NEVER persisted in PostgreSQL.
         oneTimeToken: rawToken,
-        invitePath: scopedInvitePath,
-        inviteUrl: `${siteUrl}${scopedInvitePath}`,
+        invitePath,
+        inviteUrl: `${siteUrl}${invitePath}`,
       },
       201,
     );

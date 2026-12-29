@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, LogOut, Trash2 } from "lucide-react";
-import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
+import { LogOut, Trash2 } from "lucide-react";
+import { Badge, Button, Card, Input } from "@/components/ui";
 import type { AuthenticatedAdmin } from "@/lib/auth/require-admin";
 import type {
   AdminAnnouncementRow,
@@ -12,7 +12,6 @@ import type {
   AdminGalleryRow,
   AdminHouseholdRow,
   AdminOverviewStats,
-  AdminRsvpRow,
 } from "@/lib/dal/admin";
 import type {
   AnnouncementSeverity,
@@ -27,7 +26,6 @@ import { AdminModerationPanel } from "./AdminModerationPanel";
 type TabId =
   | "overview"
   | "households"
-  | "rsvps"
   | "moderation"
   | "announcements"
   | "audit";
@@ -38,7 +36,6 @@ export function AdminDashboardClient({
   initialSettings,
   events,
   households,
-  rsvps,
   blessings,
   gallery,
   initialAnnouncements,
@@ -49,7 +46,6 @@ export function AdminDashboardClient({
   initialSettings: PublicSiteSettings;
   events: PublicWeddingEvent[];
   households: AdminHouseholdRow[];
-  rsvps: AdminRsvpRow[];
   blessings: AdminBlessingRow[];
   gallery: AdminGalleryRow[];
   initialAnnouncements: AdminAnnouncementRow[];
@@ -77,10 +73,7 @@ export function AdminDashboardClient({
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: "overview", label: "Overview" },
     ...(canManageGuests
-      ? [
-          { id: "households" as const, label: `Households (${households.length})` },
-          { id: "rsvps" as const, label: `RSVPs (${rsvps.length})` },
-        ]
+      ? [{ id: "households" as const, label: `Households (${households.length})` }]
       : []),
     {
       id: "moderation",
@@ -231,12 +224,14 @@ export function AdminDashboardClient({
               <div className="space-y-1">
                 <Badge tone="gold">Personalised Links</Badge>
                 <h2 className="font-serif text-2xl text-obsidian">
-                  Generate Custom Guest Invitation URL
+                  Generate Private Guest Invitation Link
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
-                  Create a unique link containing the guest&apos;s name and choose whether to
-                  invite them to <strong>Engagement alone</strong> (16 Jan),{" "}
+                  Choose whether to invite each household to{" "}
+                  <strong>Engagement alone</strong> (16 Jan),{" "}
                   <strong>Wedding alone</strong> (23 Jan), or <strong>Both ceremonies</strong>.
+                  Links stay completely private — neither the guest&apos;s name nor the ceremony
+                  appears in the URL.
                 </p>
               </div>
               <Button
@@ -248,31 +243,21 @@ export function AdminDashboardClient({
                   setTab("households");
                 }}
               >
-                Create Custom Link
+                Create Invite Link
               </Button>
             </Card>
           ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {canManageGuests ? (
-              <>
-                <Card tone="ivory" className="p-5">
-                  <p className="text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
-                    Active Households
-                  </p>
-                  <p className="mt-2 font-serif text-4xl text-obsidian">
-                    {stats.householdsActive}
-                  </p>
-                </Card>
-                <Card tone="ivory" className="p-5">
-                  <p className="text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
-                    Attending Guests
-                  </p>
-                  <p className="mt-2 font-serif text-4xl text-olive-deep">
-                    {stats.attendingHeadcount}
-                  </p>
-                </Card>
-              </>
+              <Card tone="ivory" className="p-5">
+                <p className="text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
+                  Active Households
+                </p>
+                <p className="mt-2 font-serif text-4xl text-obsidian">
+                  {stats.householdsActive}
+                </p>
+              </Card>
             ) : null}
             <Card tone="ivory" className="p-5">
               <p className="text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
@@ -296,16 +281,6 @@ export function AdminDashboardClient({
             <Card tone="ivory" className="space-y-5 border-gold/35">
               <h2 className="font-serif text-2xl text-obsidian">Site Controls</h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex min-h-12 items-center justify-between rounded-[var(--radius-editorial)] border border-linen bg-ivory-soft px-4 text-sm text-obsidian cursor-pointer">
-                  <span>Accept RSVP submissions</span>
-                  <input
-                    type="checkbox"
-                    disabled={savingSettings}
-                    checked={settings.isRsvpOpen}
-                    onChange={(e) => updateSettings({ isRsvpOpen: e.target.checked })}
-                    className="h-4 w-4 accent-olive"
-                  />
-                </label>
                 <label className="flex min-h-12 items-center justify-between rounded-[var(--radius-editorial)] border border-linen bg-ivory-soft px-4 text-sm text-obsidian cursor-pointer">
                   <span>Open blessing wall</span>
                   <input
@@ -362,70 +337,6 @@ export function AdminDashboardClient({
           initialHouseholds={households}
           defaultCreateOpen={openCreateHousehold}
         />
-      ) : null}
-
-      {tab === "rsvps" && canManageGuests ? (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl text-obsidian">RSVP Responses</h2>
-            <a
-              href="/api/admin/export"
-              className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-editorial)] border border-olive bg-olive px-4 text-xs font-medium uppercase tracking-[0.14em] text-ivory hover:bg-olive-deep"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export Safe CSV
-            </a>
-          </div>
-          {rsvps.length === 0 ? (
-            <EmptyState
-              title="No RSVP responses yet"
-              description="Verified household responses will populate here with per-event headcounts."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-[var(--radius-card)] border border-linen/70 bg-ivory">
-              <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="border-b border-linen/70 bg-beige/50 text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
-                  <tr>
-                    <th className="px-4 py-3">Household</th>
-                    <th className="px-4 py-3">Event</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Guests</th>
-                    <th className="px-4 py-3">Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-linen/50">
-                  {rsvps.map((r) => (
-                    <tr key={r.id}>
-                      <td className="px-4 py-3 font-medium text-obsidian">
-                        {r.householdLabel}
-                      </td>
-                      <td className="px-4 py-3 text-ink-muted">{r.eventTitle}</td>
-                      <td className="px-4 py-3">
-                        <Badge
-                          tone={
-                            r.status === "attending"
-                              ? "olive"
-                              : r.status === "tentative"
-                                ? "gold"
-                                : "neutral"
-                          }
-                        >
-                          {r.status}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-obsidian">{r.guestCount}</td>
-                      <td className="px-4 py-3 text-xs text-ink-muted">
-                        {[r.dietaryNotes, r.travelNotes, r.message]
-                          .filter(Boolean)
-                          .join(" · ") || "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
       ) : null}
 
       {tab === "moderation" ? (

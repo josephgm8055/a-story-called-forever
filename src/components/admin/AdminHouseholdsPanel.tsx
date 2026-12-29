@@ -15,16 +15,6 @@ interface OneTimeReveal {
   inviteScope?: InviteEventScope;
 }
 
-function toInviteSlug(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 24)
-    .replace(/-+$/g, "");
-}
-
 export function AdminHouseholdsPanel({
   role,
   events,
@@ -39,8 +29,6 @@ export function AdminHouseholdsPanel({
   const [households, setHouseholds] = useState(initialHouseholds);
   const [createOpen, setCreateOpen] = useState(defaultCreateOpen);
   const [displayLabel, setDisplayLabel] = useState("");
-  const [customSlug, setCustomSlug] = useState("");
-  const [slugEdited, setSlugEdited] = useState(false);
   const [salutation, setSalutation] = useState("");
   const [salutationEdited, setSalutationEdited] = useState(false);
   const [side, setSide] = useState<HouseholdSide>("mutual");
@@ -61,9 +49,6 @@ export function AdminHouseholdsPanel({
 
   const handleLabelChange = (value: string) => {
     setDisplayLabel(value);
-    if (!slugEdited) {
-      setCustomSlug(toInviteSlug(value));
-    }
     if (!salutationEdited) {
       setSalutation(value.trim() ? `Dear ${value.trim()}` : "");
     }
@@ -77,12 +62,12 @@ export function AdminHouseholdsPanel({
       const ids = events
         .filter((e) => e.eventType === "betrothal" || e.slug.includes("betrothal") || e.slug.includes("engagement"))
         .map((e) => e.id);
-      if (ids.length > 0) setSelectedEvents(ids);
+      setSelectedEvents(ids);
     } else {
       const ids = events
         .filter((e) => e.eventType === "holy_matrimony" || e.eventType === "reception" || e.slug.includes("matrimony") || e.slug.includes("reception"))
         .map((e) => e.id);
-      if (ids.length > 0) setSelectedEvents(ids);
+      setSelectedEvents(ids);
     }
   };
 
@@ -107,7 +92,6 @@ export function AdminHouseholdsPanel({
     setCreating(true);
     setError(null);
     try {
-      const cleanedSlug = toInviteSlug(customSlug);
       const res = await fetch("/api/admin/households", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -117,7 +101,6 @@ export function AdminHouseholdsPanel({
           side,
           languagePref,
           inviteScope,
-          customSlug: cleanedSlug || undefined,
           maxSeats,
           phoneE164,
           email,
@@ -137,16 +120,19 @@ export function AdminHouseholdsPanel({
         return;
       }
 
+      const originUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${data.invitePath}`
+          : data.inviteUrl;
+
       setReveal({
         label: displayLabel,
         invitePath: data.invitePath,
-        inviteUrl: data.inviteUrl,
+        inviteUrl: originUrl,
         phoneE164: phoneE164.trim() || null,
         inviteScope: data.inviteScope ?? inviteScope,
       });
       setDisplayLabel("");
-      setCustomSlug("");
-      setSlugEdited(false);
       setSalutation("");
       setSalutationEdited(false);
       setPhoneE164("");
@@ -182,10 +168,14 @@ export function AdminHouseholdsPanel({
         setError(data.error ?? "Unable to rotate token.");
         return;
       }
+      const originUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${data.invitePath}`
+          : data.inviteUrl;
       setReveal({
         label: h.displayLabel,
         invitePath: data.invitePath,
-        inviteUrl: data.inviteUrl,
+        inviteUrl: originUrl,
         phoneE164: h.phoneE164,
       });
       await reload();
@@ -211,7 +201,7 @@ export function AdminHouseholdsPanel({
   const handleDelete = async (h: AdminHouseholdRow) => {
     if (
       !window.confirm(
-        `Permanently delete "${h.displayLabel}" and its RSVPs? This cannot be undone.`,
+        `Permanently delete "${h.displayLabel}"? This cannot be undone.`,
       )
     ) {
       return;
@@ -307,28 +297,13 @@ export function AdminHouseholdsPanel({
               />
             </div>
 
-            <div className="space-y-2 rounded-[var(--radius-editorial)] border border-gold/40 bg-ivory-soft/75 p-4">
-              <Input
-                id="hh-custom-slug"
-                label="Custom URL Name (optional — adds guest name to link)"
-                maxLength={24}
-                value={customSlug}
-                onChange={(e) => {
-                  setSlugEdited(true);
-                  setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
-                }}
-                placeholder="e.g. george-family"
-              />
-              <p className="font-mono text-[0.7rem] text-ink-muted break-all">
-                URL preview:{" "}
-                <span className="font-medium text-obsidian">
-                  /invite/{toInviteSlug(customSlug) ? `${toInviteSlug(customSlug)}-` : ""}••••••
-                  {inviteScope === "both" ? "" : `?event=${inviteScope}`}
-                </span>
+            <div className="space-y-1.5 rounded-[var(--radius-editorial)] border border-gold/40 bg-ivory-soft/75 p-4">
+              <p className="font-mono text-[0.72rem] text-obsidian break-all">
+                Private link format: <span className="font-medium">/invite/••••••••••••••••••••••••</span>
               </p>
-              <p className="text-[0.68rem] text-ink-muted">
-                A secure random code is appended after the guest name so the link remains
-                private and unguessable.
+              <p className="text-[0.68rem] leading-relaxed text-ink-muted">
+                Neither the guest&apos;s name nor the invited ceremony appears in the URL or QR code.
+                Both are resolved securely from the database when the link is opened.
               </p>
             </div>
 
@@ -370,7 +345,7 @@ export function AdminHouseholdsPanel({
                 })}
               </div>
               <p className="text-[0.68rem] text-ink-muted">
-                Controls both the generated link/QR code URL and which countdown, schedule, and map the guest sees.
+                Saved privately in the database to control which countdown, schedule, and map the guest sees.
               </p>
             </div>
 
