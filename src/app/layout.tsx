@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Serif_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
+import { VoiceInvitationDock } from "@/components/audio/VoiceInvitationDock";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { InvitationExperienceProvider } from "@/components/providers/InvitationExperienceProvider";
 import { getPublicEnv } from "@/config/env";
 import { weddingConfig } from "@/config/wedding.placeholders";
 import "./globals.css";
@@ -50,7 +52,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1b1c19",
+  viewportFit: "cover",
+  themeColor: "#181916",
 };
 
 export default function RootLayout({
@@ -62,14 +65,18 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${cormorant.variable} ${jakarta.variable} ${notoMalayalam.variable}`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col bg-ivory font-sans text-obsidian">
-        <SkipLink />
-        <SiteHeader />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <InvitationExperienceProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+          <VoiceInvitationDock />
+        </InvitationExperienceProvider>
       </body>
     </html>
   );

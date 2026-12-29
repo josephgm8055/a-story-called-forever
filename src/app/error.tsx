@@ -15,7 +15,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <section className="mx-auto flex min-h-[65dvh] max-w-2xl items-center justify-center px-5 py-20">
+    <section className="mx-auto flex min-h-[75dvh] max-w-2xl items-center justify-center px-5 pb-20 pt-28">
       <ErrorState
         title="We could not open this page"
         description="A temporary issue interrupted loading. Please try again, or return to the invitation home."
