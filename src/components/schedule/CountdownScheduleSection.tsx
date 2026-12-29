@@ -3,17 +3,14 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CalendarPlus, Clock, Globe, MapPin } from "lucide-react";
+import { CalendarPlus, Clock, MapPin } from "lucide-react";
 import { KeralaArchDivider } from "@/components/motifs/KeralaArchDivider";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { EventScopeSwitcher } from "@/components/schedule/EventScopeSwitcher";
 import { Badge, Button, Card, SectionHeading } from "@/components/ui";
 import { weddingConfig } from "@/config/wedding.placeholders";
 import { buildIcsContent } from "@/lib/calendar/ics";
-import {
-  DEFAULT_WEDDING_TIMEZONE,
-  getCountdownParts,
-} from "@/lib/utils/dates";
+import { getCountdownParts } from "@/lib/utils/dates";
 import { cn } from "@/lib/utils/cn";
 import type { InviteEventScope } from "@/types/domain";
 
@@ -58,7 +55,6 @@ export function CountdownScheduleSection({
     getRoundedNowMs,
     () => null,
   );
-  const [useLocalTz, setUseLocalTz] = useState(false);
   const [weddingSubSlug, setWeddingSubSlug] = useState<"holy-matrimony" | "reception">(
     "holy-matrimony",
   );
@@ -93,15 +89,6 @@ export function CountdownScheduleSection({
     if (!targetIso || nowMs === null) return null;
     return getCountdownParts(targetIso, nowMs);
   }, [targetIso, nowMs]);
-
-  const activeTimeZone = useMemo(() => {
-    if (!useLocalTz) return DEFAULT_WEDDING_TIMEZONE;
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_WEDDING_TIMEZONE;
-    } catch {
-      return DEFAULT_WEDDING_TIMEZONE;
-    }
-  }, [useLocalTz]);
 
   useGSAP(
     () => {
@@ -159,7 +146,7 @@ export function CountdownScheduleSection({
       : "Wedding · St. Thomas Mount Church, Nambiyakulam";
 
   return (
-    <section id="schedule" aria-labelledby="schedule-heading" className="scroll-mt-0 snap-start">
+    <section id="schedule" aria-labelledby="schedule-heading">
       {/* Dark Cinematic Real Countdown Band */}
       <div className="dark-cinema-grain px-5 py-16 text-ivory sm:px-8 sm:py-22">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
@@ -190,7 +177,7 @@ export function CountdownScheduleSection({
           <div
             className="mt-10 grid w-full max-w-2xl grid-cols-4 divide-x divide-gold-soft/20 border-y border-gold-soft/25 py-6 sm:py-8"
             aria-live="off"
-            aria-label={`${effectiveTab} countdown timer`}
+            aria-label={`${effectiveTab} countdown timer (IST)`}
           >
             {digits.map((unit) => (
               <div key={unit.label} className="flex flex-col items-center gap-1.5 px-1 sm:px-4">
@@ -208,6 +195,7 @@ export function CountdownScheduleSection({
             <Clock className="h-3.5 w-3.5 text-gold-soft" strokeWidth={1.5} aria-hidden="true" />
             <span>
               {primaryCountdownSlot.dateLabel} · {primaryCountdownSlot.timeLabel}
+              {primaryCountdownSlot.timeLabel?.includes("IST") ? "" : " (IST)"}
             </span>
           </p>
 
@@ -215,17 +203,7 @@ export function CountdownScheduleSection({
             “{weddingConfig.verses.schedule.text}” — {weddingConfig.verses.schedule.reference}
           </p>
 
-          <div className="mt-7 flex w-full max-w-2xl flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-            <button
-              id="toggle-countdown-timezone"
-              type="button"
-              onClick={() => setUseLocalTz((prev) => !prev)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-editorial)] border border-gold-soft/35 bg-obsidian-soft/70 px-4 text-[0.68rem] uppercase tracking-[0.16em] text-ivory transition-colors hover:border-gold-soft cursor-pointer"
-            >
-              <Globe className="h-3.5 w-3.5 text-gold-soft" strokeWidth={1.5} aria-hidden="true" />
-              {useLocalTz ? `Local (${activeTimeZone})` : "IST (Asia/Kolkata)"}
-            </button>
-
+          <div className="mt-7 flex w-full max-w-2xl flex-col items-center justify-center gap-3 sm:flex-row">
             <Button
               id="download-event-ics"
               variant="dark"
@@ -233,7 +211,7 @@ export function CountdownScheduleSection({
               onClick={handleDownloadIcs}
             >
               <CalendarPlus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-              Save date (.ics)
+              Save the Date
             </Button>
           </div>
 
@@ -246,7 +224,7 @@ export function CountdownScheduleSection({
       </div>
 
       {/* Syro-Malabar Ceremony Details Band */}
-      <div className="scroll-mt-0 snap-start border-b border-linen/60 bg-beige/45 px-5 py-16 sm:px-8 sm:py-22">
+      <div className="border-b border-linen/60 bg-beige/45 px-5 py-16 sm:px-8 sm:py-22">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow="Order of Celebration"

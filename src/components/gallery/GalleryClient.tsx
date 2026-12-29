@@ -2,12 +2,21 @@
 
 import { useState } from "react";
 import { UploadCloud, X } from "lucide-react";
-import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
+import { Badge, Button, Card, EditorialImage, EmptyState, Input } from "@/components/ui";
+import { weddingConfig } from "@/config/wedding.placeholders";
 import type { PublicGalleryAlbum, PublicGalleryItem } from "@/lib/dal/types";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_GUEST_UPLOAD_BYTES,
 } from "@/lib/security/files";
+
+interface LightboxPhoto {
+  src: string;
+  alt: string;
+  caption?: string | null;
+}
+
+const PORTRAITS_SLUG = "couple-portraits";
 
 export function GalleryClient({
   configured,
@@ -21,7 +30,7 @@ export function GalleryClient({
   initialItems: PublicGalleryItem[];
 }) {
   const [activeSlug, setActiveSlug] = useState<string>("all");
-  const [selectedItem, setSelectedItem] = useState<PublicGalleryItem | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<LightboxPhoto | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const [albumSlug, setAlbumSlug] = useState(albums[0]?.slug ?? "");
@@ -31,10 +40,16 @@ export function GalleryClient({
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
+  const couplePortraits = weddingConfig.media.galleryPortraits;
+  const showPortraits = activeSlug === "all" || activeSlug === PORTRAITS_SLUG;
+  const showGuestGrid = activeSlug !== PORTRAITS_SLUG;
+
   const visibleItems =
     activeSlug === "all"
       ? initialItems
-      : initialItems.filter((item) => item.albumSlug === activeSlug);
+      : activeSlug === PORTRAITS_SLUG
+        ? []
+        : initialItems.filter((item) => item.albumSlug === activeSlug);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,7 +151,7 @@ export function GalleryClient({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
         <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
           <button
@@ -149,6 +164,17 @@ export function GalleryClient({
             }`}
           >
             All Moments
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSlug(PORTRAITS_SLUG)}
+            className={`min-h-11 rounded-[var(--radius-editorial)] border px-4 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              activeSlug === PORTRAITS_SLUG
+                ? "border-olive bg-olive text-ivory"
+                : "border-linen bg-ivory text-ink-muted hover:border-gold-ink"
+            }`}
+          >
+            Couple Portraits
           </button>
           {albums.map((album) => (
             <button
@@ -260,57 +286,129 @@ export function GalleryClient({
         </Card>
       ) : null}
 
-      {visibleItems.length === 0 ? (
-        <EmptyState
-          title="No published photographs yet"
-          description={
-            configured
-              ? "Approved ceremony and celebration photographs will appear in this curated album."
-              : "Connect your Supabase project and private storage buckets to enable moderated guest uploads and gallery albums."
-          }
-        />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSelectedItem(item)}
-              className="group overflow-hidden rounded-[var(--radius-card)] border border-linen/70 bg-ivory text-left shadow-[var(--shadow-paper)] transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-beige">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.imageUrl}
-                  alt={item.altText}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+      {/* Curated Couple Portraits (all 6 uploaded photos) */}
+      {showPortraits ? (
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between border-b border-linen/60 pb-2">
+            <h2 className="font-serif text-2xl text-obsidian sm:text-3xl">
+              {weddingConfig.couple.groomDisplayName.value} &amp;{" "}
+              {weddingConfig.couple.brideDisplayName.value}
+            </h2>
+            <span className="text-[0.68rem] uppercase tracking-[0.16em] text-gold-ink">
+              {couplePortraits.length} photographs
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            {couplePortraits.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() =>
+                  setSelectedPhoto({
+                    src: photo.src,
+                    alt: photo.alt,
+                    caption: photo.caption,
+                  })
+                }
+                className="group overflow-hidden rounded-[var(--radius-card)] border border-linen/70 bg-ivory p-1.5 text-left shadow-[var(--shadow-paper)] transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <EditorialImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={760}
+                  height={1013}
+                  sizes="(max-width: 1024px) 46vw, 340px"
+                  fallbackTone="light"
+                  fallbackLabel={photo.caption}
+                  wrapperClassName="aspect-[3/4] w-full bg-beige"
+                  className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-              </div>
-              {item.caption || item.uploaderName ? (
-                <div className="space-y-1 p-4">
-                  {item.caption ? (
-                    <p className="text-sm text-obsidian">{item.caption}</p>
-                  ) : null}
-                  {item.uploaderName ? (
-                    <p className="text-xs uppercase tracking-[0.14em] text-ink-muted">
-                      Shared by {item.uploaderName}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-            </button>
-          ))}
+                <p className="px-2 pb-1.5 pt-2.5 text-center font-serif text-sm text-obsidian sm:text-base">
+                  {photo.caption}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
-      )}
+      ) : null}
 
-      {selectedItem ? (
+      {/* Published Guest / Ceremony Album Photographs */}
+      {showGuestGrid ? (
+        visibleItems.length > 0 ? (
+          <div className="space-y-4">
+            {activeSlug === "all" ? (
+              <div className="flex items-baseline justify-between border-b border-linen/60 pb-2">
+                <h2 className="font-serif text-2xl text-obsidian sm:text-3xl">
+                  Ceremony &amp; Guest Moments
+                </h2>
+                <span className="text-[0.68rem] uppercase tracking-[0.16em] text-gold-ink">
+                  {visibleItems.length} shared
+                </span>
+              </div>
+            ) : null}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedPhoto({
+                      src: item.imageUrl,
+                      alt: item.altText,
+                      caption: item.caption,
+                    })
+                  }
+                  className="group overflow-hidden rounded-[var(--radius-card)] border border-linen/70 bg-ivory text-left shadow-[var(--shadow-paper)] transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-beige">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.imageUrl}
+                      alt={item.altText}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  {item.caption || item.uploaderName ? (
+                    <div className="space-y-1 p-4">
+                      {item.caption ? (
+                        <p className="text-sm text-obsidian">{item.caption}</p>
+                      ) : null}
+                      {item.uploaderName ? (
+                        <p className="text-xs uppercase tracking-[0.14em] text-ink-muted">
+                          Shared by {item.uploaderName}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : activeSlug !== "all" ? (
+          <EmptyState
+            title="No published photographs yet"
+            description={
+              configured
+                ? "Approved ceremony and celebration photographs will appear in this album."
+                : "Connect your Supabase project and private storage buckets to enable moderated guest uploads and gallery albums."
+            }
+          />
+        ) : (
+          <p className="border-t border-linen/60 pt-6 text-center text-xs leading-relaxed text-ink-muted">
+            More ceremony and celebration photographs will be added after the Betrothal (16
+            January 2027) and Wedding (23 January 2027).
+          </p>
+        )
+      ) : null}
+
+      {selectedPhoto ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Gallery photograph preview"
           className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/85 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedItem(null)}
+          onClick={() => setSelectedPhoto(null)}
         >
           <div
             className="relative max-h-[90svh] max-w-4xl overflow-hidden rounded-[var(--radius-card)] border border-gold/40 bg-ivory"
@@ -318,7 +416,7 @@ export function GalleryClient({
           >
             <button
               type="button"
-              onClick={() => setSelectedItem(null)}
+              onClick={() => setSelectedPhoto(null)}
               aria-label="Close photograph preview"
               className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-obsidian/70 text-ivory hover:bg-obsidian cursor-pointer"
             >
@@ -326,12 +424,14 @@ export function GalleryClient({
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={selectedItem.imageUrl}
-              alt={selectedItem.altText}
+              src={selectedPhoto.src}
+              alt={selectedPhoto.alt}
               className="max-h-[75svh] w-auto object-contain"
             />
-            {selectedItem.caption ? (
-              <p className="px-5 py-3 text-sm text-obsidian">{selectedItem.caption}</p>
+            {selectedPhoto.caption ? (
+              <p className="px-5 py-3 text-center font-serif text-base text-obsidian">
+                {selectedPhoto.caption}
+              </p>
             ) : null}
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { JoiningRingsMotif } from "@/components/motifs/JoiningRingsMotif";
 import { KeralaBotanicalSprig } from "@/components/motifs/KeralaBotanicalSprig";
 import { MonogramCrest } from "@/components/motifs/MonogramCrest";
 import { OliveRule } from "@/components/motifs/OliveRule";
@@ -79,11 +80,13 @@ export function PersonalisedInvitationSection({
       ref={sectionRef}
       id="invitation"
       aria-labelledby="invitation-heading"
-      className="paper-grain relative scroll-mt-0 snap-start px-5 py-16 sm:px-8 sm:py-24"
+      className="paper-grain relative px-5 py-16 sm:px-8 sm:py-24"
     >
       <div className="mx-auto max-w-6xl">
+        <JoiningRingsMotif className="mb-8 sm:mb-10" />
+
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Couple / Stationery Image Frame */}
+          {/* Keepsake Stationery Image Frame (clean, no names written) */}
           <div data-invite-reveal className="lg:col-span-5">
             <div className="relative border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)]">
               <EditorialImage
@@ -93,17 +96,10 @@ export function PersonalisedInvitationSection({
                 height={720}
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 fallbackTone="light"
-                fallbackLabel="Joseph George & Christymol James"
-                wrapperClassName="aspect-[3/4] w-full bg-beige"
-                className="h-full w-full object-cover object-[50%_18%]"
+                fallbackLabel="Wedding stationery"
+                wrapperClassName="aspect-[4/3] w-full bg-beige"
+                className="h-full w-full object-cover object-center"
               />
-              <div className="mt-3 flex items-center justify-between gap-2 px-1 pb-1 text-[0.66rem] uppercase tracking-[0.16em] text-ink-muted">
-                <span>
-                  {weddingConfig.couple.groomDisplayName.value} &amp;{" "}
-                  {weddingConfig.couple.brideDisplayName.value}
-                </span>
-                <span>{weddingConfig.couple.monogramInitials.value}</span>
-              </div>
             </div>
           </div>
 

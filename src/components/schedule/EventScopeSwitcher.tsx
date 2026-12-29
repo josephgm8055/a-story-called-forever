@@ -8,11 +8,13 @@ export function EventScopeSwitcher({
   value,
   onChange,
   tone = "dark",
+  idPrefix = "scope-tab",
   className,
 }: {
   value: CeremonyTabKey;
   onChange: (next: CeremonyTabKey) => void;
   tone?: "dark" | "light";
+  idPrefix?: string;
   className?: string;
 }) {
   const options: readonly { id: CeremonyTabKey; title: string; subtitle: string; icon: typeof Heart }[] = [
@@ -38,7 +40,7 @@ export function EventScopeSwitcher({
         return (
           <button
             key={opt.id}
-            id={`scope-tab-${opt.id}`}
+            id={`${idPrefix}-${opt.id}`}
             type="button"
             role="tab"
             aria-selected={active}

@@ -105,7 +105,7 @@ export function CoupleHero({
       ref={sectionRef}
       id="hero"
       aria-label="Wedding invitation hero"
-      className="relative flex min-h-[100svh] w-full scroll-mt-0 snap-start flex-col justify-end overflow-hidden bg-obsidian text-ivory"
+      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-obsidian text-ivory"
     >
       <div
         ref={mediaWrapRef}

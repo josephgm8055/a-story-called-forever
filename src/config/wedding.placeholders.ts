@@ -142,9 +142,9 @@ export const weddingConfig = {
       isEditorialArtwork: false,
     },
     stationeryStillLife: {
-      src: "/images/couple-forest-smile.jpg",
-      alt: "Joseph George and Christymol James smiling together outdoors",
-      isEditorialArtwork: false,
+      src: "/images/stationery-still-life.jpg",
+      alt: "Ivory handmade envelope with gold wax seal, two gold wedding rings, and white jasmine sprig",
+      isEditorialArtwork: true,
     },
     storyBanner: {
       src: "/images/couple-matching-jackets.jpg",
@@ -166,6 +166,44 @@ export const weddingConfig = {
       {
         src: "/images/couple-evening.jpg",
         alt: "Joseph George and Christymol James evening portrait",
+      },
+    ],
+    galleryPortraits: [
+      {
+        id: "portrait-roses",
+        src: "/images/couple-hero-portrait.jpg",
+        alt: "Joseph George and Christymol James holding a bouquet of roses",
+        caption: "With roses in hand",
+      },
+      {
+        id: "portrait-forest",
+        src: "/images/couple-forest-smile.jpg",
+        alt: "Joseph George and Christymol James smiling together outdoors",
+        caption: "Quiet laughter together",
+      },
+      {
+        id: "portrait-jackets",
+        src: "/images/couple-matching-jackets.jpg",
+        alt: "Joseph George and Christymol James in matching beige jackets",
+        caption: "Side by side",
+      },
+      {
+        id: "portrait-hills-close",
+        src: "/images/couple-hills-close.jpg",
+        alt: "Joseph George and Christymol James on a hillside drive",
+        caption: "Hills & open skies",
+      },
+      {
+        id: "portrait-hills-smile",
+        src: "/images/couple-hills-smile.jpg",
+        alt: "Joseph George and Christymol James smiling on the hillside",
+        caption: "Warm smiles outdoors",
+      },
+      {
+        id: "portrait-evening",
+        src: "/images/couple-evening.jpg",
+        alt: "Joseph George and Christymol James evening portrait",
+        caption: "Evening light",
       },
     ],
   },

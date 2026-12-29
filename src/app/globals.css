@@ -45,7 +45,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-snap-type: y proximity;
     background-color: var(--color-ivory);
     color: var(--color-obsidian);
     font-family: var(--font-sans);
@@ -61,7 +60,6 @@
     overflow-x: clip;
     background-color: var(--color-ivory);
     color: var(--color-obsidian);
-    overscroll-behavior-y: contain;
   }
 
   button,
