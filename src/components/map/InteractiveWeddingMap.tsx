@@ -479,9 +479,9 @@ export function InteractiveWeddingMap({
                   <span>{Math.round(zoom * 100)}%</span>
                 </div>
 
-                {/* Floating Zoom & Reset Controls */}
+                {/* Floating Zoom & Reset Controls — left edge keeps right-side Junction marker unobstructed at 145% zoom */}
                 <div
-                  className="absolute bottom-2 right-2 z-20 flex flex-col gap-1 sm:bottom-3 sm:right-3 sm:gap-1.5"
+                  className="absolute left-2 top-2 z-20 flex flex-col gap-1 sm:bottom-3 sm:left-auto sm:right-3 sm:top-auto sm:gap-1.5"
                   role="group"
                   aria-label="Map zoom controls"
                 >
@@ -491,7 +491,7 @@ export function InteractiveWeddingMap({
                     onClick={() => applyZoom(zoom + mapViewConfig.zoomStep)}
                     disabled={zoom >= mapViewConfig.maxZoom}
                     aria-label="Zoom in"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer sm:h-10 sm:w-10"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
                   >
                     <Plus className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   </button>
@@ -501,7 +501,7 @@ export function InteractiveWeddingMap({
                     onClick={() => applyZoom(zoom - mapViewConfig.zoomStep)}
                     disabled={zoom <= mapViewConfig.minZoom}
                     aria-label="Zoom out"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer sm:h-10 sm:w-10"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
                   >
                     <Minus className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   </button>
@@ -510,7 +510,7 @@ export function InteractiveWeddingMap({
                     type="button"
                     onClick={handleResetView}
                     aria-label="Reset map view"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink cursor-pointer sm:h-10 sm:w-10"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
                   </button>

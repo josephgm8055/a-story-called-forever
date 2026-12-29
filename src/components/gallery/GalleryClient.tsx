@@ -142,7 +142,7 @@ export function GalleryClient({
           <button
             type="button"
             onClick={() => setActiveSlug("all")}
-            className={`min-h-10 rounded-[var(--radius-editorial)] border px-4 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+            className={`min-h-11 rounded-[var(--radius-editorial)] border px-4 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
               activeSlug === "all"
                 ? "border-olive bg-olive text-ivory"
                 : "border-linen bg-ivory text-ink-muted hover:border-gold-ink"
@@ -155,7 +155,7 @@ export function GalleryClient({
               key={album.id}
               type="button"
               onClick={() => setActiveSlug(album.slug)}
-              className={`min-h-10 rounded-[var(--radius-editorial)] border px-4 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`min-h-11 rounded-[var(--radius-editorial)] border px-4 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activeSlug === album.slug
                   ? "border-olive bg-olive text-ivory"
                   : "border-linen bg-ivory text-ink-muted hover:border-gold-ink"

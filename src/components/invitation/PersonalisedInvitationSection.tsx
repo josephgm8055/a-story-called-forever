@@ -229,8 +229,9 @@ export function PersonalisedInvitationSection({
                       className="mt-3 w-full max-w-md rounded-[var(--radius-editorial)] border border-linen/80 bg-ivory p-4 text-left"
                     >
                       <p className="mb-3 text-xs leading-relaxed text-ink-muted">
-                        Client-side preview only — in Phase 1, verified invite tokens load real
-                        household salutations securely from Supabase.
+                        Client-side preview only — personalised household links
+                        (/invite/&lt;code&gt;) load verified salutations and RSVP seats directly
+                        from Supabase.
                       </p>
 
                       <Input
@@ -253,7 +254,7 @@ export function PersonalisedInvitationSection({
                               key={side}
                               type="button"
                               onClick={() => setGuestRelationshipLabel(side)}
-                              className={`min-h-9 rounded-[var(--radius-editorial)] border px-3 text-[0.68rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                              className={`min-h-11 rounded-[var(--radius-editorial)] border px-3 text-[0.68rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                                 guestRelationshipLabel === side
                                   ? "border-olive bg-olive text-ivory"
                                   : "border-linen bg-ivory-soft text-ink-muted hover:border-gold-ink"

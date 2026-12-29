@@ -35,7 +35,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
+    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
   {
     key: "Strict-Transport-Security",
@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    deviceSizes: [360, 480, 640, 750, 828, 1080, 1280, 1600],
     remotePatterns: supabaseHost
       ? [
           {
@@ -65,16 +66,21 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        // Prevent invite tokens in URLs from leaking via Referer headers
+        // Prevent invite tokens in URLs from leaking via Referer headers or shared caches
         source: "/invite/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-cache, no-store, must-revalidate" },
         ],
       },
       {
         source: "/admin/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-cache, no-store, must-revalidate" },
+        ],
       },
     ];
   },

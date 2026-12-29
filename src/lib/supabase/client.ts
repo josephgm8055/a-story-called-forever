@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { getPublicEnv, isSupabaseConfigured } from "@/config/env";
+import { getPublicEnv, isSupabaseConfigured } from "@/config/env.public";
 
 /**
  * Browser-side Supabase client. Uses ONLY the public URL and publishable/anon key.

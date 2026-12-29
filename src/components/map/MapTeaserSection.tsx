@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, Compass, Route } from "lucide-react";
-import { KeralaIllustratedMapArt } from "@/components/map/KeralaIllustratedMapArt";
 import { SectionHeading, buttonClasses } from "@/components/ui";
 import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
 import { mapViewConfig } from "@/config/venues.placeholders";
-import { realWeddingRoutes, realWeddingVenues } from "@/config/venues.real";
 
 /**
  * Editorial preview band on the main invitation showcasing the real
  * Kothanalloor / Nambiyakulam Junction illustrated atlas leading to /map.
+ * Uses a standalone lazy-loaded static SVG so `/` HTML stays light on mobile networks.
  */
 export function MapTeaserSection() {
   return (
@@ -61,12 +60,15 @@ export function MapTeaserSection() {
               className="group block overflow-hidden rounded-[var(--radius-card)] border border-gold/50 bg-[#ede5d6] p-2 shadow-[var(--shadow-paper)] transition-transform duration-300 hover:-translate-y-0.5"
             >
               <div className="relative overflow-hidden rounded-[2px]">
-                <KeralaIllustratedMapArt
-                  routes={realWeddingRoutes}
-                  venues={realWeddingVenues}
-                  showRoutes
-                  reducedMotion
-                  className="aspect-[1000/640] w-full"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/kothanalloor-map-preview.svg"
+                  alt="True-scale illustrated area map of Kothanalloor showing St. Thomas Mount Church, Parish Hall, and Nambiyakulam Junction"
+                  width={1000}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[1000/640] w-full object-cover"
                 />
                 <span className="pointer-events-none absolute bottom-3 right-3 rounded-[var(--radius-editorial)] border border-gold-soft/50 bg-obsidian/84 px-3 py-1.5 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-colors group-hover:bg-olive">
                   Explore real map
