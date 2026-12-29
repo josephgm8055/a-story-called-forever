@@ -15,8 +15,8 @@ import {
   Crosshair,
   List,
   Map as MapIcon,
+  Milestone,
   Minus,
-  Plane,
   Plus,
   RotateCcw,
   Route,
@@ -47,9 +47,9 @@ type CategoryFilter = "all" | "ceremonies" | "logistics";
 type ViewMode = "map" | "list";
 
 const FILTER_OPTIONS: readonly { id: CategoryFilter; label: string }[] = [
-  { id: "all", label: "All Locations" },
-  { id: "ceremonies", label: "Ceremonies" },
-  { id: "logistics", label: "Arrival & Parking" },
+  { id: "all", label: "Full Area" },
+  { id: "ceremonies", label: "Church & Hall" },
+  { id: "logistics", label: "Junction" },
 ];
 
 function getVenueIcon(category: VenueLocation["category"]) {
@@ -61,7 +61,7 @@ function getVenueIcon(category: VenueLocation["category"]) {
     case "parking":
       return Car;
     case "transit":
-      return Plane;
+      return Milestone;
     default:
       return Church;
   }
@@ -428,7 +428,7 @@ export function InteractiveWeddingMap({
                         style={{
                           left: `${leftPct}%`,
                           top: `${topPct}%`,
-                          transform: "translate(-50%, -18%)",
+                          transform: "translate(-50%, -18px)",
                         }}
                       >
                         <div className="flex flex-col items-center gap-1">

@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass, Route } from "lucide-react";
 import { KeralaIllustratedMapArt } from "@/components/map/KeralaIllustratedMapArt";
 import { SectionHeading, buttonClasses } from "@/components/ui";
-import {
-  mapViewConfig,
-  weddingRoutes,
-  weddingVenues,
-} from "@/config/venues.placeholders";
+import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
+import { mapViewConfig } from "@/config/venues.placeholders";
+import { realWeddingRoutes, realWeddingVenues } from "@/config/venues.real";
 
 /**
- * Editorial miniature preview band on the main invitation inviting guests
- * into the full interactive illustrated wedding journey map at /map.
+ * Editorial preview band on the main invitation showcasing the real
+ * Kothanalloor / Nambiyakulam Junction illustrated atlas leading to /map.
  */
 export function MapTeaserSection() {
   return (
@@ -24,12 +22,22 @@ export function MapTeaserSection() {
           <div className="lg:col-span-5">
             <SectionHeading
               id="map-preview-heading"
-              eyebrow="Wedding Journey"
-              title="An illustrated map from sanctuary to celebration"
-              description="Explore our bespoke Kerala parish-to-pavilion keepsake map with animated route paths, venue photography, parking guidance, and mobile touch zoom."
+              eyebrow="Kothanalloor · Nambiyakulam"
+              title="From SH-15 to St. Thomas Mount"
+              description="An illustrated, true-scale area map drawn from real OpenStreetMap roads and waterways — guiding guests from Nambiyakulam Junction straight to the church and parish hall auditorium."
               align="left"
             />
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <p className="mt-4 inline-flex items-center gap-2 rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory-soft px-3 py-2 text-xs text-gold-ink">
+              <Route className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+              <span>
+                Nambiyakulam Jn → Church:{" "}
+                <strong className="font-medium text-obsidian">
+                  {KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m
+                </strong>{" "}
+                (~1 min drive)
+              </span>
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 id="cta-open-interactive-map"
                 href="/map"
@@ -41,27 +49,27 @@ export function MapTeaserSection() {
               </Link>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-ink-muted">
-              {mapViewConfig.legendNote} — verified addresses and navigation links connect once
-              confirmed.
+              {mapViewConfig.legendNote} — verified Google Maps, Apple Maps &amp; Waze links
+              included.
             </p>
           </div>
 
           <div className="lg:col-span-7">
             <Link
               href="/map"
-              aria-label="Open full interactive wedding map"
+              aria-label="Open full interactive Kothanalloor wedding map"
               className="group block overflow-hidden rounded-[var(--radius-card)] border border-gold/50 bg-[#ede5d6] p-2 shadow-[var(--shadow-paper)] transition-transform duration-300 hover:-translate-y-0.5"
             >
               <div className="relative overflow-hidden rounded-[2px]">
                 <KeralaIllustratedMapArt
-                  routes={weddingRoutes}
-                  venues={weddingVenues}
+                  routes={realWeddingRoutes}
+                  venues={realWeddingVenues}
                   showRoutes
                   reducedMotion
                   className="aspect-[1000/640] w-full"
                 />
-                <span className="pointer-events-none absolute bottom-3 right-3 rounded-[var(--radius-editorial)] border border-gold-soft/50 bg-obsidian/82 px-3 py-1.5 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-colors group-hover:bg-olive">
-                  Explore map
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-[var(--radius-editorial)] border border-gold-soft/50 bg-obsidian/84 px-3 py-1.5 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-colors group-hover:bg-olive">
+                  Explore real map
                 </span>
               </div>
             </Link>

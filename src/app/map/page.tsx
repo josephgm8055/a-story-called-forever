@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { InteractiveWeddingMap } from "@/components/map/InteractiveWeddingMap";
 import { SectionHeading, buttonClasses } from "@/components/ui";
-import { weddingRoutes, weddingVenues } from "@/config/venues.placeholders";
+import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
+import { realWeddingRoutes, realWeddingVenues } from "@/config/venues.real";
 
 export const metadata: Metadata = {
-  title: "Wedding Journey Map",
+  title: "Wedding Journey Map — St. Thomas Mount, Kothanalloor",
   description:
-    "Explore the bespoke illustrated Kerala wedding map with church sanctuary, reception pavilion, animated route lines, venue photography, and directions.",
+    "True-scale illustrated area map from Nambiyakulam Junction (SH-15) to St. Thomas Mount Syro-Malabar Catholic Church and Parish Hall, Kothanalloor, Kerala.",
 };
 
 export default function MapPage() {
@@ -19,13 +20,13 @@ export default function MapPage() {
           <div className="mb-10 flex flex-col items-center text-center">
             <SectionHeading
               as="h1"
-              eyebrow="Venues &amp; Directions"
+              eyebrow="Kothanalloor · Kanakkary, Kerala"
               title="The wedding journey map"
-              description="An illustrated keepsake guiding you from the parish sanctuary to the reception celebration. Pinch or tap zoom controls to explore every detail."
+              description={`True-scale illustrated map of real roads from Nambiyakulam Junction (SH-15) to St. Thomas Mount Syro-Malabar Catholic Church (${KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m) and the Parish Hall Auditorium.`}
             />
           </div>
 
-          <InteractiveWeddingMap venues={weddingVenues} routes={weddingRoutes} />
+          <InteractiveWeddingMap venues={realWeddingVenues} routes={realWeddingRoutes} />
 
           <div className="mt-12 flex justify-center">
             <Link href="/" className={buttonClasses({ variant: "outline", size: "md" })}>

@@ -76,7 +76,9 @@ export function VenueDetailPanel({
 
         <div className="absolute left-3 top-3 flex items-center gap-2">
           <Badge tone="olive">{venue.eventLabel}</Badge>
-          {venue.isPlaceholder ? <Badge tone="gold">Placeholder</Badge> : null}
+          <Badge tone={venue.isPlaceholder ? "gold" : "olive"}>
+            {venue.isPlaceholder ? "Placeholder" : "Verified Pin"}
+          </Badge>
         </div>
 
         {onCloseMobile ? (
@@ -104,7 +106,7 @@ export function VenueDetailPanel({
           <p className="mt-1 text-xs uppercase tracking-[0.16em] text-gold-ink">{venue.subtitle}</p>
         </div>
 
-        {/* Address & Optional Coordinates */}
+        {/* Address & Verified Coordinates */}
         <div className="space-y-2 border-t border-linen/60 pt-4 text-sm">
           <p className="flex items-start gap-2.5 text-obsidian/90">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
@@ -114,10 +116,15 @@ export function VenueDetailPanel({
             <Compass className="h-3.5 w-3.5 shrink-0 text-olive" strokeWidth={1.5} aria-hidden="true" />
             <span>{coordLabel ?? "GPS coordinates pending confirmation"}</span>
           </p>
-          {straightLineKm !== null && venue.isPrimary ? (
+          {venue.routeBadge ? (
+            <p className="rounded-[var(--radius-editorial)] border border-gold/40 bg-ivory-soft px-3 py-2 text-xs text-gold-ink">
+              Route reference: <strong className="font-medium text-obsidian">{venue.routeBadge}</strong>
+            </p>
+          ) : null}
+          {straightLineKm !== null && venue.isPrimary && !venue.routeBadge ? (
             <p className="rounded-[var(--radius-editorial)] border border-olive/20 bg-olive-mist/70 px-3 py-2 text-xs text-olive-deep">
               Straight-line distance between church &amp; reception:{" "}
-              <strong className="font-medium">{straightLineKm} km</strong> (not driving time)
+              <strong className="font-medium">{straightLineKm} km</strong>
             </p>
           ) : null}
         </div>

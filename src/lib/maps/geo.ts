@@ -74,30 +74,53 @@ function cleanAddress(address: string | null | undefined): string | null {
   return trimmed;
 }
 
+function safeHttpsUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Generates safe HTTPS deep links for Google Maps, Apple Maps, and Waze.
- * Returns null entries when neither verified coordinates nor a real address
- * are configured, ensuring zero broken or fabricated navigation actions.
+ * Prefers a verified venue `googleMapsUrl` when supplied. Returns null entries
+ * when neither verified coordinates nor a real address are configured.
  */
 export function buildNavigationLinks(
-  venue: Pick<VenueLocation, "latitude" | "longitude" | "address">,
+  venue: Pick<VenueLocation, "latitude" | "longitude" | "address" | "googleMapsUrl">,
 ): NavigationLinks {
   const validCoords = hasValidCoordinates(venue.latitude, venue.longitude);
   const address = cleanAddress(venue.address);
+  const explicitGoogleUrl = safeHttpsUrl(venue.googleMapsUrl);
 
   if (validCoords) {
     const coordParam = `${venue.latitude.toFixed(6)},${venue.longitude!.toFixed(6)}`;
     return {
-      googleMaps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(coordParam)}`,
+      googleMaps:
+        explicitGoogleUrl ??
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(coordParam)}`,
       appleMaps: `https://maps.apple.com/?daddr=${encodeURIComponent(coordParam)}`,
       waze: `https://waze.com/ul?ll=${encodeURIComponent(coordParam)}&navigate=yes`,
+    };
+  }
+
+  if (explicitGoogleUrl && !address) {
+    return {
+      googleMaps: explicitGoogleUrl,
+      appleMaps: null,
+      waze: null,
     };
   }
 
   if (address) {
     const encoded = encodeURIComponent(address);
     return {
-      googleMaps: `https://www.google.com/maps/dir/?api=1&destination=${encoded}`,
+      googleMaps:
+        explicitGoogleUrl ??
+        `https://www.google.com/maps/dir/?api=1&destination=${encoded}`,
       appleMaps: `https://maps.apple.com/?daddr=${encoded}`,
       waze: `https://waze.com/ul?q=${encoded}&navigate=yes`,
     };
