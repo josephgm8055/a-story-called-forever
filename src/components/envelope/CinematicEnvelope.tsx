@@ -20,7 +20,7 @@ gsap.registerPlugin(useGSAP);
  * wax seal interaction, 3D GSAP opening choreography, loading veil,
  * Skip Intro, and Reduced-Motion compliance.
  */
-export function CinematicEnvelope() {
+export function CinematicEnvelope({ isVerified = false }: { isVerified?: boolean }) {
   const {
     envelopeState,
     envelopeReady,
@@ -46,7 +46,7 @@ export function CinematicEnvelope() {
   // Brief graceful loading veil once hydrated
   useEffect(() => {
     if (!envelopeReady || envelopeState === "revealed") return;
-    const timeout = window.setTimeout(() => setIntroLoaded(true), reducedMotion ? 80 : 380);
+    const timeout = window.setTimeout(() => setIntroLoaded(true), reducedMotion ? 40 : 80);
     return () => window.clearTimeout(timeout);
   }, [envelopeReady, envelopeState, reducedMotion]);
 
@@ -61,15 +61,23 @@ export function CinematicEnvelope() {
     }
   }, [envelopeState]);
 
-  // Lock body scroll while the envelope covers the viewport
+  // Lock body scroll & support Escape key while the envelope covers the viewport
   useEffect(() => {
     if (envelopeState === "revealed") return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        timelineRef.current?.kill();
+        skipEnvelope();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [envelopeState]);
+  }, [envelopeState, skipEnvelope]);
 
   // Subtle idle entrance when envelope becomes visible
   useGSAP(
@@ -102,8 +110,12 @@ export function CinematicEnvelope() {
     if (isOpening) return;
     setEnvelopeState("opening");
 
-    // Subtle tactile haptic cue on supported Android devices
-    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    // Subtle tactile haptic cue on supported Android devices when full motion is active
+    if (
+      !reducedMotion &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.vibrate === "function"
+    ) {
       navigator.vibrate(18);
     }
 
@@ -286,9 +298,13 @@ export function CinematicEnvelope() {
 
         {/* Tactile 3D Cotton Envelope */}
         <div className="envelope-stage relative flex w-full max-w-[330px] items-center justify-center sm:max-w-[460px]">
-          {/* Soft warm spotlight beneath envelope */}
+          {/* Soft warm spotlight beneath envelope (radial-gradient avoids GPU blur overdraw on Android) */}
           <div
-            className="pointer-events-none absolute -inset-x-8 -bottom-10 h-28 rounded-full bg-gold/12 blur-3xl"
+            className="pointer-events-none absolute -inset-x-8 -bottom-10 h-28 rounded-full"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(194,166,110,0.22) 0%, rgba(194,166,110,0) 70%)",
+            }}
             aria-hidden="true"
           />
 
@@ -466,7 +482,8 @@ export function CinematicEnvelope() {
 
       {/* Bottom subtle notice */}
       <p className="relative z-20 safe-pb text-center text-[0.68rem] tracking-[0.14em] text-ivory/50">
-        {weddingConfig.brandTitle} · Interactive Visual Preview
+        {weddingConfig.brandTitle} ·{" "}
+        {isVerified ? "Personalised Invitation" : "Interactive Visual Preview"}
       </p>
     </div>
   );

@@ -59,7 +59,7 @@ export function VenueDetailPanel({
             alt={venue.imageAlt ?? venue.name}
             width={800}
             height={600}
-            sizes="(max-width: 1024px) 100vw, 380px"
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 50vw, 380px"
             fallbackTone="light"
             fallbackLabel={venue.name}
             wrapperClassName="aspect-[4/3] w-full bg-beige"

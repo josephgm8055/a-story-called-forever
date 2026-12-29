@@ -259,7 +259,7 @@ export function BlessingWallClient({
                     onClick={() => handleReact(blessing.id)}
                     disabled={reactingId === blessing.id}
                     aria-pressed={active}
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-editorial)] border px-3 text-xs transition-colors cursor-pointer ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-editorial)] border px-3.5 text-xs transition-colors cursor-pointer ${
                       active
                         ? "border-olive bg-olive text-ivory"
                         : "border-linen bg-ivory-soft text-obsidian hover:border-gold-ink"

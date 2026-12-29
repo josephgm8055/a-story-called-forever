@@ -93,20 +93,22 @@
   }
 }
 
-/* Tactile fine-grain cotton paper surfaces (pure SVG turbulence, zero network request) */
+/* Tactile fine-grain cotton paper surfaces (GPU-friendly CSS gradients, zero SVG filter raster cost) */
 .paper-grain {
   background-color: var(--color-ivory);
   background-image:
-    radial-gradient(circle at 18% 0%, rgba(194, 166, 110, 0.085), transparent 46%),
-    radial-gradient(circle at 86% 100%, rgba(92, 102, 80, 0.075), transparent 44%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.036'/%3E%3C/svg%3E");
+    radial-gradient(circle at 18% 0%, rgba(194, 166, 110, 0.09), transparent 46%),
+    radial-gradient(circle at 86% 100%, rgba(92, 102, 80, 0.08), transparent 44%),
+    radial-gradient(rgba(24, 25, 22, 0.022) 1px, transparent 0);
+  background-size: auto, auto, 18px 18px;
 }
 
 .parchment-card {
   background-color: #fbf8f3;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(194, 166, 110, 0.07), transparent 60%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.028'/%3E%3C/svg%3E");
+    radial-gradient(circle at 50% 0%, rgba(194, 166, 110, 0.075), transparent 60%),
+    radial-gradient(rgba(122, 99, 50, 0.024) 1px, transparent 0);
+  background-size: auto, 16px 16px;
 }
 
 .dark-cinema-grain {
@@ -114,7 +116,8 @@
   background-image:
     radial-gradient(circle at 50% 24%, rgba(194, 166, 110, 0.14), transparent 54%),
     radial-gradient(circle at 14% 92%, rgba(92, 102, 80, 0.16), transparent 48%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
+    radial-gradient(rgba(248, 245, 239, 0.024) 1px, transparent 0);
+  background-size: auto, auto, 20px 20px;
 }
 
 /* Envelope 3D utilities */

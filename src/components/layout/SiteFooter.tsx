@@ -35,17 +35,21 @@ export function SiteFooter() {
 
         <nav
           aria-label="Footer navigation"
-          className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
         >
-          {primaryNavItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-11 items-center text-[0.72rem] uppercase tracking-[0.18em] text-ivory/75 transition-colors hover:text-gold-soft"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {primaryNavItems.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.72rem] uppercase tracking-[0.18em] text-ivory/80 transition-colors hover:text-gold-soft"
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
@@ -76,9 +80,9 @@ export function SiteFooter() {
           </button>
         </div>
 
-        <p className="max-w-lg text-xs leading-relaxed text-ivory/55">
-          Interactive Visual Preview — No backend persistence or real guest records are connected
-          yet. All bracketed values mark placeholders awaiting confirmed wedding details.
+        <p className="max-w-lg text-xs leading-relaxed text-ivory/60">
+          Verified Kothanalloor church &amp; parish hall directions. Bracketed entries mark
+          couple names, parents&apos; details, and ceremony times awaiting final confirmation.
         </p>
       </div>
     </footer>

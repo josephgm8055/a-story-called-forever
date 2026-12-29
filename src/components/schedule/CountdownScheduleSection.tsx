@@ -19,8 +19,17 @@ import { cn } from "@/lib/utils/cn";
 gsap.registerPlugin(useGSAP);
 
 function subscribeSecondTick(callback: () => void) {
-  const id = window.setInterval(callback, 1000);
-  return () => window.clearInterval(id);
+  const id = window.setInterval(() => {
+    if (document.visibilityState === "visible") callback();
+  }, 1000);
+  const onVis = () => {
+    if (document.visibilityState === "visible") callback();
+  };
+  document.addEventListener("visibilitychange", onVis);
+  return () => {
+    window.clearInterval(id);
+    document.removeEventListener("visibilitychange", onVis);
+  };
 }
 
 function getRoundedNowMs(): number {
@@ -48,19 +57,20 @@ export function CountdownScheduleSection() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const confirmedIso = weddingConfig.ceremonySlots[1]?.startsAtIso ?? null;
+  const utcDayBucket = nowMs === null ? null : Math.floor(nowMs / 86_400_000);
 
   const targetIso = useMemo(() => {
     if (confirmedIso) return confirmedIso;
     if (customPreviewDate) {
       return `${customPreviewDate}T10:30:00+05:30`;
     }
-    if (nowMs === null) return null;
-    // Stable rolling day baseline for preview: 90 days ahead at 10:30 AM IST
-    const base = new Date();
+    if (utcDayBucket === null) return null;
+    // Stable rolling day baseline for preview: 90 days ahead at 10:30 AM IST (05:00 UTC)
+    const base = new Date(utcDayBucket * 86_400_000);
     base.setUTCHours(5, 0, 0, 0);
     base.setUTCDate(base.getUTCDate() + 90);
     return base.toISOString();
-  }, [confirmedIso, customPreviewDate, nowMs]);
+  }, [confirmedIso, customPreviewDate, utcDayBucket]);
 
   const countdown = useMemo(() => {
     if (!targetIso || nowMs === null) return null;
@@ -198,7 +208,7 @@ export function CountdownScheduleSection() {
                   type="date"
                   value={customPreviewDate}
                   onChange={(e) => setCustomPreviewDate(e.target.value)}
-                  className="bg-transparent text-base text-ivory focus-visible:outline-none sm:text-xs"
+                  className="min-h-10 bg-transparent text-base text-ivory [color-scheme:dark] focus-visible:outline-none sm:text-xs"
                   aria-label="Test preview countdown date"
                 />
               </label>
@@ -232,23 +242,39 @@ export function CountdownScheduleSection() {
             description="Select a liturgical moment to inspect its planned role, dress-code placeholder, and etiquette notes."
           />
 
-          {/* Accessible Tab Strip */}
+          {/* Accessible Tab Strip with Keyboard Arrow Support */}
           <div
             role="tablist"
             aria-label="Wedding ceremonies"
             className="mt-10 grid gap-2 sm:grid-cols-3"
           >
-            {weddingConfig.ceremonySlots.map((slot) => {
+            {weddingConfig.ceremonySlots.map((slot, index) => {
               const active = slot.slug === selectedSlug;
+              const slots = weddingConfig.ceremonySlots;
+              const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+                let targetIndex = -1;
+                if (e.key === "ArrowRight") targetIndex = (index + 1) % slots.length;
+                if (e.key === "ArrowLeft") targetIndex = (index - 1 + slots.length) % slots.length;
+                if (e.key === "Home") targetIndex = 0;
+                if (e.key === "End") targetIndex = slots.length - 1;
+                if (targetIndex >= 0 && slots[targetIndex]) {
+                  e.preventDefault();
+                  const nextSlot = slots[targetIndex]!;
+                  setSelectedSlug(nextSlot.slug);
+                  document.getElementById(`tab-${nextSlot.slug}`)?.focus();
+                }
+              };
               return (
                 <button
                   key={slot.slug}
                   id={`tab-${slot.slug}`}
                   type="button"
                   role="tab"
+                  tabIndex={active ? 0 : -1}
                   aria-selected={active}
                   aria-controls={`panel-${slot.slug}`}
                   onClick={() => setSelectedSlug(slot.slug)}
+                  onKeyDown={handleTabKeyDown}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center rounded-[var(--radius-editorial)] border px-4 py-3 text-center transition-colors cursor-pointer",
                     active

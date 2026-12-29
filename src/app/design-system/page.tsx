@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   title: "Design System & Foundation",
   description:
     "Editorial color tokens, typography scale, Syro-Malabar motifs, reusable UI primitives, and runtime configuration status.",
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";

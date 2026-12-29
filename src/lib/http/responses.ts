@@ -14,7 +14,12 @@ export function jsonError(
       ...(code ? { code } : {}),
       ...(details ? { details } : {}),
     },
-    { status },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    },
   );
 }
 
@@ -31,7 +36,12 @@ export function jsonValidationError(error: ZodError) {
       code: "VALIDATION_ERROR",
       fieldErrors,
     },
-    { status: 400 },
+    {
+      status: 400,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    },
   );
 }
 

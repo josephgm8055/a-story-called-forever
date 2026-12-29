@@ -25,7 +25,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const isHeroPage = pathname === "/" || pathname.startsWith("/invite/");
+  const isHeroPage = pathname === "/";
   const isOverHero = isHeroPage && !scrolled && !menuOpen;
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export function SiteHeader() {
         "fixed inset-x-0 top-0 z-40 transition-all duration-300",
         isOverHero
           ? "border-b border-ivory/10 bg-obsidian/28 text-ivory backdrop-blur-[6px]"
-          : "border-b border-linen/65 bg-ivory/94 text-obsidian backdrop-blur-md",
+          : "border-b border-linen/65 bg-ivory/96 text-obsidian backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:h-[4.5rem] sm:px-8">
@@ -83,19 +83,20 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop navigation */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-4 lg:flex">
           {primaryNavItems.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "text-[0.7rem] font-medium uppercase tracking-[0.2em] transition-colors",
+                  "inline-flex min-h-11 items-center px-1.5 text-[0.7rem] font-medium uppercase tracking-[0.2em] transition-colors",
                   isOverHero
                     ? active
                       ? "text-gold-soft"
-                      : "text-ivory/80 hover:text-ivory"
+                      : "text-ivory/85 hover:text-ivory"
                     : active
                       ? "text-gold-ink"
                       : "text-ink-muted hover:text-obsidian",

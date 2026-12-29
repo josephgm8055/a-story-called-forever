@@ -10,16 +10,26 @@ export function AdminModerationPanel({
   role,
   initialBlessings,
   initialGallery,
+  onPendingCountChange,
 }: {
   role: AdminRole;
   initialBlessings: AdminBlessingRow[];
   initialGallery: AdminGalleryRow[];
+  onPendingCountChange?: (count: number) => void;
 }) {
   const [blessings, setBlessings] = useState(initialBlessings);
   const [gallery, setGallery] = useState(initialGallery);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const canDelete = role === "owner" || role === "editor";
+
+  const notifyPending = (nextB: AdminBlessingRow[], nextG: AdminGalleryRow[]) => {
+    if (!onPendingCountChange) return;
+    const count =
+      nextB.filter((b) => b.status === "pending").length +
+      nextG.filter((g) => g.status === "pending").length;
+    onPendingCountChange(count);
+  };
 
   const moderateBlessing = async (
     id: string,
@@ -35,21 +45,23 @@ export function AdminModerationPanel({
         body: JSON.stringify({ status, isPinned }),
       });
       if (!res.ok) {
-        const d = (await res.json()) as { error?: string };
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
         setError(d.error ?? "Moderation update failed.");
         return;
       }
-      setBlessings((prev) =>
-        prev.map((b) =>
-          b.id === id
-            ? {
-                ...b,
-                status,
-                isPinned: isPinned !== undefined ? isPinned : b.isPinned,
-              }
-            : b,
-        ),
+      const next = blessings.map((b) =>
+        b.id === id
+          ? {
+              ...b,
+              status,
+              isPinned: isPinned !== undefined ? isPinned : b.isPinned,
+            }
+          : b,
       );
+      setBlessings(next);
+      notifyPending(next, gallery);
+    } catch {
+      setError("Network error while moderating blessing.");
     } finally {
       setBusyId(null);
     }
@@ -58,11 +70,21 @@ export function AdminModerationPanel({
   const deleteBlessing = async (id: string) => {
     if (!window.confirm("Delete this blessing permanently?")) return;
     setBusyId(id);
+    setError(null);
     try {
       const res = await fetch(`/api/admin/moderation/blessings/${id}`, {
         method: "DELETE",
       });
-      if (res.ok) setBlessings((prev) => prev.filter((b) => b.id !== id));
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(d.error ?? "Unable to delete blessing.");
+        return;
+      }
+      const next = blessings.filter((b) => b.id !== id);
+      setBlessings(next);
+      notifyPending(next, gallery);
+    } catch {
+      setError("Network error while deleting blessing.");
     } finally {
       setBusyId(null);
     }
@@ -80,22 +102,27 @@ export function AdminModerationPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      const d = (await res.json()) as { error?: string; storageBucket?: string };
+      const d = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        storageBucket?: string;
+      };
       if (!res.ok) {
         setError(d.error ?? "Gallery moderation failed.");
         return;
       }
-      setGallery((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                status,
-                storageBucket: d.storageBucket ?? item.storageBucket,
-              }
-            : item,
-        ),
+      const next = gallery.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              status,
+              storageBucket: d.storageBucket ?? item.storageBucket,
+            }
+          : item,
       );
+      setGallery(next);
+      notifyPending(blessings, next);
+    } catch {
+      setError("Network error while moderating photograph.");
     } finally {
       setBusyId(null);
     }
@@ -104,11 +131,21 @@ export function AdminModerationPanel({
   const deleteGallery = async (id: string) => {
     if (!window.confirm("Delete this photograph permanently?")) return;
     setBusyId(id);
+    setError(null);
     try {
       const res = await fetch(`/api/admin/moderation/gallery/${id}`, {
         method: "DELETE",
       });
-      if (res.ok) setGallery((prev) => prev.filter((g) => g.id !== id));
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(d.error ?? "Unable to delete photograph.");
+        return;
+      }
+      const next = gallery.filter((g) => g.id !== id);
+      setGallery(next);
+      notifyPending(blessings, next);
+    } catch {
+      setError("Network error while deleting photograph.");
     } finally {
       setBusyId(null);
     }

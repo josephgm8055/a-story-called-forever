@@ -67,6 +67,11 @@ export function AdminDashboardClient({
   const [annBody, setAnnBody] = useState("");
   const [annSeverity, setAnnSeverity] = useState<AnnouncementSeverity>("info");
   const [notice, setNotice] = useState<string | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [pendingModCount, setPendingModCount] = useState(
+    stats.pendingBlessings + stats.pendingGalleryItems,
+  );
+  const [creatingAnnouncement, setCreatingAnnouncement] = useState(false);
 
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: "overview", label: "Overview" },
@@ -78,7 +83,7 @@ export function AdminDashboardClient({
       : []),
     {
       id: "moderation",
-      label: `Moderation (${stats.pendingBlessings + stats.pendingGalleryItems})`,
+      label: `Moderation (${pendingModCount})`,
     },
     { id: "announcements", label: `Announcements (${announcements.length})` },
     ...(canViewAudit ? [{ id: "audit" as const, label: "Audit Log" }] : []),
@@ -94,16 +99,22 @@ export function AdminDashboardClient({
   const updateSettings = async (patch: Partial<PublicSiteSettings>) => {
     setSavingSettings(true);
     setNotice(null);
+    setErrorNotice(null);
     try {
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
-      if (res.ok) {
-        setSettings((prev) => ({ ...prev, ...patch }));
-        setNotice("Wedding settings updated.");
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorNotice(d.error ?? "Unable to update wedding settings.");
+        return;
       }
+      setSettings((prev) => ({ ...prev, ...patch }));
+      setNotice("Wedding settings updated.");
+    } catch {
+      setErrorNotice("Network error while saving settings. Please try again.");
     } finally {
       setSavingSettings(false);
     }
@@ -111,18 +122,26 @@ export function AdminDashboardClient({
 
   const createAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/admin/announcements", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: annTitle,
-        body: annBody,
-        severity: annSeverity,
-        isActive: true,
-        isPinned: false,
-      }),
-    });
-    if (res.ok) {
+    setCreatingAnnouncement(true);
+    setNotice(null);
+    setErrorNotice(null);
+    try {
+      const res = await fetch("/api/admin/announcements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: annTitle,
+          body: annBody,
+          severity: annSeverity,
+          isActive: true,
+          isPinned: false,
+        }),
+      });
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorNotice(d.error ?? "Unable to publish announcement.");
+        return;
+      }
       const listRes = await fetch("/api/admin/announcements");
       if (listRes.ok) {
         const d = (await listRes.json()) as { announcements: AdminAnnouncementRow[] };
@@ -130,13 +149,28 @@ export function AdminDashboardClient({
       }
       setAnnTitle("");
       setAnnBody("");
+      setNotice("Announcement published.");
+    } catch {
+      setErrorNotice("Network error while publishing announcement.");
+    } finally {
+      setCreatingAnnouncement(false);
     }
   };
 
   const deleteAnnouncement = async (id: string) => {
     if (!window.confirm("Delete this announcement?")) return;
-    const res = await fetch(`/api/admin/announcements/${id}`, { method: "DELETE" });
-    if (res.ok) setAnnouncements((prev) => prev.filter((a) => a.id !== id));
+    setErrorNotice(null);
+    try {
+      const res = await fetch(`/api/admin/announcements/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorNotice(d.error ?? "Unable to delete announcement.");
+        return;
+      }
+      setAnnouncements((prev) => prev.filter((a) => a.id !== id));
+    } catch {
+      setErrorNotice("Network error while deleting announcement.");
+    }
   };
 
   return (
@@ -177,8 +211,14 @@ export function AdminDashboardClient({
         ))}
       </nav>
 
+      {errorNotice ? (
+        <p role="alert" className="rounded-[var(--radius-editorial)] border border-danger/30 bg-danger-bg px-4 py-2.5 text-sm text-danger">
+          {errorNotice}
+        </p>
+      ) : null}
+
       {notice ? (
-        <p className="rounded-[var(--radius-editorial)] border border-olive/30 bg-olive-mist px-4 py-2.5 text-sm text-olive-deep">
+        <p role="status" className="rounded-[var(--radius-editorial)] border border-olive/30 bg-olive-mist px-4 py-2.5 text-sm text-olive-deep">
           {notice}
         </p>
       ) : null}
@@ -364,6 +404,7 @@ export function AdminDashboardClient({
           role={admin.role}
           initialBlessings={blessings}
           initialGallery={gallery}
+          onPendingCountChange={setPendingModCount}
         />
       ) : null}
 
@@ -411,7 +452,12 @@ export function AdminDashboardClient({
                   placeholder="Write a guest-facing update…"
                   className="w-full rounded-[var(--radius-editorial)] border border-linen bg-ivory px-3.5 py-2.5 text-sm text-obsidian"
                 />
-                <Button type="submit" variant="primary" size="sm">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  isLoading={creatingAnnouncement}
+                >
                   Publish Update
                 </Button>
               </form>

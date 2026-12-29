@@ -103,6 +103,19 @@ export function VoiceInvitationDock() {
     };
   }, [stopSynth]);
 
+  // Allow Escape key to dismiss audio dock cleanly
+  useEffect(() => {
+    if (!audioDrawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        stopAll();
+        setAudioDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [audioDrawerOpen, setAudioDrawerOpen, stopAll]);
+
   const startSynth = useCallback(async () => {
     setErrorMsg(null);
     try {
@@ -229,7 +242,7 @@ export function VoiceInvitationDock() {
             stopAll();
             setAudioDrawerOpen(false);
           }}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold-soft/25 text-ivory/75 transition-colors hover:border-gold-soft hover:text-ivory cursor-pointer"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-soft/25 text-ivory/75 transition-colors hover:border-gold-soft hover:text-ivory cursor-pointer"
           aria-label="Close audio controls"
         >
           <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -325,7 +338,7 @@ export function VoiceInvitationDock() {
           id="audio-transcript-toggle"
           type="button"
           onClick={() => setShowTranscript((prev) => !prev)}
-          className="inline-flex min-h-9 items-center gap-1.5 text-[0.68rem] uppercase tracking-[0.14em] text-gold-soft transition-colors hover:text-ivory cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.68rem] uppercase tracking-[0.14em] text-gold-soft transition-colors hover:text-ivory cursor-pointer"
           aria-expanded={showTranscript}
         >
           <Subtitles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

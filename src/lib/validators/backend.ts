@@ -64,7 +64,7 @@ export const rsvpSubmitSchema = z
     travelNotes: optionalText(500),
     needsAccommodation: z.boolean().default(false),
     message: optionalText(1000),
-    website: z.string().max(0).optional(), // honeypot
+    website: z.string().optional(), // honeypot silently dropped in route handler
   })
   .superRefine((data, ctx) => {
     if (data.status === "declined" && data.guestCount !== 0) {
@@ -93,7 +93,7 @@ export const blessingSubmitSchema = z.object({
     .max(1000),
   scriptureRef: optionalText(80),
   inviteToken: z.preprocess(emptyToUndefined, invitationTokenSchema.optional()),
-  website: z.string().max(0).optional(), // honeypot
+  website: z.string().optional(), // honeypot silently dropped in route handler
 });
 
 export const galleryUploadRequestSchema = z.object({
@@ -154,7 +154,9 @@ export const qrRequestSchema = z.object({
   path: z
     .string()
     .trim()
-    .startsWith("/invite/", "QR codes can only be generated for invitation paths.")
-    .max(120),
+    .regex(
+      /^\/invite\/[A-Za-z0-9_-]{12,64}$/,
+      "QR codes can only be generated for valid invitation paths.",
+    ),
   format: z.enum(["svg", "png"]).default("svg"),
 });

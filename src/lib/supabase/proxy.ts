@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getPublicEnv, isSupabaseConfigured } from "@/config/env";
+import { getPublicEnv, isSupabaseConfigured } from "@/config/env.public";
 
 /**
  * Refreshes Supabase auth cookies on incoming requests inside Next.js 16 `proxy.ts`.
@@ -12,6 +12,24 @@ import { getPublicEnv, isSupabaseConfigured } from "@/config/env";
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const env = getPublicEnv();
   if (!isSupabaseConfigured(env)) {
+    return NextResponse.next({ request });
+  }
+
+  const { pathname } = request.nextUrl;
+  const isProtectedAdminPath =
+    pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+
+  // Fast path: skip Auth verification round-trip on public routes for anonymous visitors.
+  if (!hasAuthCookie) {
+    if (isProtectedAdminPath) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/admin/login";
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next({ request });
   }
 
@@ -41,10 +59,6 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   // Verify claims & refresh expired tokens before rendering.
   // Do not run unrelated async logic between createServerClient and getClaims().
   const { data } = await supabase.auth.getClaims();
-
-  const { pathname } = request.nextUrl;
-  const isProtectedAdminPath =
-    pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
 
   if (isProtectedAdminPath && !data?.claims) {
     const loginUrl = request.nextUrl.clone();

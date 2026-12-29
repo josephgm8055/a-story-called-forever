@@ -1,15 +1,16 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { getImageProps } from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, RotateCcw, Volume2 } from "lucide-react";
 import { OliveRule } from "@/components/motifs/OliveRule";
+import { SanctuarySilhouetteFallback } from "@/components/motifs/SanctuarySilhouetteFallback";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
-import { EditorialImage } from "@/components/ui/EditorialImage";
 import { buttonClasses } from "@/components/ui/Button";
 import { weddingConfig } from "@/config/wedding.placeholders";
 
@@ -18,6 +19,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /**
  * Full-screen art-directed couple photograph hero with GSAP masked typography
  * reveal, subtle scroll parallax, voice-note launcher, and envelope replay.
+ * Uses `<picture>` + `getImageProps` so mobile devices download strictly ONE image.
  */
 export function CoupleHero() {
   const {
@@ -28,9 +30,26 @@ export function CoupleHero() {
     guestSalutation,
   } = useInvitationExperience();
 
+  const [imageFailed, setImageFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const mediaWrapRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  const { props: desktopProps } = getImageProps({
+    alt: weddingConfig.media.heroLandscape.alt,
+    src: weddingConfig.media.heroLandscape.src,
+    fill: true,
+    sizes: "100vw",
+    quality: 80,
+  });
+  const { props: mobileProps } = getImageProps({
+    alt: weddingConfig.media.heroPortrait.alt,
+    src: weddingConfig.media.heroPortrait.src,
+    fill: true,
+    sizes: "100vw",
+    quality: 78,
+    priority: true,
+  });
 
   useGSAP(
     () => {
@@ -44,20 +63,20 @@ export function CoupleHero() {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-hero-line]",
-        { y: 26, opacity: 0 },
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.9,
-          stagger: 0.1,
+          duration: 0.7,
+          stagger: 0.08,
           clearProps: "transform,opacity",
         },
       );
 
       // Gentle editorial parallax on scroll (desktop & capable mobile)
       gsap.to(mediaWrapRef.current, {
-        yPercent: 10,
-        scale: 1.05,
+        yPercent: 8,
+        scale: 1.04,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -77,45 +96,38 @@ export function CoupleHero() {
       aria-label="Wedding invitation hero"
       className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-obsidian text-ivory"
     >
-      {/* Art-directed responsive editorial artwork: portrait on mobile, wide on desktop */}
+      {/* Single-download art-directed hero: portrait on mobile, landscape on desktop */}
       <div
         ref={mediaWrapRef}
         className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
       >
-        <div className="block h-full w-full md:hidden">
-          <EditorialImage
-            src={weddingConfig.media.heroPortrait.src}
-            alt={weddingConfig.media.heroPortrait.alt}
-            fill
-            priority
-            sizes="100vw"
-            fallbackLabel="Couple portrait artwork"
-            fallbackTone="dark"
-            wrapperClassName="h-full w-full"
-            className="object-cover object-[50%_38%]"
+        {imageFailed ? (
+          <SanctuarySilhouetteFallback
+            label="Couple portrait artwork"
+            tone="dark"
+            className="absolute inset-0"
           />
-        </div>
-        <div className="hidden h-full w-full md:block">
-          <EditorialImage
-            src={weddingConfig.media.heroLandscape.src}
-            alt={weddingConfig.media.heroLandscape.alt}
-            fill
-            priority
-            sizes="100vw"
-            fallbackLabel="Couple courtyard artwork"
-            fallbackTone="dark"
-            wrapperClassName="h-full w-full"
-            className="object-cover object-[50%_46%]"
-          />
-        </div>
+        ) : (
+          <picture className="block h-full w-full">
+            <source media="(min-width: 768px)" srcSet={desktopProps.srcSet} />
+            <img
+              {...mobileProps}
+              alt={weddingConfig.media.heroPortrait.alt}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-cover object-[50%_38%] md:object-[50%_46%]"
+            />
+          </picture>
+        )}
       </div>
 
-      {/* Crafted warm obsidian tonal scrim for crisp WCAG AA+ contrast */}
+      {/* Crafted warm obsidian tonal scrim for crisp WCAG AA+ contrast across bright arch highlights */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(24,25,22,0.56) 0%, rgba(24,25,22,0.28) 34%, rgba(24,25,22,0.62) 56%, rgba(24,25,22,0.82) 76%, rgba(24,25,22,0.94) 100%)",
+            "linear-gradient(180deg, rgba(24,25,22,0.68) 0%, rgba(24,25,22,0.46) 34%, rgba(24,25,22,0.68) 56%, rgba(24,25,22,0.84) 76%, rgba(24,25,22,0.95) 100%)",
         }}
         aria-hidden="true"
       />
@@ -210,7 +222,7 @@ export function CoupleHero() {
           <a
             href="#invitation"
             aria-label="Scroll to personalised invitation"
-            className="inline-flex flex-col items-center gap-1.5 text-gold-soft/80 transition-colors hover:text-gold-soft"
+            className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-1.5 text-gold-soft/80 transition-colors hover:text-gold-soft"
           >
             <ArrowDown
               className={reducedMotion ? "h-4 w-4" : "scroll-cue-line h-4 w-4"}

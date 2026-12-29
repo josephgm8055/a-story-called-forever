@@ -17,6 +17,7 @@ import {
   blessingSubmitSchema,
   galleryUploadRequestSchema,
   householdCreateSchema,
+  qrRequestSchema,
   rsvpSubmitSchema,
 } from "@/lib/validators/backend";
 
@@ -123,14 +124,14 @@ describe("backend Zod v4 validators", () => {
     ).toBe(true);
   });
 
-  it("rejects honeypot spam, invalid phone formats, and oversized uploads", () => {
-    expect(
-      blessingSubmitSchema.safeParse({
-        authorName: "Spam Bot",
-        message: "Buy links here",
-        website: "https://spam.example",
-      }).success,
-    ).toBe(false);
+  it("passes honeypot field through for silent route-level drop, and rejects invalid phones, uploads, and QR paths", () => {
+    const spamParsed = blessingSubmitSchema.safeParse({
+      authorName: "Spam Bot",
+      message: "Buy links here",
+      website: "https://spam.example",
+    });
+    expect(spamParsed.success).toBe(true);
+    expect(spamParsed.data?.website).toBe("https://spam.example");
 
     expect(
       householdCreateSchema.safeParse({
@@ -156,6 +157,20 @@ describe("backend Zod v4 validators", () => {
         fileSizeBytes: MAX_GUEST_UPLOAD_BYTES + 1,
       }).success,
     ).toBe(false);
+
+    expect(
+      qrRequestSchema.safeParse({
+        path: "/invite/../../admin",
+        format: "svg",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      qrRequestSchema.safeParse({
+        path: "/invite/AbCdEfGhIjKlMnOpQrStUvWx",
+        format: "svg",
+      }).success,
+    ).toBe(true);
 
     expect(
       announcementSchema.safeParse({

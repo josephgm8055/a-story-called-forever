@@ -102,7 +102,7 @@ export default async function InvitePage({
 
   return (
     <>
-      <CinematicEnvelope />
+      <CinematicEnvelope isVerified />
       <CoupleHero />
       <div className="border-b border-gold/30 bg-ivory-soft px-5 py-3 text-center text-xs text-obsidian">
         <span className="inline-flex items-center gap-1.5 font-medium text-olive-deep">
