@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
-import { Calendar, ChevronDown, Copy, Check, MapPin, MessageCircle, X } from "lucide-react";
+import { Calendar, Check, Copy, MessageCircle, X } from "lucide-react";
 import { InteractiveWeddingMap } from "@/components/map/InteractiveWeddingMap";
 import { ButterflyCanvas } from "@/components/pearl-chapel/ButterflyCanvas";
 import { GoldRingSvg } from "@/components/pearl-chapel/GoldRingSvg";
@@ -18,46 +26,45 @@ interface CountdownState {
   hours: number;
   minutes: number;
   seconds: number;
-  passed: boolean;
 }
 
 function computeCountdown(targetIso: string): CountdownState {
-  const diff = new Date(targetIso).getTime() - Date.now();
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, passed: true };
-  }
+  const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
   const totalSec = Math.floor(diff / 1000);
   return {
     days: Math.floor(totalSec / 86400),
     hours: Math.floor((totalSec % 86400) / 3600),
     minutes: Math.floor((totalSec % 3600) / 60),
     seconds: totalSec % 60,
-    passed: false,
   };
 }
 
-const ORB_POSITIONS = [
-  { left: "12%", top: "24%", delay: "0s" },
-  { left: "24%", top: "18%", delay: "0.7s" },
-  { left: "34%", top: "36%", delay: "1.4s" },
-  { left: "48%", top: "22%", delay: "0.3s" },
-  { left: "61%", top: "16%", delay: "1.8s" },
-  { left: "72%", top: "28%", delay: "0.9s" },
-  { left: "84%", top: "20%", delay: "1.2s" },
-  { left: "18%", top: "48%", delay: "2.1s" },
-  { left: "78%", top: "44%", delay: "0.5s" },
-  { left: "54%", top: "40%", delay: "1.6s" },
-] as const;
+// Exact 10 twinkling orb positions & timing matching Pearl Chapel hall backdrop
+const HALL_ORBS: readonly CSSProperties[] = [
+  { left: "16%", top: "43%" },
+  { left: "45%", top: "41%", animationDelay: "-1.1s" },
+  { left: "74%", top: "43%", animationDelay: "-2s" },
+  { left: "36%", top: "66%", width: "6%", animationDuration: "1.7s" },
+  { left: "58%", top: "70%", width: "6%", animationDuration: "2.1s", animationDelay: "-0.7s" },
+  { left: "46%", top: "58%", width: "7%", animationDuration: "3.1s" },
+  { left: "9%", top: "78%", width: "6%", animationDelay: "-1.6s" },
+  { left: "85%", top: "78%", width: "6%", animationDuration: "1.9s" },
+  { left: "27%", top: "50%", width: "7%", animationDelay: "-0.4s" },
+  { left: "66%", top: "50%", width: "7%", animationDuration: "2.2s", animationDelay: "-1.3s" },
+];
+
+type OpeningPhase = "loading" | "ready" | "walking" | "near" | "there";
 
 export function PearlChapelInvite({ content }: { content: PearlChapelContent }) {
   const { reducedMotion } = useInvitationExperience();
 
-  const [doorState, setDoorState] = useState<"closed" | "opening" | "open">("closed");
+  const [phase, setPhase] = useState<OpeningPhase>("loading");
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [countdown, setCountdown] = useState<CountdownState | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<{ src: string; alt: string } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
+
   const shareUrl = useSyncExternalStore(
     () => () => {},
     () => window.location.href,
@@ -65,28 +72,50 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const inviteRef = useRef<HTMLElement>(null);
-  const promiseRef = useRef<HTMLElement>(null);
-  const venueRef = useRef<HTMLElement>(null);
-  const receptionRef = useRef<HTMLElement>(null);
-  const mainRef = useRef<HTMLDivElement>(null);
-  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const nameTopRef = useRef<HTMLDivElement>(null);
-  const nameBottomRef = useRef<HTMLDivElement>(null);
-  const ringLeftRef = useRef<HTMLDivElement>(null);
-  const ringRightRef = useRef<HTMLDivElement>(null);
-  const ringOverRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
+  const filmMainRef = useRef<HTMLDivElement>(null);
+  const filmOverRef = useRef<HTMLDivElement>(null);
+  const insideWordsRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const farewellNamesRef = useRef<HTMLDivElement>(null);
   const lightboxRef = useRef<HTMLDialogElement>(null);
+  const timersRef = useRef<number[]>([]);
+  const prevCdRef = useRef<Record<string, string>>({});
+  const cdRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const messageWords = useMemo(
     () => content.invitationMessage.split(" "),
     [content.invitationMessage],
   );
 
-  // Lock body scroll until doors open (or immediately unlocked when reducedMotion skipped)
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  // Mark stage ready after fonts & initial paint (graceful 1.5s fallback)
   useEffect(() => {
-    if (doorState !== "open") {
+    let cancelled = false;
+    const ready = () => {
+      if (!cancelled) setPhase((p) => (p === "loading" ? "ready" : p));
+    };
+    const fallback = window.setTimeout(ready, 1200);
+    if (document.fonts && typeof document.fonts.ready?.then === "function") {
+      document.fonts.ready.then(() => {
+        window.requestAnimationFrame(ready);
+      });
+    } else {
+      window.requestAnimationFrame(ready);
+    }
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
+    };
+  }, []);
+
+  // Lock page scroll until chapel doors reveal finishes
+  useEffect(() => {
+    if (phase !== "there") {
       document.body.classList.add("pc-locked");
     } else {
       document.body.classList.remove("pc-locked");
@@ -94,48 +123,79 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     return () => {
       document.body.classList.remove("pc-locked");
     };
-  }, [doorState]);
+  }, [phase]);
 
-  // Live IST countdown (client-only mount avoids hydration mismatch)
+  // Cleanup pending timers on unmount
+  useEffect(() => () => clearTimers(), []);
+
+  // Countdown tick + exact 380ms Web Animations API digit slide-in
   useEffect(() => {
-    const update = () => setCountdown(computeCountdown(content.mainEvent.startsAtIso));
+    const update = () => {
+      const next = computeCountdown(content.mainEvent.startsAtIso);
+      setCountdown(next);
+      const map: Record<string, string> = {
+        days: String(next.days),
+        hours: String(next.hours).padStart(2, "0"),
+        minutes: String(next.minutes).padStart(2, "0"),
+        seconds: String(next.seconds).padStart(2, "0"),
+      };
+      for (const [k, val] of Object.entries(map)) {
+        if (prevCdRef.current[k] !== undefined && prevCdRef.current[k] !== val) {
+          const el = cdRefs.current[k];
+          if (el && !reducedMotion && typeof el.animate === "function") {
+            el.animate(
+              [
+                { transform: "translateY(-55%)", opacity: 0 },
+                { transform: "none", opacity: 1 },
+              ],
+              { duration: 380, easing: "ease-out" },
+            );
+          }
+        }
+        prevCdRef.current[k] = val;
+      }
+    };
     update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, [content.mainEvent.startsAtIso]);
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [content.mainEvent.startsAtIso, reducedMotion]);
 
-  // Open doors cinematic transition + audio unlock
-  const startMusic = useCallback(() => {
+  // Start audio synchronously inside user gesture (satisfies mobile autoplay & strict CSP)
+  const startMusicOnTap = useCallback(() => {
     const el = audioRef.current;
     if (!el) return;
-    el.volume = 0.8;
-    const p = el.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
-    }
+    if (!el.getAttribute("src")) el.src = MUSIC_SRC;
+    el.volume = 0.82;
+    el.play()
+      .then(() => setMusicPlaying(true))
+      .catch(() => setMusicPlaying(false));
   }, []);
 
   const handleOpenDoors = useCallback(() => {
-    if (doorState !== "closed") return;
-    startMusic();
+    if (phase !== "ready" && phase !== "loading") return;
+    startMusicOnTap();
+    clearTimers();
     if (reducedMotion) {
-      setDoorState("open");
+      setPhase("there");
       return;
     }
-    setDoorState("opening");
-    window.setTimeout(() => {
-      setDoorState("open");
-    }, 1850);
-  }, [doorState, reducedMotion, startMusic]);
+    setPhase("walking");
+    timersRef.current.push(
+      window.setTimeout(() => setPhase("near"), 1450),
+      window.setTimeout(() => setPhase("there"), 2550),
+    );
+  }, [phase, reducedMotion, startMusicOnTap]);
 
   const handleSkipIntro = useCallback(() => {
-    startMusic();
-    setDoorState("open");
-  }, [startMusic]);
+    clearTimers();
+    startMusicOnTap();
+    setPhase("there");
+  }, [startMusicOnTap]);
 
   const handleReplayDoors = useCallback(() => {
+    clearTimers();
     window.scrollTo({ top: 0, behavior: "auto" });
-    setDoorState("closed");
+    setPhase("ready");
   }, []);
 
   const toggleMusic = useCallback(() => {
@@ -145,7 +205,8 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
       el.pause();
       setMusicPlaying(false);
     } else {
-      el.volume = 0.8;
+      if (!el.getAttribute("src")) el.src = MUSIC_SRC;
+      el.volume = 0.82;
       el.play()
         .then(() => setMusicPlaying(true))
         .catch(() => setMusicPlaying(false));
@@ -156,119 +217,92 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     mainRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   }, [reducedMotion]);
 
-  // Scroll-linked CSS progress (--p) & interlocking rings & word illumination
+  // Exponentially damped --p scroll engine matching exact original motion curves
   useEffect(() => {
-    const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+    const clamp = (lo: number, v: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>("[data-p]")).map((el) => ({
+      el,
+      pinned: el.getAttribute("data-p") === "pin",
+      now: reducedMotion ? 1 : 0,
+      shown: -1,
+    }));
+
     let rafId = 0;
 
-    const updateProgress = () => {
-      rafId = 0;
+    const frame = () => {
       const vh = window.innerHeight || 1;
+      const sy = window.scrollY;
 
-      if (inviteRef.current) {
-        const r = inviteRef.current.getBoundingClientRect();
-        const p = clamp01((vh - r.top) / (vh * 0.72));
-        inviteRef.current.style.setProperty("--p", reducedMotion ? "1" : p.toFixed(3));
+      // Sticky stage scroll parallax (scale 1 -> 1.35, hero text fades & lifts)
+      if (stageRef.current) {
+        const s = reducedMotion ? 0 : clamp(0, sy / vh, 1);
+        const sc = (1 + s * 0.35).toFixed(4);
+        if (filmMainRef.current) filmMainRef.current.style.scale = sc;
+        if (filmOverRef.current) filmOverRef.current.style.scale = sc;
+        if (insideWordsRef.current) {
+          insideWordsRef.current.style.opacity = Math.max(0, 1 - s * 2.2).toFixed(3);
+          insideWordsRef.current.style.translate = `0 ${(s * -60).toFixed(1)}px`;
+        }
+        stageRef.current.style.visibility = sy > vh * 2 ? "hidden" : "";
+      }
 
-        // Word-by-word scroll illumination
-        const wp = reducedMotion ? 1 : clamp01((vh * 0.78 - r.top - r.height * 0.25) / (r.height * 0.42));
-        const total = wordRefs.current.length;
-        for (let i = 0; i < total; i++) {
-          const span = wordRefs.current[i];
-          if (!span) continue;
-          const threshold = i / Math.max(total, 1);
-          const lit = reducedMotion ? 1 : clamp01((wp - threshold * 0.85) / 0.16);
-          span.style.opacity = (0.18 + lit * 0.82).toFixed(3);
+      // Exponentially damped progress on every [data-p] section
+      for (const part of nodes) {
+        const box = part.el.getBoundingClientRect();
+        const aim = reducedMotion
+          ? 0.65
+          : part.pinned
+            ? clamp(0, -box.top / Math.max(1, box.height - vh), 1)
+            : clamp(0, (vh - box.top) / (vh + box.height), 1);
+
+        part.now += (aim - part.now) * 0.14;
+        if (Math.abs(aim - part.now) < 0.0005) part.now = aim;
+        if (Math.abs(part.now - part.shown) >= 0.0004) {
+          part.shown = part.now;
+          part.el.style.setProperty("--p", part.now.toFixed(4));
         }
       }
 
-      if (promiseRef.current) {
-        const r = promiseRef.current.getBoundingClientRect();
-        const totalTravel = Math.max(1, r.height - vh);
-        const p = reducedMotion ? 1 : clamp01(-r.top / totalTravel);
-        const ease = p * p * (3 - 2 * p);
-        const sep = (1 - ease) * 76;
-        const rot = (1 - ease) * 42;
-        if (nameTopRef.current) {
-          nameTopRef.current.style.transform = `translateX(${(-sep * 0.45).toFixed(1)}px)`;
-          nameTopRef.current.style.opacity = (0.35 + ease * 0.65).toFixed(3);
-        }
-        if (nameBottomRef.current) {
-          nameBottomRef.current.style.transform = `translateX(${(sep * 0.45).toFixed(1)}px)`;
-          nameBottomRef.current.style.opacity = (0.35 + ease * 0.65).toFixed(3);
-        }
-        if (ringLeftRef.current) {
-          ringLeftRef.current.style.transform = `translateX(${(-22 - sep * 0.7).toFixed(1)}px) rotate(${(-rot).toFixed(1)}deg)`;
-        }
-        if (ringRightRef.current) {
-          ringRightRef.current.style.transform = `translateX(${(22 + sep * 0.7).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
-        }
-        if (ringOverRef.current) {
-          ringOverRef.current.style.transform = `translateX(${(-22 - sep * 0.7).toFixed(1)}px) rotate(${(-rot).toFixed(1)}deg)`;
-          ringOverRef.current.style.opacity = ease > 0.5 ? "1" : "0";
-        }
-      }
-
-      if (venueRef.current) {
-        const r = venueRef.current.getBoundingClientRect();
-        const p = reducedMotion ? 0.5 : clamp01((vh - r.top) / (vh + r.height));
-        venueRef.current.style.setProperty("--p", p.toFixed(3));
-      }
-
-      if (receptionRef.current) {
-        const r = receptionRef.current.getBoundingClientRect();
-        const p = reducedMotion ? 0.5 : clamp01((vh - r.top) / (vh + r.height));
-        receptionRef.current.style.setProperty("--p", p.toFixed(3));
-      }
+      rafId = window.requestAnimationFrame(frame);
     };
 
-    const schedule = () => {
-      if (!rafId) rafId = requestAnimationFrame(updateProgress);
-    };
+    rafId = window.requestAnimationFrame(frame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [reducedMotion]);
 
-    updateProgress();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [reducedMotion, messageWords.length]);
-
-  // IntersectionObserver for fade-up `.pc-reveal` and butterfly farewell burst
+  // IntersectionObserver for `.pc-reveal` (0.12) & farewell 26-butterfly burst (0.5)
   useEffect(() => {
-    const reveals = document.querySelectorAll(".pc-reveal");
-    const observer = new IntersectionObserver(
+    const revealEls = document.querySelectorAll(".pc-reveal");
+    const revealObs = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+            entry.target.classList.add("visible");
+            revealObs.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.14 },
+      { threshold: 0.12 },
     );
-    reveals.forEach((el) => observer.observe(el));
+    revealEls.forEach((el) => revealObs.observe(el));
 
-    let burstObserver: IntersectionObserver | null = null;
+    let burstObs: IntersectionObserver | null = null;
     if (farewellNamesRef.current) {
-      burstObserver = new IntersectionObserver(
+      burstObs = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
             setBurstCount((c) => c + 1);
-            burstObserver?.disconnect();
+            burstObs?.disconnect();
           }
         },
-        { threshold: 0.3 },
+        { threshold: 0.5 },
       );
-      burstObserver.observe(farewellNamesRef.current);
+      burstObs.observe(farewellNamesRef.current);
     }
 
     return () => {
-      observer.disconnect();
-      burstObserver?.disconnect();
+      revealObs.disconnect();
+      burstObs?.disconnect();
     };
   }, []);
 
@@ -276,11 +310,8 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   useEffect(() => {
     const dialog = lightboxRef.current;
     if (!dialog) return;
-    if (lightboxPhoto && !dialog.open) {
-      dialog.showModal();
-    } else if (!lightboxPhoto && dialog.open) {
-      dialog.close();
-    }
+    if (lightboxPhoto && !dialog.open) dialog.showModal();
+    else if (!lightboxPhoto && dialog.open) dialog.close();
   }, [lightboxPhoto]);
 
   const handleDownloadIcs = useCallback(() => {
@@ -314,34 +345,37 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   }, []);
 
   const whatsappHref = useMemo(() => {
-    const url = shareUrl || "";
-    const text = url ? `${content.whatsappShareText}: ${url}` : content.whatsappShareText;
+    const text = shareUrl ? `${content.whatsappShareText}: ${shareUrl}` : content.whatsappShareText;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }, [content.whatsappShareText, shareUrl]);
+
+  const stageClass = [
+    "pc-stage",
+    phase !== "loading" ? "is-ready" : "",
+    phase === "walking" || phase === "near" || phase === "there" ? "is-walking" : "",
+    phase === "near" || phase === "there" ? "is-near" : "",
+    phase === "there" ? "is-there" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const galleryPhotos = weddingConfig.media.galleryPortraits;
 
   return (
     <div className="pc-root">
       <audio ref={audioRef} src={MUSIC_SRC} loop playsInline preload="auto" aria-hidden="true" />
-      <ButterflyCanvas active={doorState === "open" && !reducedMotion} burstTrigger={burstCount} />
+      <ButterflyCanvas active={phase === "there" && !reducedMotion} burstTrigger={burstCount} />
 
-      <div className="pc-column">
-        {/* 1. OPENING STAGE — Locked Chapel Doors -> Sunlit Altar Reveal */}
-        <section
-          id="pc-stage"
-          aria-label="Opening"
-          className={`pc-stage ${doorState === "opening" ? "is-opening" : ""} ${doorState === "open" ? "is-open" : ""}`}
-        >
-          <div className="pc-stage-scene">
-            {/* Sunlit Altar Interior (visible through doors as they swing open) */}
-            <div className="pc-altar-layer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/altar.webp" alt="" className="pc-altar-img" />
-            </div>
+      <div className="pc-page">
+        {/* 1. STICKY OPENING STAGE — Gothic Doors Swing -> Sunlit Altar -> Bottom Mist Hero */}
+        <section ref={stageRef} id="pc-stage" className={stageClass} aria-label="Opening">
+          <div ref={filmMainRef} className="pc-film">
+            {/* Interior altar visible through doorway & breathing after arrival */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/pearl-chapel/altar.webp" alt="" className="pc-altar-img pc-altar" />
 
-            {/* Chapel Exterior Frame + Exact Gothic 3D Swinging Double Doors */}
-            <div className="pc-chapel-plane" aria-hidden="true">
+            {/* Exterior chapel + exact painted Gothic 3D double doors */}
+            <div className="pc-exterior-wrap" aria-hidden="true">
               <div className="pc-door-aperture">
                 <div className="pc-door-glow" />
                 <div className="pc-door-leaf pc-door-left">
@@ -356,118 +390,115 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/pearl-chapel/church-frame.webp" alt="" className="pc-church-frame-img" />
             </div>
+          </div>
 
-            {/* Warm diagonal sunbeams & mist */}
-            <div className="pc-rays" aria-hidden="true" />
-            <div className="pc-top-mist" aria-hidden="true" />
-            <div className="pc-mist" aria-hidden="true" />
+          {/* 3 warm diagonal sunbeams streaming from top-right */}
+          <div className="pc-rays" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
 
-            {/* Pre-open Invitation Copy & Button */}
-            <div className={`pc-intro-copy ${doorState !== "closed" ? "is-hidden" : ""}`}>
-              {content.greeting ? (
-                <p className="pc-guest-salutation">{content.greeting}</p>
-              ) : null}
-              <p className="pc-eyebrow">{content.introEyebrow}</p>
-              <p className="pc-intro-names">
-                {content.firstName}
-                <span className="pc-intro-amp">&amp;</span>
-                {content.secondName}
-              </p>
-              <button
-                id="pc-open-doors"
-                type="button"
-                onClick={handleOpenDoors}
-                className="pc-pill-btn pc-pill-btn--pulse"
-              >
-                Open the doors
-              </button>
-            </div>
+          {/* Bottom rising pearl mist (ZERO top mist!) */}
+          <div className="pc-mist" aria-hidden="true" />
 
-            {/* Circular Corner Skip / Cross-Bud Button */}
-            {doorState !== "open" ? (
-              <button
-                id="pc-corner-skip"
-                type="button"
-                onClick={handleSkipIntro}
-                aria-label="Skip the opening"
-                className="pc-corner-btn"
-              >
-                {doorState === "opening" ? (
-                  "Skip"
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d="M12 3v18M6.5 9h11"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                    <circle cx="12" cy="9" r="2.2" fill="rgba(168,130,63,0.28)" stroke="currentColor" strokeWidth="1" />
-                  </svg>
-                )}
-              </button>
+          {/* Pre-open overlay words */}
+          <div className="pc-words pc-outside" aria-hidden={phase === "walking" || phase === "near" || phase === "there"}>
+            {content.greeting ? <p className="pc-salutation-line">{content.greeting}</p> : null}
+            <p className="pc-caps">{content.introEyebrow}</p>
+            <p className="pc-outside-names">
+              {content.firstName} &amp; {content.secondName}
+            </p>
+          </div>
+
+          {/* Full-screen click target + pulsing navy pill button */}
+          <button
+            id="pc-open-doors"
+            type="button"
+            onClick={handleOpenDoors}
+            aria-label="Open the doors"
+            className="pc-open"
+          >
+            <span>Open the doors</span>
+          </button>
+
+          {/* Post-open hero words positioned cleanly BELOW the sunlit altar rail */}
+          <div ref={insideWordsRef} className="pc-words pc-inside">
+            {content.greeting ? (
+              <p className="pc-salutation-line pc-delay-1">{content.greeting}</p>
             ) : null}
+            <p id="pc-hero-line" className="pc-caps pc-delay-1">
+              {content.heroEyebrow}
+            </p>
+            <h1 id="pc-hero-names" className="pc-hero-h1 pc-delay-2" data-perch="name">
+              <span>{content.firstName}</span>
+              <i>&amp;</i>
+              <span>{content.secondName}</span>
+            </h1>
+            <p id="pc-hero-date" className="pc-hero-date pc-delay-3">
+              {content.heroDateLabel}
+            </p>
+          </div>
 
-            {/* Post-Open Hero Typography */}
-            <div className="pc-hero-copy">
-              <div>
-                {content.greeting ? (
-                  <p className="pc-guest-salutation" style={{ marginBottom: 6 }}>
-                    {content.greeting}
-                  </p>
-                ) : null}
-                <p className="pc-eyebrow">{content.heroEyebrow}</p>
-                <h1 className="pc-hero-title">
-                  <span data-perch="name">{content.firstName}</span>
-                  <span className="pc-hero-amp">&amp;</span>
-                  <span data-perch="name">{content.secondName}</span>
-                </h1>
-                <p className="pc-hero-date">{content.heroDateLabel}</p>
-              </div>
-              <button
-                id="pc-scroll-down"
-                type="button"
-                onClick={scrollIntoInvite}
-                className="pc-scroll-down"
-              >
-                <span>Scroll down</span>
-                <ChevronDown className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-              </button>
-            </div>
+          {/* Circular corner cross-bud / skip medallion */}
+          <div ref={filmOverRef} className="pc-film over">
+            <button
+              id="pc-corner-skip"
+              type="button"
+              onClick={handleSkipIntro}
+              aria-label="Skip the opening"
+              className="pc-corner"
+            >
+              {phase === "walking" ? (
+                <span>Skip</span>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v16M7 9h10" />
+                  <circle cx="12" cy="9" r="2.2" />
+                </svg>
+              )}
+            </button>
           </div>
         </section>
 
-        <div ref={mainRef} className="pc-main">
-          {/* 2. INVITATION SECTION */}
-          <section ref={inviteRef} id="pc-invite" className="pc-invite" aria-label="Invitation">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/pearl-chapel/corner.webp"
-              alt=""
-              aria-hidden="true"
-              className="pc-corner-floral pc-corner-floral--left"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/pearl-chapel/corner.webp"
-              alt=""
-              aria-hidden="true"
-              className="pc-corner-floral pc-corner-floral--right"
-            />
+        {/* MAIN CONTENT — Glides smoothly UP OVER the sticky sunlit chapel */}
+        <main ref={mainRef} className="pc-main">
+          <button
+            id="pc-scroll-down"
+            type="button"
+            onClick={scrollIntoInvite}
+            className="pc-down"
+          >
+            Scroll down
+            <i aria-hidden="true" />
+          </button>
 
-            <div className="pc-bible-wrap pc-reveal">
+          {/* 2. INVITATION SECTION */}
+          <section id="pc-invite" className="pc-invite" aria-label="Invitation">
+            {/* Corner sprays overlapping the bottom of the hero viewport */}
+            <div className="pc-sprays" data-p="" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/bible.webp" alt="Open Bible with white rose" />
+              <img src="/pearl-chapel/corner.webp" alt="" className="l" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pearl-chapel/corner.webp" alt="" className="r" />
             </div>
 
-            <blockquote className="pc-verse pc-reveal">{content.bibleVerse}</blockquote>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/pearl-chapel/bible.webp"
+              alt="Open Bible with white rose"
+              className="pc-bible pc-reveal"
+            />
+
+            <blockquote className="pc-blessing pc-reveal">{content.bibleVerse}</blockquote>
             <p className="pc-verse-ref pc-reveal">{content.bibleRef}</p>
 
-            <div className="pc-couple-cutout pc-reveal">
+            {/* Flush-left wedding-dress cutout portrait */}
+            <div id="pc-couple" className="pc-couple-own pc-reveal">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/couple-hero-portrait.jpg"
-                alt={`${content.firstName} and ${content.secondName}`}
+                src="/images/couple-wedding-cutout.webp"
+                alt={`${content.firstName} and ${content.secondName} in wedding attire`}
               />
             </div>
 
@@ -475,15 +506,16 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               <p className="pc-invite-greeting pc-reveal">{content.greeting}</p>
             ) : null}
 
-            <p id="pc-message" className="pc-message">
+            {/* Word-by-word scroll-illuminated invitation copy */}
+            <p id="pc-message" className="pc-message" data-p="">
               {messageWords.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
-                  ref={(el) => {
-                    wordRefs.current[idx] = el;
-                  }}
-                  className="pc-word"
-                  style={{ opacity: reducedMotion ? 1 : 0.18 }}
+                  style={
+                    {
+                      "--i": (idx / Math.max(messageWords.length, 1)).toFixed(3),
+                    } as CSSProperties
+                  }
                 >
                   {word}{" "}
                 </span>
@@ -492,125 +524,123 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
 
             <div className="pc-people pc-reveal">
               <div>
-                <p className="pc-person-name" data-perch="name">
-                  {content.people[0].name}
-                </p>
-                <div className="pc-person-meta">
-                  {content.people[0].lines.map((line) => (
-                    <p key={line}>{line}</p>
+                <b data-perch="name">{content.people[0].name}</b>
+                <p>
+                  {content.people[0].lines.slice(0, -2).map((line) => (
+                    <span key={line} style={{ display: "block" }}>
+                      {line}
+                    </span>
                   ))}
-                </div>
+                </p>
+                <p className="home">{content.people[0].lines.slice(-2).join("\n")}</p>
               </div>
-              <span className="pc-people-amp" aria-hidden="true">
-                &amp;
-              </span>
+              <i aria-hidden="true">&amp;</i>
               <div>
-                <p className="pc-person-name" data-perch="name">
-                  {content.people[1].name}
-                </p>
-                <div className="pc-person-meta">
-                  {content.people[1].lines.map((line) => (
-                    <p key={line}>{line}</p>
+                <b data-perch="name">{content.people[1].name}</b>
+                <p>
+                  {content.people[1].lines.slice(0, -2).map((line) => (
+                    <span key={line} style={{ display: "block" }}>
+                      {line}
+                    </span>
                   ))}
-                </div>
+                </p>
+                <p className="home">{content.people[1].lines.slice(-2).join("\n")}</p>
               </div>
             </div>
           </section>
 
-          {/* 3. PROMISE / INTERLOCKING RINGS (Sticky Scroll Pin) */}
-          <section ref={promiseRef} id="pc-promise" className="pc-promise" aria-label="Our Promise">
-            <div className="pc-promise-sticky">
-              <div ref={nameTopRef} className="pc-promise-name" data-perch="name">
-                {content.firstName}
-              </div>
-              <div className="pc-rings-stage" aria-hidden="true">
-                <div className="pc-ring-glow" />
-                <div ref={ringLeftRef} className="pc-ring-unit">
-                  <GoldRingSvg idSuffix="left" />
+          {/* 3. PROMISE / 3D OVAL INTERLOCKING RINGS (Exact 200svh sticky pin) */}
+          <section id="pc-promise" className="pc-promise" data-p="pin" aria-label="Our Promise">
+            <div className="pc-promise-view">
+              <div className="pc-promise-name a">{content.firstName}</div>
+              <div className="pc-rings" aria-hidden="true">
+                <div className="pc-shine" />
+                <div className="pc-ring a">
+                  <GoldRingSvg idSuffix="a" />
                 </div>
-                <div ref={ringRightRef} className="pc-ring-unit">
-                  <GoldRingSvg idSuffix="right" />
+                <div className="pc-ring b">
+                  <GoldRingSvg idSuffix="b" />
                 </div>
-                <div ref={ringOverRef} className="pc-ring-unit pc-ring-over" style={{ opacity: 0 }}>
+                <div className="pc-ring over">
                   <GoldRingSvg idSuffix="over" />
                 </div>
               </div>
-              <div ref={nameBottomRef} className="pc-promise-name" data-perch="name">
-                {content.secondName}
-              </div>
+              <div className="pc-promise-name b">{content.secondName}</div>
+              <p className="pc-vow">Forever united in Christ</p>
             </div>
           </section>
 
-          {/* 4. MAIN EVENT — Swinging Bells, Date Block, Live IST Countdown */}
-          <section id="pc-main-event" className="pc-event" aria-labelledby="pc-main-event-heading">
+          {/* 4. MAIN EVENT — 50u Swinging Bells, Date Grid, Frosted Countdown */}
+          <section id="pc-main-event" className="pc-main-event" aria-labelledby="pc-main-event-heading">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/pearl-chapel/bells.webp"
-              alt=""
-              aria-hidden="true"
-              className="pc-bells"
-            />
-            <h2 id="pc-main-event-heading" className="pc-section-heading pc-reveal">
+            <img src="/pearl-chapel/bells.webp" alt="" aria-hidden="true" className="pc-bells" />
+            <h2 id="pc-main-event-heading" className="pc-reveal">
               {content.mainEvent.title}
             </h2>
 
-            <div className="pc-date-block pc-reveal">
-              <span className="pc-date-side">{content.mainEvent.weekday}</span>
-              <span className="pc-date-center">
-                <span className="pc-date-month">{content.mainEvent.month}</span>
-                <span className="pc-date-day">{content.mainEvent.day}</span>
-              </span>
-              <span className="pc-date-side">{content.mainEvent.year}</span>
+            <div className="pc-day pc-reveal">
+              <span>{content.mainEvent.weekday}</span>
+              <b>
+                <small>{content.mainEvent.month}</small>
+                {content.mainEvent.day}
+              </b>
+              <span>{content.mainEvent.year}</span>
             </div>
 
-            <p className="pc-event-time pc-reveal">{content.mainEvent.time}</p>
+            <p className="pc-when pc-reveal">{content.mainEvent.time}</p>
 
-            <div id="pc-countdown" className="pc-countdown pc-reveal" aria-label="Countdown">
+            <div id="pc-timer" className="pc-timer pc-reveal" aria-label="Countdown">
               {[
-                { label: "Days", value: countdown ? String(countdown.days) : "—" },
-                { label: "Hours", value: countdown ? String(countdown.hours).padStart(2, "0") : "—" },
+                { key: "days", label: "Days", value: countdown ? String(countdown.days) : "—" },
                 {
+                  key: "hours",
+                  label: "Hours",
+                  value: countdown ? String(countdown.hours).padStart(2, "0") : "—",
+                },
+                {
+                  key: "minutes",
                   label: "Minutes",
                   value: countdown ? String(countdown.minutes).padStart(2, "0") : "—",
                 },
                 {
+                  key: "seconds",
                   label: "Seconds",
                   value: countdown ? String(countdown.seconds).padStart(2, "0") : "—",
                 },
               ].map((cell) => (
-                <div key={cell.label} className="pc-cd-card">
-                  <span key={`${cell.label}-${cell.value}`} className="pc-cd-num">
+                <div key={cell.key}>
+                  <b
+                    ref={(el) => {
+                      cdRefs.current[cell.key] = el;
+                    }}
+                  >
                     {cell.value}
-                  </span>
-                  <span className="pc-cd-lbl">{cell.label}</span>
+                  </b>
+                  <span>{cell.label}</span>
                 </div>
               ))}
             </div>
 
-            <div className="pc-cal-actions pc-reveal">
+            <div className="pc-cal-row pc-reveal">
               <a
                 href={content.mainEvent.calendarUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pc-pill-outline"
+                className="pc-button line"
               >
-                <Calendar className="h-4 w-4 text-pearl-gold" strokeWidth={1.6} aria-hidden="true" />
+                <Calendar className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 Add to calendar
               </a>
-              <button
-                type="button"
-                onClick={handleDownloadIcs}
-                className="pc-pill-outline"
-              >
+              <button type="button" onClick={handleDownloadIcs} className="pc-button line">
                 Save .ics
               </button>
             </div>
           </section>
 
-          {/* 5. VENUE — Arch Church Parallax Window + Overlapping Bouquet */}
-          <section ref={venueRef} id="pc-venue" className="pc-venue" aria-labelledby="pc-venue-heading">
-            <div className="pc-arch-wrap pc-reveal">
-              <div className="pc-arch-glass">
+          {/* 5. VENUE — 7px Arch Church Window Parallax + Bouquet */}
+          <section id="pc-venue" className="pc-venue" aria-labelledby="pc-venue-heading">
+            <div id="pc-venue-window" className="pc-window pc-reveal" data-p="">
+              <div className="pc-glass">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/pearl-chapel/church.webp" alt={content.mainEvent.venueName} />
               </div>
@@ -619,115 +649,97 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                 src="/pearl-chapel/bouquet.webp"
                 alt=""
                 aria-hidden="true"
-                className="pc-bouquet-overlap"
+                className="pc-bouquet"
               />
             </div>
 
-            <h2 id="pc-venue-heading" className="pc-section-heading pc-reveal">
-              {content.mainEvent.venueHeading}
-            </h2>
-            <div className="pc-rule" aria-hidden="true" />
-            <p className="pc-venue-name pc-reveal">{content.mainEvent.venueName}</p>
-            <p className="pc-venue-sub pc-reveal">{content.mainEvent.venueSub}</p>
-            <a
-              href={content.mainEvent.directionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={content.mainEvent.directionsLabel}
-              className="pc-pill-btn pc-reveal"
-            >
-              <MapPin className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-              Get directions
-            </a>
+            <div className="pc-place-words pc-reveal">
+              <h2 id="pc-venue-heading">{content.mainEvent.venueHeading}</h2>
+              <span className="pc-rule" aria-hidden="true" />
+              <b>{content.mainEvent.venueName}</b>
+              <p>{content.mainEvent.venueSub}</p>
+              <a
+                href={content.mainEvent.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={content.mainEvent.directionsLabel}
+                className="pc-button"
+              >
+                Get directions
+              </a>
+            </div>
           </section>
 
-          {/* 6. RECEPTION — Chandelier Hall + Twinkling Orbs + Double-Gold Card */}
-          <section
-            ref={receptionRef}
-            id="pc-reception"
-            className="pc-reception"
-            aria-labelledby="pc-reception-heading"
-          >
-            <div className="pc-reception-backdrop">
+          {/* 6. RECEPTION — Tall Chandelier Hall, 10 Orbs, Double-Inset Card */}
+          <section id="pc-reception" className="pc-reception" aria-labelledby="pc-reception-heading">
+            <div id="pc-hall" className="pc-hall" data-p="">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/reception.webp" alt="Reception stage with chandeliers and flowers" />
-              {ORB_POSITIONS.map((orb, idx) => (
-                <i
-                  key={idx}
-                  className="pc-orb"
-                  style={{ left: orb.left, top: orb.top, animationDelay: orb.delay }}
-                  aria-hidden="true"
-                />
+              <img
+                src="/pearl-chapel/reception.webp"
+                alt="Reception stage with chandeliers and flowers"
+              />
+              {HALL_ORBS.map((style, idx) => (
+                <i key={idx} style={style} aria-hidden="true" />
               ))}
             </div>
             <div className="pc-reception-card pc-reveal">
-              <div className="pc-reception-inner">
-                <h2 id="pc-reception-heading" className="pc-section-heading">
-                  {content.mainEvent.reception.heading}
-                </h2>
-                <div className="pc-rule" aria-hidden="true" />
-                <p className="pc-venue-sub" style={{ marginBottom: 4 }}>
-                  {content.mainEvent.reception.weekday}
-                </p>
-                <p className="pc-venue-name" style={{ marginBottom: 10 }}>
-                  {content.mainEvent.reception.dateFull}
-                </p>
-                <p className="pc-venue-name" style={{ fontSize: "clamp(19px, 4.9vw, 22px)" }}>
-                  {content.mainEvent.reception.hallName}
-                </p>
-                <p className="pc-venue-sub" style={{ marginBottom: 0 }}>
-                  {content.mainEvent.reception.timing}
-                </p>
-              </div>
+              <h2 id="pc-reception-heading">{content.mainEvent.reception.heading}</h2>
+              <span className="pc-rule" aria-hidden="true" />
+              <p style={{ color: "var(--soft)", marginBottom: 2 }}>
+                {content.mainEvent.reception.weekday}
+              </p>
+              <p style={{ fontWeight: 600, fontSize: "clamp(20px, 5.4vw, 25px)", marginBottom: 10 }}>
+                {content.mainEvent.reception.dateFull}
+              </p>
+              <p style={{ fontFamily: "var(--title)", fontSize: "clamp(23px, 6.2vw, 30px)", color: "var(--title-ink)" }}>
+                {content.mainEvent.reception.hallName}
+              </p>
+              <p style={{ color: "var(--soft)", marginTop: 4 }}>
+                {content.mainEvent.reception.timing}
+              </p>
             </div>
           </section>
 
-          {/* 7. CELEBRATIONS — Alternating 2-Column List (only shown when scope === "both") */}
+          {/* 7. CELEBRATIONS — Alternating 2-Column List (shown when scope === "both") */}
           {content.celebrations.length > 0 ? (
             <section id="pc-functions" className="pc-functions" aria-labelledby="pc-functions-heading">
-              <h2 id="pc-functions-heading" className="pc-section-heading pc-reveal">
+              <h2 id="pc-functions-heading" className="pc-reveal">
                 Celebrations
               </h2>
-              <div className="pc-rule" aria-hidden="true" />
-              <div className="pc-fn-list">
+              <span className="pc-rule" aria-hidden="true" />
+              <div>
                 {content.celebrations.map((fn, idx) => {
-                  const flip = idx % 2 === 1;
+                  const even = idx % 2 === 1;
                   return (
                     <div
                       key={fn.title}
-                      className={`pc-fn-row pc-reveal ${flip ? "pc-fn-row--flip" : ""}`}
+                      className={`pc-function pc-reveal ${even ? "even" : ""}`}
                     >
-                      <div className="pc-fn-art">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/pearl-chapel/bells.webp"
-                          alt=""
-                          aria-hidden="true"
-                          className="pc-bells pc-bells--sm"
-                        />
-                      </div>
-                      <div className="pc-fn-text">
-                        <h3 className="pc-fn-title">{fn.title}</h3>
-                        <p className="pc-fn-detail">{fn.weekday}</p>
-                        <p className="pc-fn-detail" style={{ fontWeight: 600 }}>
-                          {fn.dateFull}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/pearl-chapel/bells.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="pc-medal"
+                      />
+                      <div>
+                        <h3>{fn.title}</h3>
+                        <p>{fn.weekday}</p>
+                        <p style={{ fontWeight: 600 }}>{fn.dateFull}</p>
+                        {fn.time ? <p>{fn.time}</p> : null}
+                        <p className="place">
+                          {fn.venueLine2 ? `${fn.venueLine1}\n${fn.venueLine2}` : fn.venueLine1}
                         </p>
-                        {fn.time ? <p className="pc-fn-detail">{fn.time}</p> : null}
-                        <p className="pc-fn-detail">{fn.venueLine1}</p>
-                        {fn.venueLine2 ? <p className="pc-fn-detail">{fn.venueLine2}</p> : null}
                         {fn.directionsUrl ? (
-                          <div style={{ marginTop: 12 }}>
-                            <a
-                              href={fn.directionsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={fn.directionsAria ?? `Directions: ${fn.title}`}
-                              className="pc-pill-btn"
-                              style={{ minHeight: 40, padding: "0 18px", fontSize: 13.5 }}
-                            >
-                              Get directions
-                            </a>
-                          </div>
+                          <a
+                            href={fn.directionsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={fn.directionsAria ?? `Directions: ${fn.title}`}
+                            className="pc-button"
+                          >
+                            Get directions
+                          </a>
                         ) : null}
                       </div>
                     </div>
@@ -737,43 +749,42 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
             </section>
           ) : null}
 
-          {/* 8. MOMENTS GALLERY — Horizontal Scroll-Snap Arch Cards + Lightbox */}
+          {/* 8. MOMENTS GALLERY — 78% Snap Arch Strip + Lightbox */}
           <section id="pc-gallery" className="pc-gallery" aria-labelledby="pc-gallery-heading">
-            <h2 id="pc-gallery-heading" className="pc-section-heading pc-reveal">
+            <h2 id="pc-gallery-heading" className="pc-reveal">
               Moments
             </h2>
-            <div className="pc-rule" aria-hidden="true" />
-            <div className="pc-gallery-strip" aria-label="Photos">
+            <span className="pc-rule" aria-hidden="true" />
+            <div className="pc-strip" aria-label="Photos">
               {galleryPhotos.map((photo, idx) => (
                 <button
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxPhoto({ src: photo.src, alt: photo.alt })}
                   aria-label={`View photo ${idx + 1} of ${content.pairLabel}`}
-                  className="pc-gallery-card"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading={idx < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
                 </button>
               ))}
             </div>
-            <div style={{ marginTop: 10 }}>
-              <Link href="/gallery" className="pc-pill-outline">
-                Open full gallery
-              </Link>
-            </div>
+            <Link href="/gallery" className="pc-button line">
+              Open full gallery
+            </Link>
           </section>
 
-          {/* 9. INTERACTIVE VENUE MAP (Embedded near the bottom as requested) */}
+          {/* 9. INTERACTIVE ROUTE MAP (Embedded compactly before farewell) */}
           <section id="pc-map" className="pc-map-section" aria-labelledby="pc-map-heading">
-            <h2 id="pc-map-heading" className="pc-section-heading pc-reveal">
+            <h2 id="pc-map-heading" className="pc-reveal">
               Route Map
             </h2>
-            <div className="pc-rule" aria-hidden="true" />
-            <p
-              className="pc-venue-sub pc-reveal"
-              style={{ marginBottom: 16, fontSize: "clamp(16px, 4.2vw, 18.5px)" }}
-            >
+            <span className="pc-rule" aria-hidden="true" />
+            <p style={{ color: "var(--soft)", marginBottom: 14, fontSize: 18 }}>
               {content.scope === "engagement"
                 ? "Mannar · Chakkalayil to St. Mary’s Mount Church"
                 : content.scope === "wedding"
@@ -794,75 +805,61 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                     ? `/map?event=${content.defaultMapKey}`
                     : `/map?event=${content.scope}&scope=${content.scope}`
                 }
-                className="pc-pill-outline"
+                className="pc-button line"
               >
                 Expand full map
               </Link>
             </div>
           </section>
 
-          {/* 10. FAREWELL FOOTER — Garlands, Floral Cross, Compliments, Share & Links */}
+          {/* 10. FAREWELL FOOTER — Garlands, Cross, Compliments, Share & Links */}
           <footer id="pc-farewell" className="pc-farewell">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/pearl-chapel/garland.webp"
-              alt=""
-              aria-hidden="true"
-              className="pc-garland pc-garland--left"
-            />
+            <img src="/pearl-chapel/garland.webp" alt="" aria-hidden="true" className="pc-garland l" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/pearl-chapel/garland.webp"
-              alt=""
-              aria-hidden="true"
-              className="pc-garland pc-garland--right"
-            />
-
+            <img src="/pearl-chapel/garland.webp" alt="" aria-hidden="true" className="pc-garland r" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pearl-chapel/cross.webp" alt="" aria-hidden="true" className="pc-cross-img" />
+            <img src="/pearl-chapel/cross.webp" alt="" aria-hidden="true" className="pc-cross pc-reveal" />
 
-            <h2 className="pc-section-heading pc-reveal">Thank You</h2>
-            <p className="pc-farewell-sub pc-reveal">
+            <h2 className="pc-reveal">Thank You</h2>
+            <p className="pc-thanks pc-reveal">
               Your presence and prayers will make our day complete
             </p>
 
-            <p className="pc-farewell-kicker pc-reveal">With love</p>
-            <div ref={farewellNamesRef} className="pc-farewell-names pc-reveal">
+            <p className="pc-with pc-reveal">With love</p>
+            <div id="pc-farewell-names" ref={farewellNamesRef} className="pc-farewell-names pc-reveal">
               <div data-perch="name">{content.firstName}</div>
-              <div className="pc-people-amp" style={{ margin: "2px 0" }}>
-                &amp;
-              </div>
+              <i aria-hidden="true">&amp;</i>
               <div data-perch="name">{content.secondName}</div>
             </div>
 
-            <div className="pc-compliments pc-reveal">
-              <p className="pc-farewell-kicker">With Best Compliments From</p>
-              <div className="pc-compliments-list">
+            <div className="pc-love pc-reveal">
+              <p className="pc-love-title">With Best Compliments From</p>
+              <ul>
                 {content.compliments.map((name) => (
-                  <p key={name}>{name}</p>
+                  <li key={name}>{name}</li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            <div className="pc-residence pc-reveal">
-              <p className="pc-farewell-kicker">{content.residence.title}</p>
-              {content.residence.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
+            <div className="pc-love pc-reveal">
+              <p className="pc-love-title">{content.residence.title}</p>
+              <ul>
+                {content.residence.lines.map((line) => (
+                  <li key={line}>
+                    <small>{line}</small>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="pc-farewell-end">
-              <div className="pc-share-row">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pc-end-btn"
-                >
+              <div className="pc-share">
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
                   <MessageCircle className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
                   Share on WhatsApp
                 </a>
-                <button id="pc-copy-link" type="button" onClick={handleCopyLink} className="pc-end-btn">
+                <button id="pc-copy-link" type="button" onClick={handleCopyLink}>
                   {copiedLink ? (
                     <>
                       <Check className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
@@ -891,7 +888,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               <p className="pc-credit">A Story Called Forever</p>
             </div>
           </footer>
-        </div>
+        </main>
       </div>
 
       {/* Native <dialog> Photo Lightbox */}
@@ -921,19 +918,19 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
         ) : null}
       </dialog>
 
-      {/* Fixed Bottom-Right Equalizer Music Button */}
-      {doorState === "open" ? (
+      {/* Fixed 48px gold-rimmed music equalizer toggle */}
+      {phase === "there" ? (
         <button
           id="pc-music-toggle"
           type="button"
           onClick={toggleMusic}
           aria-label={musicPlaying ? "Turn music off" : "Turn music on"}
           aria-pressed={musicPlaying}
-          className={`pc-music-fab ${musicPlaying ? "is-playing" : ""}`}
+          className={`pc-music ${musicPlaying ? "playing" : ""}`}
         >
-          <span className="pc-eq-bar" />
-          <span className="pc-eq-bar" />
-          <span className="pc-eq-bar" />
+          <i />
+          <i />
+          <i />
         </button>
       ) : null}
     </div>

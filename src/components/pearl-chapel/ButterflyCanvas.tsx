@@ -2,33 +2,31 @@
 
 import { useEffect, useRef } from "react";
 
-interface ButterflyAgent {
+interface Butterfly {
   x: number;
   y: number;
   vx: number;
   vy: number;
   size: number;
+  depth: number;
+  speed: number;
+  beat: number;
   phase: number;
-  flapSpeed: number;
   angle: number;
-  targetAngle: number;
-  opacity: number;
-  perching: boolean;
-  perchTimer: number;
-  perchCooldown: number;
-  perchEl: Element | null;
-  perchOffsetX: number;
-  perchOffsetY: number;
+  wait: number;
+  resting: boolean;
   isBurst: boolean;
+  isGuest: boolean;
 }
 
 /**
- * 60fps Canvas 2D butterfly flock rendered with our watercolor butterfly.webp.
- * - Splits the image along its midline so left & right wings flap smoothly in 3D
- *   foreshortening with a soft cast shadow underneath.
- * - Reacts to scroll velocity with gentle upward lift.
- * - Occasionally perches delicately on `[data-perch="name"]` couple names.
- * - Emits a celebratory flutter burst when `burstTrigger` increments at farewell.
+ * Column-clipped 60fps Canvas 2D butterfly flock faithfully tuned to the Pearl Chapel
+ * motion model:
+ * - 5 wandering butterflies (12% chance of 1.6x close-up depth) + 1 guide butterfly
+ * - Pre-baked soft slate-blue blurred drop shadow sheet
+ * - Scroll-velocity lift (`-lift * depth * 0.55`)
+ * - Graceful perching on `#pc-hero-names`, `#pc-couple`, `#pc-venue-window`, `#pc-farewell-names`
+ * - 26-butterfly celebratory rising burst triggered at farewell
  */
 export function ButterflyCanvas({
   active,
@@ -51,101 +49,146 @@ export function ButterflyCanvas({
     const img = new Image();
     img.src = "/pearl-chapel/butterfly.webp";
 
-    let rafId = 0;
-    let width = window.innerWidth;
+    // Pre-baked soft cast-shadow canvas (created once image loads)
+    let shadowCanvas: HTMLCanvasElement | null = null;
+    const buildShadow = () => {
+      if (!img.naturalWidth) return;
+      const pad = 26;
+      const sc = document.createElement("canvas");
+      sc.width = img.naturalWidth + pad * 2;
+      sc.height = img.naturalHeight + pad * 2;
+      const sctx = sc.getContext("2d");
+      if (!sctx) return;
+      sctx.shadowColor = "rgba(40,70,100,0.34)";
+      sctx.shadowBlur = 22;
+      sctx.shadowOffsetX = 0;
+      sctx.shadowOffsetY = 0;
+      sctx.drawImage(img, pad, pad);
+      // Convert original silhouette into pure soft blue shadow
+      sctx.globalCompositeOperation = "source-in";
+      sctx.fillStyle = "rgba(40,70,100,0.34)";
+      sctx.fillRect(0, 0, sc.width, sc.height);
+      shadowCanvas = sc;
+    };
+
+    let width = canvas.clientWidth || 440;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let lastScrollY = window.scrollY;
-    let scrollBoost = 0;
+    let dpr = Math.min(2, window.devicePixelRatio || 1);
 
     const resize = () => {
-      width = window.innerWidth;
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(300, rect.width || 440);
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const makeAgent = (isBurst = false): ButterflyAgent => {
-      const originX = isBurst ? width * 0.5 + (Math.random() - 0.5) * 140 : Math.random() * width;
-      const originY = isBurst
-        ? height * 0.55 + (Math.random() - 0.5) * 80
-        : Math.random() * height;
-      const speed = isBurst ? 1.4 + Math.random() * 2.2 : 0.4 + Math.random() * 0.65;
-      const dir = isBurst ? Math.random() * Math.PI * 2 : Math.random() * Math.PI * 2;
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+    const makeWander = (delay: number, isGuest = false): Butterfly => {
+      const depth = isGuest ? 1 : Math.random() < 0.12 ? 1.6 : rand(0.55, 1.05);
+      const fromLeft = Math.random() < 0.5;
+      const startX = isGuest ? width * 0.78 : fromLeft ? -40 : width + 40;
+      const startY = isGuest ? height * 0.62 : rand(height * 0.15, height * 0.85);
+      const ang = fromLeft ? rand(-0.4, 0.4) : Math.PI + rand(-0.4, 0.4);
+      const v = isGuest ? 72 : rand(40, 66) * (0.7 + depth * 0.4);
       return {
-        x: originX,
-        y: originY,
-        vx: Math.cos(dir) * speed,
-        vy: Math.sin(dir) * speed - (isBurst ? 1.1 : 0.15),
-        size: (isBurst ? 22 : 24) + Math.random() * (isBurst ? 16 : 18),
-        phase: Math.random() * Math.PI * 2,
-        flapSpeed: isBurst ? 0.28 + Math.random() * 0.14 : 0.14 + Math.random() * 0.1,
-        angle: dir + Math.PI / 2,
-        targetAngle: dir + Math.PI / 2,
-        opacity: isBurst ? 0.95 : 0.72 + Math.random() * 0.24,
-        perching: false,
-        perchTimer: 0,
-        perchCooldown: 240 + Math.random() * 360,
-        perchEl: null,
-        perchOffsetX: 0,
-        perchOffsetY: 0,
-        isBurst,
+        x: startX,
+        y: startY,
+        vx: Math.cos(ang) * v,
+        vy: Math.sin(ang) * v - 14,
+        size: isGuest ? 48 : 46 * depth,
+        depth,
+        speed: v,
+        beat: rand(8, 11),
+        phase: Math.random() * 6.28,
+        angle: ang + Math.PI / 2,
+        wait: delay,
+        resting: false,
+        isBurst: false,
+        isGuest,
       };
     };
 
-    const count = width < 640 ? 6 : 9;
-    const flock: ButterflyAgent[] = Array.from({ length: count }, () => makeAgent(false));
+    const flock: Butterfly[] = [
+      ...Array.from({ length: 5 }, (_, i) => makeWander(0.8 + i * 0.9, false)),
+      makeWander(0.3, true),
+    ];
 
     spawnBurstRef.current = () => {
-      for (let i = 0; i < 8; i++) {
-        flock.push(makeAgent(true));
-      }
-      if (flock.length > 22) {
-        flock.splice(0, flock.length - 22);
+      for (let i = 0; i < 26; i++) {
+        const depth = rand(0.65, 1.45);
+        const speed = rand(95, 165);
+        flock.push({
+          x: rand(width * 0.08, width * 0.92),
+          y: height + 40,
+          vx: rand(-28, 28),
+          vy: -speed,
+          size: rand(34, 74),
+          depth,
+          speed,
+          beat: rand(9, 13),
+          phase: Math.random() * 6.28,
+          angle: rand(-0.35, 0.35),
+          wait: i * 0.12,
+          resting: false,
+          isBurst: true,
+          isGuest: false,
+        });
       }
     };
 
-    const onScroll = () => {
-      const delta = Math.abs(window.scrollY - lastScrollY);
-      lastScrollY = window.scrollY;
-      scrollBoost = Math.min(3.2, scrollBoost + delta * 0.015);
+    let lastScrollY = window.scrollY;
+    let rafId = 0;
+    let prev = performance.now();
+    let elapsed = 0;
+
+    const getPerchTarget = (canvasLeft: number) => {
+      const selectors: Array<{ sel: string; px: number; py: number }> =
+        window.scrollY < 60
+          ? [{ sel: "#pc-hero-names", px: 0.88, py: 0.28 }]
+          : [
+              { sel: "#pc-couple", px: 0.9, py: 0.24 },
+              { sel: "#pc-venue-window", px: 0.93, py: 0.12 },
+              { sel: "#pc-farewell-names", px: 0.82, py: 0.35 },
+            ];
+      for (const s of selectors) {
+        const el = document.querySelector(s.sel);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top > height * 0.08 && r.top < height * 0.86) {
+          return {
+            x: r.left - canvasLeft + r.width * s.px,
+            y: r.top + r.height * s.py,
+          };
+        }
+      }
+      return null;
     };
 
-    window.addEventListener("resize", resize);
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    let lastTime = performance.now();
-
-    const drawButterfly = (b: ButterflyAgent, ready: boolean) => {
-      if (!ready) return;
-      const flap = b.perching
-        ? 0.42 + Math.sin(b.phase * 0.25) * 0.24
-        : 0.2 + Math.abs(Math.sin(b.phase)) * 0.8;
-      const aspect = img.naturalHeight / (img.naturalWidth || 1);
+    const drawOne = (b: Butterfly, aspect: number) => {
+      const flap = b.resting
+        ? 0.66 + 0.34 * Math.sin(elapsed * 1.9 + b.phase)
+        : 0.62 + 0.38 * Math.sin(elapsed * b.beat + b.phase);
       const drawW = b.size;
       const drawH = drawW * aspect;
       const halfSrcW = img.naturalWidth / 2;
 
-      ctx.save();
-      ctx.globalAlpha = b.opacity;
+      // Soft cast shadow
+      if (shadowCanvas) {
+        ctx.save();
+        ctx.translate(b.x + (b.resting ? 3 : 8), b.y + (b.resting ? 4 : 14));
+        ctx.rotate(b.angle);
+        ctx.scale(flap * 0.95, 0.95);
+        ctx.drawImage(shadowCanvas, -drawW * 0.62, -drawH * 0.62, drawW * 1.24, drawH * 1.24);
+        ctx.restore();
+      }
 
-      // Soft drop shadow floating slightly below butterfly
+      // Main left & right wing halves flapping around thorax
       ctx.save();
-      ctx.translate(b.x + 6, b.y + (b.perching ? 3 : 10));
-      ctx.rotate(b.angle);
-      ctx.scale(flap * 0.92, 0.92);
-      ctx.fillStyle = "rgba(39, 67, 95, 0.14)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, drawW * 0.46, drawH * 0.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Main left & right wing halves flapping around the center thorax
       ctx.translate(b.x, b.y);
       ctx.rotate(b.angle);
 
@@ -172,103 +215,99 @@ export function ButterflyCanvas({
       ctx.restore();
     };
 
-    const tick = (now: number) => {
-      const dt = Math.min(2, (now - lastTime) / 16.67);
-      lastTime = now;
-      scrollBoost *= Math.pow(0.92, dt);
+    const loop = (now: number) => {
+      const deltaMs = now - prev;
+      if (deltaMs < 12) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      prev = now;
+      const dt = Math.min(0.05, deltaMs / 1000);
+      elapsed += dt;
+
+      const curScroll = window.scrollY;
+      const lift = curScroll - lastScrollY;
+      lastScrollY = curScroll;
+
+      if (img.complete && img.naturalWidth > 0 && !shadowCanvas) {
+        buildShadow();
+      }
+
+      const canvasLeft = canvas.getBoundingClientRect().left;
+      const perch = getPerchTarget(canvasLeft);
 
       ctx.clearRect(0, 0, width, height);
       const ready = img.complete && img.naturalWidth > 0;
-
-      const perchCandidates = ready ? document.querySelectorAll('[data-perch="name"]') : null;
+      const aspect = ready ? img.naturalHeight / img.naturalWidth : 0.7;
 
       for (let i = flock.length - 1; i >= 0; i--) {
         const b = flock[i];
         if (!b) continue;
 
-        if (b.perching && b.perchEl) {
-          const rect = b.perchEl.getBoundingClientRect();
-          if (rect.top < -40 || rect.bottom > height + 40) {
-            b.perching = false;
-            b.perchEl = null;
-          } else {
-            b.x = rect.left + b.perchOffsetX;
-            b.y = rect.top + b.perchOffsetY;
-            b.phase += b.flapSpeed * dt;
-            b.perchTimer -= dt;
-            if (b.perchTimer <= 0 || scrollBoost > 0.8) {
-              b.perching = false;
-              b.perchEl = null;
-              b.perchCooldown = 360 + Math.random() * 480;
-              b.vy = -1.2 - Math.random() * 0.8;
-              b.vx = (Math.random() - 0.5) * 1.4;
-            }
+        if (b.wait > 0) {
+          if (!b.isBurst && Math.abs(lift) > 6) {
+            b.wait = Math.min(b.wait, rand(0, 0.6));
           }
-        } else {
-          b.phase += (b.flapSpeed + scrollBoost * 0.06) * dt;
-          b.vx += Math.sin(b.phase * 0.22 + i) * 0.03 * dt;
-          b.vy += (Math.cos(b.phase * 0.17 + i) * 0.025 - scrollBoost * 0.04) * dt;
-
-          const speed = Math.hypot(b.vx, b.vy);
-          const maxSpd = b.isBurst ? 3.2 : 1.35 + scrollBoost * 0.4;
-          if (speed > maxSpd) {
-            b.vx = (b.vx / speed) * maxSpd;
-            b.vy = (b.vy / speed) * maxSpd;
-          }
-
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
-
-          if (b.isBurst) {
-            b.opacity -= 0.004 * dt;
-            if (b.opacity <= 0.02 || b.y < -60) {
-              flock.splice(i, 1);
-              continue;
-            }
-          } else {
-            if (b.x < -40) b.x = width + 36;
-            if (b.x > width + 40) b.x = -36;
-            if (b.y < -40) b.y = height + 36;
-            if (b.y > height + 40) b.y = -36;
-          }
-
-          b.targetAngle = Math.atan2(b.vy, b.vx) + Math.PI / 2;
-          let diff = b.targetAngle - b.angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          b.angle += diff * 0.12 * dt;
-
-          b.perchCooldown -= dt;
-          if (!b.isBurst && b.perchCooldown <= 0 && perchCandidates && perchCandidates.length > 0) {
-            for (const el of perchCandidates) {
-              const r = el.getBoundingClientRect();
-              if (r.top > 90 && r.bottom < height - 90 && r.width > 80) {
-                const dist = Math.hypot(b.x - (r.left + r.width * 0.5), b.y - (r.top + r.height * 0.4));
-                if (dist < 140) {
-                  b.perching = true;
-                  b.perchEl = el;
-                  b.perchOffsetX = r.width * (0.18 + Math.random() * 0.64);
-                  b.perchOffsetY = r.height * (0.15 + Math.random() * 0.42);
-                  b.perchTimer = 180 + Math.random() * 180;
-                  break;
-                }
-              }
-            }
-          }
+          b.wait -= dt;
+          continue;
         }
 
-        drawButterfly(b, ready);
+        if (b.isGuest && perch) {
+          const dx = perch.x - b.x;
+          const dy = perch.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 3 || (b.resting && dist < 26)) {
+            b.resting = true;
+            b.x += dx * Math.min(1, dt * 14);
+            b.y += dy * Math.min(1, dt * 14);
+            b.angle += (0.28 - b.angle) * Math.min(1, dt * 8);
+          } else {
+            b.resting = false;
+            const step = Math.min(dist, b.speed * 2.1 * dt);
+            b.x += (dx / dist) * step;
+            b.y += (dy / dist) * step;
+            const targetA = Math.atan2(dy, dx) + Math.PI / 2;
+            let diff = targetA - b.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            b.angle += diff * Math.min(1, dt * 6);
+          }
+        } else if (b.isBurst) {
+          b.x += (b.vx + Math.sin(elapsed * 2.4 + b.phase) * 26) * dt;
+          b.y += b.vy * dt - lift * b.depth * 0.25;
+          b.angle = Math.atan2(b.vy, b.vx + Math.sin(elapsed * 2.4 + b.phase) * 26) + Math.PI / 2;
+          if (b.y < -90) {
+            flock.splice(i, 1);
+            continue;
+          }
+        } else {
+          b.resting = false;
+          const wobble = Math.sin(elapsed * 1.4 + b.phase) * 34;
+          b.x += (b.vx + wobble * 0.25) * dt;
+          b.y += b.vy * dt + Math.cos(elapsed * 1.1 + b.phase) * 16 * dt - lift * b.depth * 0.55;
+          if (b.x < -70) b.x = width + 60;
+          if (b.x > width + 70) b.x = -60;
+          if (b.y < -70) b.y = height + 60;
+          if (b.y > height + 70) b.y = -60;
+          const targetA = Math.atan2(b.vy, b.vx + wobble * 0.25) + Math.PI / 2;
+          let diff = targetA - b.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          b.angle += diff * Math.min(1, dt * 5);
+        }
+
+        if (ready) drawOne(b, aspect);
       }
 
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(loop);
     };
 
-    rafId = requestAnimationFrame(tick);
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", onScroll);
       spawnBurstRef.current = null;
     };
   }, [active]);
