@@ -7,9 +7,9 @@ import { EditorialImage, SectionHeading, buttonClasses } from "@/components/ui";
 import { weddingConfig } from "@/config/wedding.placeholders";
 
 export const metadata: Metadata = {
-  title: "Our Story Preview",
+  title: "Our Story — Joseph George & Christymol James",
   description:
-    "Editorial chapter preview demonstrating scroll choreography and smooth page transitions.",
+    "The story of Joseph George and Christymol James leading to their Betrothal (16 January 2027) and Holy Matrimony (23 January 2027).",
 };
 
 export default function StoryPage() {
@@ -19,10 +19,13 @@ export default function StoryPage() {
         <div className="mx-auto max-w-5xl text-center">
           <SectionHeading
             as="h1"
-            eyebrow="Our Journey · Preview"
+            eyebrow="Our Journey"
             title="Chapters shaped in grace"
-            description="Replace each bracketed milestone with your true story, dates, and photographs. This page also demonstrates smooth route transitions and ScrollTrigger reveals."
+            description={`${weddingConfig.couple.groomDisplayName.value} & ${weddingConfig.couple.brideDisplayName.value} — from first meeting to the covenant of Holy Matrimony.`}
           />
+          <p className="mt-3 font-serif text-sm italic text-gold-ink">
+            “{weddingConfig.verses.story.text}” — {weddingConfig.verses.story.reference}
+          </p>
 
           <div className="mx-auto mt-10 max-w-3xl border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)]">
             <EditorialImage
@@ -32,7 +35,7 @@ export default function StoryPage() {
               height={720}
               sizes="(max-width: 768px) 100vw, 768px"
               fallbackTone="light"
-              fallbackLabel="Couple story preview image"
+              fallbackLabel="Joseph George & Christymol James"
               wrapperClassName="aspect-[16/9] w-full"
               className="h-full w-full object-cover object-center"
             />

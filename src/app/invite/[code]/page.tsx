@@ -4,15 +4,17 @@ import { ShieldAlert, Sparkles } from "lucide-react";
 import { CinematicEnvelope } from "@/components/envelope/CinematicEnvelope";
 import { CoupleHero } from "@/components/hero/CoupleHero";
 import { PersonalisedInvitationSection } from "@/components/invitation/PersonalisedInvitationSection";
+import { MapTeaserSection } from "@/components/map/MapTeaserSection";
 import { VerifiedInviteRsvp } from "@/components/rsvp/VerifiedInviteRsvp";
 import { CountdownScheduleSection } from "@/components/schedule/CountdownScheduleSection";
 import { Badge, buttonClasses, Card, ErrorState } from "@/components/ui";
 import { getInvitationByRawToken } from "@/lib/dal/invitations";
+import { parseEventScope, resolveEffectiveInviteScope } from "@/lib/events/scope";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Personalised Invitation",
+  title: "Personalised Invitation — Joseph George & Christymol James",
   robots: { index: false, follow: false },
 };
 
@@ -24,27 +26,24 @@ const SIDE_LABEL = {
 
 export default async function InvitePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ event?: string | string[] }>;
 }) {
-  const { code } = await params;
+  const [{ code }, sp] = await Promise.all([params, searchParams]);
   const result = await getInvitationByRawToken(code);
 
   if (result.status === "unconfigured") {
-    const safeCode = code.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "PREVIEW";
+    const safeCode = code.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "INVITE";
+    const fallbackScope = parseEventScope(sp.event);
     return (
       <>
-        <CinematicEnvelope />
-        <CoupleHero />
-        <div className="border-b border-gold/30 bg-obsidian-soft px-5 py-3.5 text-center text-xs leading-relaxed text-ivory/90">
-          <Badge tone="dark" className="mr-2 mb-1 sm:mb-0">
-            Preview Mode
-          </Badge>
-          Supabase backend credentials are not connected in this environment yet — showing
-          client-side invitation preview without real token verification.
-        </div>
-        <PersonalisedInvitationSection initialCode={safeCode} />
-        <CountdownScheduleSection />
+        <CinematicEnvelope eventScope={fallbackScope} />
+        <CoupleHero eventScope={fallbackScope} />
+        <PersonalisedInvitationSection initialCode={safeCode} eventScope={fallbackScope} />
+        <CountdownScheduleSection eventScope={fallbackScope} />
+        <MapTeaserSection eventScope={fallbackScope} />
       </>
     );
   }
@@ -99,11 +98,12 @@ export default async function InvitePage({
   }
 
   const { invitation } = result;
+  const eventScope = resolveEffectiveInviteScope(sp.event, invitation.events);
 
   return (
     <>
-      <CinematicEnvelope isVerified />
-      <CoupleHero />
+      <CinematicEnvelope isVerified eventScope={eventScope} />
+      <CoupleHero eventScope={eventScope} />
       <div className="border-b border-gold/30 bg-ivory-soft px-5 py-3 text-center text-xs text-obsidian">
         <span className="inline-flex items-center gap-1.5 font-medium text-olive-deep">
           <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -114,13 +114,15 @@ export default async function InvitePage({
         initialSalutation={invitation.salutation}
         initialRelationshipLabel={SIDE_LABEL[invitation.side]}
         verifiedMode
+        eventScope={eventScope}
       />
       <VerifiedInviteRsvp
         rawToken={code}
         invitation={invitation}
         deadlinePassed={invitation.isDeadlinePassed}
       />
-      <CountdownScheduleSection />
+      <CountdownScheduleSection eventScope={eventScope} />
+      <MapTeaserSection eventScope={eventScope} />
     </>
   );
 }

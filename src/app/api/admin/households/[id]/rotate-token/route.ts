@@ -57,14 +57,39 @@ export async function POST(
       metadata: { tokenHint },
     });
 
+    // Derive event scope from assigned events so rotated links keep the right ceremony view
+    const { data: assigned } = await admin
+      .from("household_event_invites")
+      .select("wedding_events(slug, event_type)")
+      .eq("household_id", parsedId.data);
+
+    const assignedEvents = (assigned ?? [])
+      .map((row) => {
+        const ev = row.wedding_events as unknown as { slug: string; event_type: string } | null;
+        return ev ? { slug: ev.slug, eventType: ev.event_type } : null;
+      })
+      .filter((ev): ev is { slug: string; eventType: string } => ev !== null);
+
+    const hasEng = assignedEvents.some(
+      (e) => e.eventType === "betrothal" || e.slug.includes("betrothal") || e.slug.includes("engagement"),
+    );
+    const hasWed = assignedEvents.some(
+      (e) => e.eventType === "holy_matrimony" || e.eventType === "reception" || e.slug.includes("matrimony") || e.slug.includes("reception"),
+    );
+    const derivedScope =
+      hasEng && !hasWed ? "engagement" : hasWed && !hasEng ? "wedding" : "both";
+    const invitePath =
+      derivedScope === "both" ? `/invite/${rawToken}` : `/invite/${rawToken}?event=${derivedScope}`;
+
     const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
     return safeJsonResponse({
       householdId: data.id,
       tokenHint: data.token_hint,
       tokenRotatedAt: data.token_rotated_at,
+      inviteScope: derivedScope,
       oneTimeToken: rawToken,
-      invitePath: `/invite/${rawToken}`,
-      inviteUrl: `${siteUrl}/invite/${rawToken}`,
+      invitePath,
+      inviteUrl: `${siteUrl}${invitePath}`,
     });
   } catch (err) {
     return handleAdminError(err);

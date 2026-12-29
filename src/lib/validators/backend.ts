@@ -38,6 +38,7 @@ export const householdCreateSchema = z.object({
   email: optionalEmailSchema,
   notes: optionalText(1000),
   eventIds: z.array(z.uuid()).min(1, "Assign at least one event."),
+  inviteScope: z.enum(["both", "engagement", "wedding"]).default("both"),
   isActive: z.boolean().default(true),
 });
 
@@ -155,7 +156,7 @@ export const qrRequestSchema = z.object({
     .string()
     .trim()
     .regex(
-      /^\/invite\/[A-Za-z0-9_-]{12,64}$/,
+      /^\/invite\/[A-Za-z0-9_-]{12,64}(\?event=(engagement|wedding|both))?$/,
       "QR codes can only be generated for valid invitation paths.",
     ),
   format: z.enum(["svg", "png"]).default("svg"),

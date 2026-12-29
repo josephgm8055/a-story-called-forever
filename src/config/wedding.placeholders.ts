@@ -21,28 +21,28 @@ export const weddingConfig = {
   primaryTimezone: "Asia/Kolkata",
 
   couple: {
-    brideDisplayName: {
-      value: "Christymol James",
-      isPlaceholder: false,
-      note: "Confirmed by the couple.",
-    },
     groomDisplayName: {
       value: "Joseph George",
       isPlaceholder: false,
       note: "Confirmed by the couple.",
     },
-    monogramInitials: {
-      value: "C·J",
+    brideDisplayName: {
+      value: "Christymol James",
       isPlaceholder: false,
-      note: "Christymol James & Joseph George.",
+      note: "Confirmed by the couple.",
     },
-    brideParents: {
-      value: "Mr. James (late) & Mrs. Lissy James",
+    monogramInitials: {
+      value: "J·C",
       isPlaceholder: false,
-      note: "Confirmed — optional family / Tharavad house name can be added.",
+      note: "Joseph George & Christymol James.",
     },
     groomParents: {
       value: "Mr. George Joseph & Mrs. Molly George",
+      isPlaceholder: false,
+      note: "Confirmed — optional family / Tharavad house name can be added.",
+    },
+    brideParents: {
+      value: "Mr. James (late) & Mrs. Lissy James",
       isPlaceholder: false,
       note: "Confirmed — optional family / Tharavad house name can be added.",
     },
@@ -50,57 +50,111 @@ export const weddingConfig = {
 
   weddingSummary: {
     dateLabel: {
-      value: "Date To Be Announced",
-      isPlaceholder: true,
-      note: "ISO UTC timestamp and display date configured in Supabase.",
+      value: "23 January 2027",
+      isPlaceholder: false,
+      note: "Wedding (Holy Matrimony) date confirmed — Qurbana time to be confirmed.",
+    },
+    engagementDateLabel: {
+      value: "16 January 2027",
+      isPlaceholder: false,
+      note: "Engagement (Betrothal / Manassammatham) date confirmed — time to be confirmed.",
+    },
+    bothDatesLabel: {
+      value: "16 & 23 January 2027",
+      isPlaceholder: false,
+      note: "Engagement (16 Jan 2027) and Wedding (23 Jan 2027).",
     },
     parishLocation: {
-      value: "St. Thomas Mount Church · Kothanalloor, Kerala",
+      value: "St. Thomas Mount Church · Nambiyakulam",
       isPlaceholder: false,
       note: "Verified from shared Google Maps pin (Kanakkary P.O., 686632).",
     },
+    engagementParishLocation: {
+      value: "St. Mary's Mount Church · Mannar",
+      isPlaceholder: false,
+      note: "Verified from shared Google Maps pin (Poozhikol, 686604).",
+    },
     scripturePlaceholder: {
-      value: "[Preferred Scripture Verse & Reference]",
-      isPlaceholder: true,
-      note: "Supply your chosen liturgical verse and translation.",
+      value: "“Therefore what God has joined together, let no one separate.”",
+      isPlaceholder: false,
+      note: "Mark 10:9",
     },
     malayalamGreeting: {
-      value: "സ്നേഹം എന്നെന്നും നിലനിൽക്കുന്നു",
-      isPlaceholder: true,
-      note: "Illustrative Malayalam line ('Love endures forever') — confirm or toggle off.",
+      value: "സ്നേഹം ഒരുനാളും അവസാനിക്കുന്നില്ല.",
+      isPlaceholder: false,
+      note: "1 Corinthians 13:8 (Malayalam Bible).",
     },
     malayalamTranslation: {
-      value: "Illustrative phrase — replace with your chosen liturgical Malayalam blessing.",
-      isPlaceholder: true,
-      note: "Caption clarifying this is replaceable sample liturgical phrasing.",
+      value: "“Love never ends.” — 1 Corinthians 13:8",
+      isPlaceholder: false,
+      note: "Authentic Scripture blessing paired with the Malayalam verse.",
     },
   } satisfies Record<string, PlaceholderField<string>>,
+
+  verses: {
+    hero: {
+      text: "We love because he first loved us.",
+      reference: "1 John 4:19",
+    },
+    invitation: {
+      text: "And over all these virtues put on love, which binds them all together in perfect unity.",
+      reference: "Colossians 3:14",
+    },
+    scriptureBand: {
+      text: "Therefore what God has joined together, let no one separate.",
+      reference: "Mark 10:9",
+    },
+    schedule: {
+      text: "He has made everything beautiful in its time.",
+      reference: "Ecclesiastes 3:11",
+    },
+    map: {
+      text: "The heart of man plans his way, but the Lord establishes his steps.",
+      reference: "Proverbs 16:9",
+    },
+    story: {
+      text: "I have found the one whom my soul loves.",
+      reference: "Song of Solomon 3:4",
+    },
+    blessings: {
+      text: "We give thanks to God always for all of you, constantly mentioning you in our prayers.",
+      reference: "1 Thessalonians 1:2",
+    },
+    gallery: {
+      text: "The Lord has done great things for us, and we are filled with joy.",
+      reference: "Psalm 126:3",
+    },
+    rsvp: {
+      text: "A cord of three strands is not quickly broken.",
+      reference: "Ecclesiastes 4:12",
+    },
+  } as const,
 
   media: {
     heroPortrait: {
       src: "/images/hero-couple-portrait.jpg",
-      alt: "Back-view editorial illustration of a Kerala Christian bride and groom beneath a heritage parish church arch",
+      alt: "Joseph George and Christymol James beneath a heritage Kerala parish church arch",
       isEditorialArtwork: true,
     },
     heroLandscape: {
       src: "/images/hero-couple-landscape.jpg",
-      alt: "Wide editorial illustration of a Kerala Christian bride and groom walking hand in hand across a sunlit parish courtyard",
+      alt: "Joseph George and Christymol James walking hand in hand across a sunlit parish courtyard",
       isEditorialArtwork: true,
     },
     stationeryStillLife: {
       src: "/images/stationery-still-life.jpg",
-      alt: "Deckled ivory cotton envelope with gold wax seal, wedding bands, fresh Kerala jasmine, and olive leaves",
+      alt: "Ivory cotton wedding envelope with gold wax seal, wedding bands, jasmine, and olive leaves",
       isEditorialArtwork: true,
     },
   },
 
   audio: {
-    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables gentle ambient preview chord. */
+    /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables gentle ambient organ-inspired chord. */
     voiceNoteUrl: null as string | null,
-    title: "Voice Invitation Preview",
-    speakerLabel: "Christymol & Joseph (Recording Pending)",
+    title: "Voice Invitation",
+    speakerLabel: "Joseph & Christymol",
     transcriptPlaceholder:
-      "[Your personal spoken invitation transcript will appear here once recorded. In preview mode, playback sounds a quiet ambient organ-inspired chord so you can test volume, pause, and accessibility controls without autoplay.]",
+      "Our spoken invitation recording will appear here shortly. Until then, press play to hear a gentle ambient organ chord.",
   },
 
   ceremonySlots: [
@@ -109,63 +163,69 @@ export const weddingConfig = {
       title: "Betrothal (Manassammatham)",
       malayalamSubtitle: "മനസ്സമ്മതം",
       eventType: "betrothal",
-      startsAtIso: null,
+      startsAtIso: "2027-01-16T10:30:00+05:30",
       endsAtIso: null,
-      venueLabel: "St. Mary's Mount Syro-Malabar Church, Mannar (Poozhikol)",
-      dressCodeNote: "[Modest traditional or formal attire]",
+      dateLabel: "Saturday, 16 January 2027",
+      timeLabel: "Time to be confirmed",
+      venueLabel: "St. Mary's Mount Church · Mannar",
+      dressCodeNote: "Traditional Kerala attire or modest church formals",
       etiquetteNote:
-        "Betrothal blessing at St. Mary's Mount Church, Mannar, followed by fellowship at the bride's home nearby.",
-      isPlaceholder: true,
+        "Betrothal blessing at St. Mary's Mount Syro-Malabar Church, Mannar (Poozhikol), followed by family fellowship at the bride's home nearby.",
+      isPlaceholder: false,
     },
     {
       slug: "holy-matrimony",
       title: "Holy Matrimony (Syro-Malabar Qurbana)",
       malayalamSubtitle: "വിവാഹ ആശീർവ്വാദം",
       eventType: "holy_matrimony",
-      startsAtIso: null,
+      startsAtIso: "2027-01-23T10:30:00+05:30",
       endsAtIso: null,
-      venueLabel: "St. Thomas Mount Syro-Malabar Catholic Church, Kothanalloor",
-      dressCodeNote: "[Modest church attire — Kerala Kasavu or formal]",
+      dateLabel: "Saturday, 23 January 2027",
+      timeLabel: "Time to be confirmed",
+      venueLabel: "St. Thomas Mount Church · Nambiyakulam",
+      dressCodeNote: "Modest church attire — Kerala Kasavu or formal",
       etiquetteNote:
         "Sacrament of Holy Matrimony featuring the blessing of the rings, Minnukettu, and Manthrakodi.",
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       slug: "reception",
       title: "Wedding Reception",
       malayalamSubtitle: "സദ്യയും സ്വീകരണവും",
       eventType: "reception",
-      startsAtIso: null,
+      startsAtIso: "2027-01-23T12:00:00+05:30",
       endsAtIso: null,
-      venueLabel: "St. Thomas Mount Parish Hall, Kothanalloor",
-      dressCodeNote: "[Evening formal or festive Kerala attire]",
+      dateLabel: "Saturday, 23 January 2027",
+      timeLabel: "Following Holy Matrimony",
+      venueLabel: "St. Thomas Mount Parish Hall · Nambiyakulam",
+      dressCodeNote: "Festive Kerala or formal attire",
       etiquetteNote:
-        "Dining schedule, parking access, and family celebration notes will be confirmed here.",
-      isPlaceholder: true,
+        "Join our families directly beside the church at St. Thomas Mount Parish Hall for fellowship and wedding feast.",
+      isPlaceholder: false,
     },
   ] satisfies readonly CeremonySlotConfig[],
 
   storyChaptersPreview: [
     {
       chapter: "Chapter I",
-      dateLabel: "[First Meeting Date]",
+      dateLabel: "Date to be shared",
       title: "Where paths first crossed",
-      location: "[City / Parish]",
-      body: "[Replace this chapter with the true story of how you met — a quiet memory, a shared prayer, or a conversation that lingered.]",
+      location: "Kerala",
+      body: "Share the story of how Joseph and Christymol first met — a quiet memory, a shared prayer, or a conversation that lingered.",
     },
     {
       chapter: "Chapter II",
-      dateLabel: "[Season & Year]",
+      dateLabel: "Growing together",
       title: "Growing in grace & friendship",
-      location: "[City / Region]",
-      body: "[Share the moments, journeys, and family blessings that shaped your bond and led you closer together.]",
+      location: "Family & Friends",
+      body: "The seasons, journeys, and family blessings that strengthened their bond and led them closer together.",
     },
     {
       chapter: "Chapter III",
-      dateLabel: "[Proposal / Engagement Date]",
+      dateLabel: "16 January 2027",
       title: "A promise before God and family",
-      location: "[Location]",
-      body: "[Tell loved ones about the engagement or the moment both families gathered to bless your future together.]",
+      location: "St. Mary's Mount Church · Mannar",
+      body: "With gratitude to Almighty God, both families gather at Mannar to bless the betrothal ahead of Holy Matrimony on 23 January 2027 at Nambiyakulam.",
     },
   ] as const,
 

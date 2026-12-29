@@ -73,20 +73,21 @@ export interface AtlasMapConfig {
 }
 
 /**
- * Verified Wedding (Kothanalloor) venues resolved directly from the user's
+ * Verified Wedding (Nambiyakulam) venues resolved directly from the user's
  * shared Google Maps links and projected 1:1 conformally onto OSM geometry.
+ * Vehicle directions run strictly Home -> Church and Junction -> Church.
  */
 export const realWeddingVenues: readonly VenueLocation[] = [
   {
     id: "church",
-    slug: "st-thomas-mount-church",
+    slug: "st-thomas-mount-church-nambiyakulam",
     category: "church",
-    name: "St. Thomas Mount Syro-Malabar Catholic Church",
-    subtitle: "Holy Matrimony · Kothanalloor",
+    name: "St. Thomas Mount Church · Nambiyakulam",
+    subtitle: "Holy Matrimony · 23 January 2027",
     eventLabel: "Church",
     address:
-      "St. Thomas Mount Syro-Malabar Catholic Church, Kothanalloor, Kanakkary P.O., Kerala 686632",
-    addressPlaceholder: "Kothanalloor, Kanakkary P.O., Kerala 686632",
+      "St. Thomas Mount Syro-Malabar Catholic Church, Nambiyakulam, Kanakkary P.O., Kerala 686632",
+    addressPlaceholder: "Nambiyakulam, Kanakkary P.O., Kerala 686632",
     latitude: REAL_LANDMARKS.church.lat,
     longitude: REAL_LANDMARKS.church.lon,
     googleMapsUrl: "https://maps.app.goo.gl/bwhDvwgFPsxzjsZm9?g_st=ac",
@@ -95,25 +96,24 @@ export const realWeddingVenues: readonly VenueLocation[] = [
     pinX: 336,
     pinY: 132,
     imageSrc: "/images/venue-church-sanctuary.jpg",
-    imageAlt:
-      "Editorial preview artwork of a historic Kerala Syro-Malabar Catholic parish church courtyard with stone cross and coconut palms",
-    routeBadge: `${KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m from Nambiyakulam Jn`,
-    parkingNotes: "[Confirm parish courtyard & overflow parking guidance before sharing invites.]",
+    imageAlt: "St. Thomas Mount Church Nambiyakulam courtyard",
+    routeBadge: `${KOTHANALLOOR_MAP_META.groomHomeToChurchRoadMeters} m from Groom's Home · ${KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m from Jn`,
+    parkingNotes: "Parish courtyard & overflow parking details to be shared shortly.",
     arrivalNotes:
-      "Turn west off Ettumanoor–Ernakulam Road (SH-15) at Nambiyakulam Junction and follow the parish approach road (~317 m).",
+      "From Groom's Home, drive north-east along Vedagiri–Nambiyakulam Road to St. Thomas Mount Church (~935 m). From SH-15, turn west at Nambiyakulam Junction (~317 m).",
     isPrimary: true,
     isPlaceholder: false,
   },
   {
     id: "reception",
-    slug: "st-thomas-mount-parish-hall",
+    slug: "st-thomas-mount-parish-hall-nambiyakulam",
     category: "reception",
-    name: "St. Thomas Mount Parish Hall",
+    name: "St. Thomas Mount Parish Hall · Nambiyakulam",
     subtitle: "Reception · Church Auditorium (PG5M+8G4)",
     eventLabel: "Reception",
     address:
-      "PG5M+8G4, St. Thomas Mount Parish Hall, Kothanalloor, Kanakkary, Kerala 686632",
-    addressPlaceholder: "Kothanalloor, Kanakkary, Kerala 686632",
+      "PG5M+8G4, St. Thomas Mount Parish Hall, Nambiyakulam, Kanakkary, Kerala 686632",
+    addressPlaceholder: "Nambiyakulam, Kanakkary, Kerala 686632",
     latitude: REAL_LANDMARKS.hall.lat,
     longitude: REAL_LANDMARKS.hall.lon,
     googleMapsUrl: "https://maps.app.goo.gl/1fUPRbLTRvgJvxw79?g_st=ac",
@@ -122,24 +122,23 @@ export const realWeddingVenues: readonly VenueLocation[] = [
     pinX: 546,
     pinY: 294,
     imageSrc: "/images/venue-reception-pavilion.jpg",
-    imageAlt:
-      "Editorial preview artwork of a Kerala heritage garden wedding reception pavilion with timber columns, ivory linens, brass lamps, and jasmine",
+    imageAlt: "St. Thomas Mount Parish Hall reception pavilion",
     routeBadge: `${KOTHANALLOOR_MAP_META.churchToHallRoadMeters} m road / parish compound`,
-    parkingNotes: "[Confirm auditorium parking bays & guest drop-off guidance.]",
+    parkingNotes: "Auditorium parking bays & guest drop-off guidance to be confirmed.",
     arrivalNotes:
-      "Situated directly beside the church on the St. Thomas Mount parish grounds — easy walk right after Holy Matrimony.",
+      "Directly beside the church on the St. Thomas Mount parish grounds — an easy walk right after Holy Matrimony.",
     isPrimary: true,
     isPlaceholder: false,
   },
   {
     id: "groom-home",
-    slug: "groom-home-kothanalloor",
+    slug: "groom-home-nambiyakulam",
     category: "home",
     name: "Groom's Home (Joseph George)",
     subtitle: "Family Residence · Vedagiri–Nambiyakulam Rd",
     eventLabel: "Groom's Home",
     address:
-      "Vedagiri–Nambiyakulam Road, Kothanalloor, Kanakkary, Kerala 686632",
+      "Vedagiri–Nambiyakulam Road, Kanakkary, Kerala 686632",
     addressPlaceholder: "Add house / Tharavad name & directions",
     latitude: REAL_LANDMARKS.groomHome.lat,
     longitude: REAL_LANDMARKS.groomHome.lon,
@@ -150,10 +149,10 @@ export const realWeddingVenues: readonly VenueLocation[] = [
     pinY: 468,
     imageSrc: null,
     imageAlt: null,
-    routeBadge: `${KOTHANALLOOR_MAP_META.junctionToGroomHomeRoadMeters} m from Jn · ${KOTHANALLOOR_MAP_META.churchToGroomHomeRoadMeters} m from Church`,
-    parkingNotes: "[Confirm family residence gate access & lane parking notes.]",
+    routeBadge: `${KOTHANALLOOR_MAP_META.groomHomeToChurchRoadMeters} m drive to Church`,
+    parkingNotes: "Gate access & lane parking details to be confirmed.",
     arrivalNotes:
-      "Follow Vedagiri–Nambiyakulam Road south-west from Nambiyakulam Junction (~970 m drive) or straight down from the parish fork (~935 m).",
+      "Head north-east along Vedagiri–Nambiyakulam Road toward Nambiyakulam: bear left at the fork to reach St. Thomas Mount Church (~935 m), or continue east to SH-15 (~970 m).",
     isPrimary: true,
     isPlaceholder: false,
   },
@@ -177,15 +176,26 @@ export const realWeddingVenues: readonly VenueLocation[] = [
     imageAlt: null,
     routeBadge: "Turnoff on SH-15",
     parkingNotes:
-      "Landmark junction on SH-15 beside Nambiyakulam Bus Stop. Do not park on the highway — proceed west to the parish or Vedagiri Rd to Groom's Home.",
+      "Landmark junction on SH-15 beside Nambiyakulam Bus Stop. Continue west to the parish grounds for parking.",
     arrivalNotes:
-      "From SH-15 (Ettumanoor–Ernakulam Road), turn off at Nambiyakulam Junction: right at the fork leads to St. Thomas Mount Church (~317 m), continuing south-west on Vedagiri–Nambiyakulam Road reaches Groom's Home (~970 m).",
+      "From SH-15 (Ettumanoor–Ernakulam Road), turn west at Nambiyakulam Junction and bear right at the fork to reach St. Thomas Mount Church (~317 m).",
     isPrimary: false,
     isPlaceholder: false,
   },
 ] as const;
 
 export const realWeddingRoutes: readonly RouteConnection[] = [
+  {
+    id: "groom-home-to-church",
+    fromId: "groom-home",
+    toId: "church",
+    label: "Groom's Home → Church",
+    distanceLabel: `${KOTHANALLOOR_MAP_META.groomHomeToChurchRoadMeters} m · ~2 min drive`,
+    kind: "primary",
+    pathD: REAL_ROUTES.groomHomeToChurch,
+    labelX: 392,
+    labelY: 368,
+  },
   {
     id: "junction-to-church",
     fromId: "junction",
@@ -198,26 +208,15 @@ export const realWeddingRoutes: readonly RouteConnection[] = [
     labelY: 130,
   },
   {
-    id: "junction-to-groom-home",
-    fromId: "junction",
-    toId: "groom-home",
-    label: "Junction → Groom's Home",
-    distanceLabel: `${KOTHANALLOOR_MAP_META.junctionToGroomHomeRoadMeters} m · ~2 min drive`,
-    kind: "primary",
-    pathD: REAL_ROUTES.junctionToGroomHome,
-    labelX: 462,
-    labelY: 422,
-  },
-  {
-    id: "church-to-groom-home",
-    fromId: "church",
-    toId: "groom-home",
-    label: "Church → Groom's Home",
-    distanceLabel: `${KOTHANALLOOR_MAP_META.churchToGroomHomeRoadMeters} m · ~2 min drive`,
+    id: "groom-home-to-junction",
+    fromId: "groom-home",
+    toId: "junction",
+    label: "Groom's Home → Junction",
+    distanceLabel: `${KOTHANALLOOR_MAP_META.groomHomeToJunctionRoadMeters} m · ~2 min drive`,
     kind: "secondary",
-    pathD: REAL_ROUTES.churchToGroomHome,
-    labelX: 392,
-    labelY: 368,
+    pathD: REAL_ROUTES.groomHomeToJunction,
+    labelX: 462,
+    labelY: 424,
   },
   {
     id: "church-to-hall",
@@ -235,14 +234,15 @@ export const realWeddingRoutes: readonly RouteConnection[] = [
 /**
  * Verified Engagement (Betrothal — Mannar, Poozhikol) venues resolved directly
  * from the user's Google Maps links and projected 1:1 conformally onto OSM.
+ * Vehicle directions run strictly Home -> Church and Junction -> Church.
  */
 export const realEngagementVenues: readonly VenueLocation[] = [
   {
     id: "mannar-church",
     slug: "st-marys-mount-church-mannar",
     category: "church",
-    name: "St. Mary's Mount Syro-Malabar Church",
-    subtitle: "Betrothal (Manassammatham) · Mannar, Poozhikol",
+    name: "St. Mary's Mount Church · Mannar",
+    subtitle: "Betrothal (Manassammatham) · 16 January 2027",
     eventLabel: "Church",
     address:
       "QFG9+C4F, St. Mary's Mount Syro-Malabar Church, Mannar, Poozhikol, Kerala 686604",
@@ -255,12 +255,11 @@ export const realEngagementVenues: readonly VenueLocation[] = [
     pinX: 738,
     pinY: 344,
     imageSrc: "/images/venue-church-sanctuary.jpg",
-    imageAlt:
-      "Editorial preview artwork of a historic Kerala Syro-Malabar Catholic parish church courtyard",
-    routeBadge: `${MANNAR_MAP_META.junctionToChurchRoadMeters} m from Mannar Jn`,
-    parkingNotes: "[Confirm St. Mary's Mount parish courtyard & hall parking.]",
+    imageAlt: "St. Mary's Mount Church Mannar courtyard",
+    routeBadge: `${MANNAR_MAP_META.brideHomeToChurchRoadMeters} m from Bride's Home · ${MANNAR_MAP_META.junctionToChurchRoadMeters} m from Jn`,
+    parkingNotes: "Parish courtyard & hall parking details to be confirmed.",
     arrivalNotes:
-      "Turn south off Pala–Vaikom Road (SH-15) at Mannar Junction onto Mannar Church Road and proceed ~293 m to St. Mary's Mount Church.",
+      "From Bride's Home, drive via the local loop north to SH-15 and south down Mannar Church Road to St. Mary's Mount Church (~1.1 km). From Mannar Junction directly, head south on Mannar Church Road (~293 m).",
     isPrimary: true,
     isPlaceholder: false,
   },
@@ -282,10 +281,10 @@ export const realEngagementVenues: readonly VenueLocation[] = [
     pinY: 340,
     imageSrc: null,
     imageAlt: null,
-    routeBadge: `${MANNAR_MAP_META.junctionToBrideHomeRoadMeters} m drive from Jn · short local lane`,
-    parkingNotes: "[Confirm residence lane parking & guest drop-off guidance.]",
+    routeBadge: `${MANNAR_MAP_META.brideHomeToChurchRoadMeters} m drive to Church`,
+    parkingNotes: "Residence lane parking & drop-off details to be confirmed.",
     arrivalNotes:
-      "From SH-15 at Mannar Junction, follow the signed local road south (~860 m drive). A short final lane (~40 m) connects the mapped road directly to the house pin.",
+      "Leave via the short access lane (~40 m), follow the signed village road east and north to SH-15, then turn south onto Mannar Church Road to reach St. Mary's Mount Church.",
     isPrimary: true,
     isPlaceholder: false,
   },
@@ -309,15 +308,26 @@ export const realEngagementVenues: readonly VenueLocation[] = [
     imageAlt: null,
     routeBadge: "Turnoff on SH-15",
     parkingNotes:
-      "Main highway bus stop & junction on SH-15 (Pala–Vaikom Road). Continue south onto Mannar Church Road for the church or east/south toward Bride's Home.",
+      "Main highway bus stop & junction on SH-15 (Pala–Vaikom Road). Turn south onto Mannar Church Road for the church.",
     arrivalNotes:
-      "Located directly on SH-15 beside Health Centre Mannar and the Mannar bus stops — ~293 m straight down Mannar Church Road to St. Mary's Mount Church.",
+      "Located directly on SH-15 beside Health Centre Mannar — ~293 m straight down Mannar Church Road to St. Mary's Mount Church.",
     isPrimary: false,
     isPlaceholder: false,
   },
 ] as const;
 
 export const realEngagementRoutes: readonly RouteConnection[] = [
+  {
+    id: "bride-home-to-church",
+    fromId: "bride-home",
+    toId: "mannar-church",
+    label: "Bride's Home → Church",
+    distanceLabel: `${MANNAR_MAP_META.brideHomeToChurchRoadMeters} m · ~3 min drive`,
+    kind: "primary",
+    pathD: MANNAR_ROUTES.brideHomeToChurch,
+    labelX: 528,
+    labelY: 520,
+  },
   {
     id: "mannar-jn-to-church",
     fromId: "mannar-junction",
@@ -330,39 +340,28 @@ export const realEngagementRoutes: readonly RouteConnection[] = [
     labelY: 274,
   },
   {
-    id: "mannar-jn-to-bride-home",
-    fromId: "mannar-junction",
-    toId: "bride-home",
-    label: "Mannar Jn → Bride's Home",
-    distanceLabel: `${MANNAR_MAP_META.junctionToBrideHomeRoadMeters} m · ~2 min drive`,
-    kind: "primary",
-    pathD: MANNAR_ROUTES.junctionToBrideHome,
+    id: "bride-home-to-junction",
+    fromId: "bride-home",
+    toId: "mannar-junction",
+    label: "Bride's Home → Mannar Jn",
+    distanceLabel: `${MANNAR_MAP_META.brideHomeToJunctionRoadMeters} m · ~2 min drive`,
+    kind: "secondary",
+    pathD: MANNAR_ROUTES.brideHomeToJunction,
     labelX: 696,
     labelY: 506,
-  },
-  {
-    id: "mannar-church-to-bride-home",
-    fromId: "mannar-church",
-    toId: "bride-home",
-    label: "Church → Bride's Home",
-    distanceLabel: `${MANNAR_MAP_META.churchToBrideHomeRoadMeters} m · ~3 min drive`,
-    kind: "secondary",
-    pathD: MANNAR_ROUTES.churchToBrideHome,
-    labelX: 528,
-    labelY: 520,
   },
 ] as const;
 
 export const ATLAS_MAPS: Record<EventMapKey, AtlasMapConfig> = {
   wedding: {
     key: "wedding",
-    tabLabel: "Wedding · Kothanalloor",
-    shortLocation: "Kothanalloor · Kanakkary",
-    cartoucheTitle: "Kothanalloor · Nambiyakulam",
-    cartoucheSubtitle: "WEDDING · ST. THOMAS MOUNT & GROOM'S HOME",
+    tabLabel: "Wedding · Nambiyakulam",
+    shortLocation: "Nambiyakulam · Kanakkary",
+    cartoucheTitle: "Nambiyakulam · St. Thomas Mount",
+    cartoucheSubtitle: "WEDDING · 23 JAN 2027 · GROOM'S HOME → CHURCH",
     ariaLabel:
-      "Vibrant true-scale illustrated area map of Kothanalloor and Nambiyakulam Junction showing Ettumanoor-Ernakulam Road SH-15, driving routes to St. Thomas Mount Syro-Malabar Catholic Church, St. Thomas Mount Parish Hall, and the Groom's Home",
-    legendNote: "Wedding Map · Kothanalloor (1:1 conformal)",
+      "True-scale illustrated Wedding map of Nambiyakulam showing Groom's Home driving route to St. Thomas Mount Church, St. Thomas Mount Parish Hall, and Nambiyakulam Junction SH-15",
+    legendNote: "Wedding Map · Nambiyakulam (1:1 conformal)",
     pxPer100Meters: KOTHANALLOOR_MAP_META.pxPer100Meters,
     attribution: KOTHANALLOOR_MAP_META.attribution,
     roads: REAL_ROADS,
@@ -419,10 +418,10 @@ export const ATLAS_MAPS: Record<EventMapKey, AtlasMapConfig> = {
     key: "engagement",
     tabLabel: "Engagement · Mannar",
     shortLocation: "Mannar · Poozhikol",
-    cartoucheTitle: "Mannar · Poozhikol",
-    cartoucheSubtitle: "ENGAGEMENT · ST. MARY'S MOUNT & BRIDE'S HOME",
+    cartoucheTitle: "Mannar · St. Mary's Mount",
+    cartoucheSubtitle: "ENGAGEMENT · 16 JAN 2027 · BRIDE'S HOME → CHURCH",
     ariaLabel:
-      "Vibrant true-scale illustrated area map of Mannar, Poozhikol showing Pala-Vaikom Road SH-15, driving routes from Mannar Junction to St. Mary's Mount Syro-Malabar Church and the Bride's Home",
+      "True-scale illustrated Engagement map of Mannar, Poozhikol showing Bride's Home driving route to St. Mary's Mount Church and Mannar Junction SH-15",
     legendNote: "Engagement Map · Mannar (1:1 conformal)",
     pxPer100Meters: MANNAR_MAP_META.pxPer100Meters,
     attribution: MANNAR_MAP_META.attribution,

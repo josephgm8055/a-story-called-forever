@@ -45,6 +45,7 @@ import {
   isMapDataAvailable,
 } from "@/lib/maps/geo";
 import { cn } from "@/lib/utils/cn";
+import type { InviteEventScope } from "@/types/domain";
 
 gsap.registerPlugin(useGSAP);
 
@@ -76,10 +77,12 @@ function getVenueIcon(category: VenueLocation["category"]) {
 
 interface InteractiveWeddingMapProps {
   initialMap?: EventMapKey;
+  scope?: InviteEventScope;
 }
 
 export function InteractiveWeddingMap({
   initialMap = "wedding",
+  scope = "both",
 }: InteractiveWeddingMapProps) {
   const { reducedMotion } = useInvitationExperience();
   const [mapKey, setMapKey] = useState<EventMapKey>(initialMap);
@@ -321,44 +324,46 @@ export function InteractiveWeddingMap({
 
   return (
     <div className="space-y-5">
-      {/* Primary Ceremony Map Switcher (Wedding vs Engagement) */}
-      <div
-        role="tablist"
-        aria-label="Choose ceremony map"
-        className="mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-gold/55 bg-beige/65 p-1.5"
-      >
-        {(["wedding", "engagement"] as const).map((key) => {
-          const active = mapKey === key;
-          const Icon = key === "wedding" ? Church : Heart;
-          const [heading, place] = ATLAS_MAPS[key].tabLabel.split(" · ");
-          return (
-            <button
-              key={key}
-              id={`map-switch-${key}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => handleSwitchMap(key)}
-              className={cn(
-                "flex min-h-13 items-center justify-center gap-2 rounded-[var(--radius-editorial)] px-2.5 py-2 text-center transition-colors cursor-pointer sm:px-3.5",
-                active
-                  ? "bg-obsidian text-gold-soft shadow-sm"
-                  : "bg-ivory/75 text-obsidian hover:bg-ivory hover:text-gold-ink",
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] sm:text-xs">
-                  {heading}
+      {/* Primary Ceremony Map Switcher (only shown when viewing both ceremonies) */}
+      {scope === "both" ? (
+        <div
+          role="tablist"
+          aria-label="Choose ceremony map"
+          className="mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-gold/55 bg-beige/65 p-1.5"
+        >
+          {(["wedding", "engagement"] as const).map((key) => {
+            const active = mapKey === key;
+            const Icon = key === "wedding" ? Church : Heart;
+            const [heading, place] = ATLAS_MAPS[key].tabLabel.split(" · ");
+            return (
+              <button
+                key={key}
+                id={`map-switch-${key}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSwitchMap(key)}
+                className={cn(
+                  "flex min-h-13 items-center justify-center gap-2 rounded-[var(--radius-editorial)] px-2.5 py-2 text-center transition-colors cursor-pointer sm:px-3.5",
+                  active
+                    ? "bg-obsidian text-gold-soft shadow-sm"
+                    : "bg-ivory/75 text-obsidian hover:bg-ivory hover:text-gold-ink",
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] sm:text-xs">
+                    {heading}
+                  </span>
+                  <span className="text-[0.6rem] tracking-[0.08em] opacity-80 sm:text-[0.65rem]">
+                    {place}
+                  </span>
                 </span>
-                <span className="text-[0.6rem] tracking-[0.08em] opacity-80 sm:text-[0.65rem]">
-                  {place}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
 
       {/* Top Filter & View Control Bar */}
       <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-linen/70 bg-ivory/90 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">

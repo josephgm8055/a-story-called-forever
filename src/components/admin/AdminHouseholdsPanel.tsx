@@ -5,12 +5,14 @@ import { Copy, Download, MessageCircle, Plus, RefreshCw, Trash2, X } from "lucid
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import type { AdminHouseholdRow } from "@/lib/dal/admin";
 import type { HouseholdSide, PublicWeddingEvent } from "@/lib/dal/types";
+import type { InviteEventScope } from "@/types/domain";
 
 interface OneTimeReveal {
   label: string;
   invitePath: string;
   inviteUrl: string;
   phoneE164: string | null;
+  inviteScope?: InviteEventScope;
 }
 
 export function AdminHouseholdsPanel({
@@ -28,6 +30,7 @@ export function AdminHouseholdsPanel({
   const [salutation, setSalutation] = useState("");
   const [side, setSide] = useState<HouseholdSide>("mutual");
   const [languagePref, setLanguagePref] = useState<"en" | "ml">("en");
+  const [inviteScope, setInviteScope] = useState<InviteEventScope>("both");
   const [maxSeats, setMaxSeats] = useState(2);
   const [phoneE164, setPhoneE164] = useState("");
   const [email, setEmail] = useState("");
@@ -40,6 +43,23 @@ export function AdminHouseholdsPanel({
   const [error, setError] = useState<string | null>(null);
   const [reveal, setReveal] = useState<OneTimeReveal | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const handleScopeChange = (next: InviteEventScope) => {
+    setInviteScope(next);
+    if (next === "both") {
+      setSelectedEvents(events.map((e) => e.id));
+    } else if (next === "engagement") {
+      const ids = events
+        .filter((e) => e.eventType === "betrothal" || e.slug.includes("betrothal") || e.slug.includes("engagement"))
+        .map((e) => e.id);
+      if (ids.length > 0) setSelectedEvents(ids);
+    } else {
+      const ids = events
+        .filter((e) => e.eventType === "holy_matrimony" || e.eventType === "reception" || e.slug.includes("matrimony") || e.slug.includes("reception"))
+        .map((e) => e.id);
+      if (ids.length > 0) setSelectedEvents(ids);
+    }
+  };
 
   const reload = async () => {
     const res = await fetch("/api/admin/households");
@@ -70,6 +90,7 @@ export function AdminHouseholdsPanel({
           salutation,
           side,
           languagePref,
+          inviteScope,
           maxSeats,
           phoneE164,
           email,
@@ -82,6 +103,7 @@ export function AdminHouseholdsPanel({
         error?: string;
         invitePath?: string;
         inviteUrl?: string;
+        inviteScope?: InviteEventScope;
       };
       if (!res.ok || !data.invitePath || !data.inviteUrl) {
         setError(data.error ?? "Unable to create household.");
@@ -93,6 +115,7 @@ export function AdminHouseholdsPanel({
         invitePath: data.invitePath,
         inviteUrl: data.inviteUrl,
         phoneE164: phoneE164.trim() || null,
+        inviteScope: data.inviteScope ?? inviteScope,
       });
       setDisplayLabel("");
       setSalutation("");
@@ -308,6 +331,47 @@ export function AdminHouseholdsPanel({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+                Invitation Link Scope
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Invitation link scope">
+                {(
+                  [
+                    { id: "both", label: "Both Events", note: "Tab selector (16 & 23 Jan)" },
+                    { id: "engagement", label: "Engagement Only", note: "?event=engagement (16 Jan)" },
+                    { id: "wedding", label: "Wedding Only", note: "?event=wedding (23 Jan)" },
+                  ] as const
+                ).map((opt) => {
+                  const selected = inviteScope === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => handleScopeChange(opt.id)}
+                      className={`flex min-h-13 flex-col items-start rounded-[var(--radius-editorial)] border px-3 py-2 text-left transition-colors cursor-pointer ${
+                        selected
+                          ? "border-olive bg-olive text-ivory"
+                          : "border-linen bg-ivory-soft text-obsidian hover:border-gold-ink"
+                      }`}
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-[0.12em]">
+                        {opt.label}
+                      </span>
+                      <span className={`text-[0.65rem] ${selected ? "text-ivory/80" : "text-ink-muted"}`}>
+                        {opt.note}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[0.68rem] text-ink-muted">
+                Controls both the generated link/QR code URL and which countdown, schedule, and map the guest sees.
+              </p>
             </div>
 
             <div>

@@ -85,6 +85,10 @@ describe("maps geo helpers", () => {
     expect(realEngagementVenues.some((v) => v.category === "home")).toBe(true);
     expect(realWeddingRoutes.length).toBe(4);
     expect(realEngagementRoutes.length).toBe(3);
+    expect(realWeddingRoutes[0]?.fromId).toBe("groom-home");
+    expect(realWeddingRoutes[0]?.toId).toBe("church");
+    expect(realEngagementRoutes[0]?.fromId).toBe("bride-home");
+    expect(realEngagementRoutes[0]?.toId).toBe("mannar-church");
     expect(ATLAS_MAPS.wedding.venues.length).toBe(4);
     expect(ATLAS_MAPS.engagement.venues.length).toBe(3);
     expect(clampZoom(5, 1, 3.0)).toBe(3.0);

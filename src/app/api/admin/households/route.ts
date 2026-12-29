@@ -104,14 +104,20 @@ export async function POST(request: Request) {
     });
 
     const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+    const rawInvitePath = `/invite/${rawToken}`;
+    const scopedInvitePath =
+      parsed.data.inviteScope === "both"
+        ? rawInvitePath
+        : `${rawInvitePath}?event=${parsed.data.inviteScope}`;
     return safeJsonResponse(
       {
         householdId: household.id,
         tokenHint,
+        inviteScope: parsed.data.inviteScope,
         // Returned ONCE only — raw token is NEVER persisted in PostgreSQL.
         oneTimeToken: rawToken,
-        invitePath: `/invite/${rawToken}`,
-        inviteUrl: `${siteUrl}/invite/${rawToken}`,
+        invitePath: scopedInvitePath,
+        inviteUrl: `${siteUrl}${scopedInvitePath}`,
       },
       201,
     );

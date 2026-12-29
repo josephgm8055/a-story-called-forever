@@ -12,6 +12,7 @@ import { WaxSealMedallion } from "@/components/motifs/WaxSealMedallion";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { weddingConfig } from "@/config/wedding.placeholders";
 import { cn } from "@/lib/utils/cn";
+import type { InviteEventScope } from "@/types/domain";
 
 gsap.registerPlugin(useGSAP);
 
@@ -24,7 +25,13 @@ const AUTO_OPEN_SECONDS = 5;
  * centers full-size with golden sheen while pocket recedes), Skip Intro, and
  * Reduced-Motion compliance.
  */
-export function CinematicEnvelope({ isVerified = false }: { isVerified?: boolean }) {
+export function CinematicEnvelope({
+  isVerified = false,
+  eventScope = "both",
+}: {
+  isVerified?: boolean;
+  eventScope?: InviteEventScope;
+}) {
   const {
     envelopeState,
     envelopeReady,
@@ -442,9 +449,9 @@ export function CinematicEnvelope({ isVerified = false }: { isVerified?: boolean
                   Together with their families
                 </p>
                 <p className="font-serif text-[1.12rem] leading-tight text-obsidian sm:text-[1.6rem]">
-                  {weddingConfig.couple.brideDisplayName.value}
-                  <span className="mx-1.5 italic text-gold-ink">&amp;</span>
                   {weddingConfig.couple.groomDisplayName.value}
+                  <span className="mx-1.5 italic text-gold-ink">&amp;</span>
+                  {weddingConfig.couple.brideDisplayName.value}
                 </p>
                 <p className="mt-0.5 font-serif text-xs italic text-ink-muted sm:text-sm">
                   {guestSalutation} · {guestRelationshipLabel}
@@ -452,7 +459,11 @@ export function CinematicEnvelope({ isVerified = false }: { isVerified?: boolean
               </div>
               <OliveRule className="max-w-[140px]" />
               <p className="text-[0.55rem] uppercase tracking-[0.16em] text-gold-ink sm:text-[0.62rem]">
-                St. Thomas Mount Church · Kothanalloor
+                {eventScope === "engagement"
+                  ? "16 January 2027 · St. Mary's Mount Church · Mannar"
+                  : eventScope === "wedding"
+                    ? "23 January 2027 · St. Thomas Mount Church · Nambiyakulam"
+                    : "16 & 23 January 2027 · Mannar & Nambiyakulam"}
               </p>
             </div>
 
@@ -644,7 +655,9 @@ export function CinematicEnvelope({ isVerified = false }: { isVerified?: boolean
       {/* Bottom subtle notice */}
       <p className="relative z-20 safe-pb text-center text-[0.68rem] tracking-[0.14em] text-ivory/50">
         {weddingConfig.brandTitle} ·{" "}
-        {isVerified ? "Personalised Invitation" : `${weddingConfig.couple.brideDisplayName.value} & ${weddingConfig.couple.groomDisplayName.value}`}
+        {isVerified
+          ? "Personalised Invitation"
+          : `${weddingConfig.couple.groomDisplayName.value} & ${weddingConfig.couple.brideDisplayName.value}`}
       </p>
     </div>
   );

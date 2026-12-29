@@ -61,7 +61,7 @@ export function StoryChaptersPreview() {
             <div className="relative z-10 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="editorial-eyebrow text-gold-ink">{item.chapter}</span>
-                <Badge tone="gold">Placeholder</Badge>
+                <Badge tone="olive">{item.location}</Badge>
               </div>
               <h2 className="font-serif text-3xl leading-tight text-obsidian">{item.title}</h2>
               <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
