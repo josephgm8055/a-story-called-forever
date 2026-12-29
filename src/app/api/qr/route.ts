@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPublicEnv } from "@/config/env";
+import { resolveRequestOrigin } from "@/lib/http/origin";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { handleAdminError, jsonError, jsonValidationError } from "@/lib/http/responses";
 import { generateQrPngBuffer, generateQrSvg } from "@/lib/qr/generate";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     return jsonValidationError(parsed.error);
   }
 
-  const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const siteUrl = resolveRequestOrigin(request);
   const fullUrl = `${siteUrl}${parsed.data.path}`;
 
   if (parsed.data.format === "svg") {

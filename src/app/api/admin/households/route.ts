@@ -1,4 +1,4 @@
-import { getPublicEnv } from "@/config/env";
+import { resolveRequestOrigin } from "@/lib/http/origin";
 import { logAuditEvent, requireAdmin } from "@/lib/auth/require-admin";
 import { listAdminHouseholds } from "@/lib/dal/admin";
 import {
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+    const siteUrl = resolveRequestOrigin(request);
     // Pure opaque URL: neither guest name nor invited ceremony is exposed in the link.
     const invitePath = `/invite/${rawToken}`;
     return safeJsonResponse(

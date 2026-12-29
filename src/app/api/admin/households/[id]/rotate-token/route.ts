@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getPublicEnv } from "@/config/env";
+import { resolveRequestOrigin } from "@/lib/http/origin";
 import { logAuditEvent, requireAdmin } from "@/lib/auth/require-admin";
 import { handleAdminError, jsonError, safeJsonResponse } from "@/lib/http/responses";
 import {
@@ -12,7 +12,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 const uuidSchema = z.uuid();
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   let actor;
@@ -81,7 +81,7 @@ export async function POST(
     // Pure opaque URL: ceremony scope lives strictly in Supabase, never in the URL.
     const invitePath = `/invite/${rawToken}`;
 
-    const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+    const siteUrl = resolveRequestOrigin(request);
     return safeJsonResponse({
       householdId: data.id,
       tokenHint: data.token_hint,

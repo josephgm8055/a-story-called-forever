@@ -120,10 +120,15 @@ export function AdminHouseholdsPanel({
         return;
       }
 
+      const originUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${data.invitePath}`
+          : data.inviteUrl;
+
       setReveal({
         label: displayLabel,
         invitePath: data.invitePath,
-        inviteUrl: data.inviteUrl,
+        inviteUrl: originUrl,
         phoneE164: phoneE164.trim() || null,
         inviteScope: data.inviteScope ?? inviteScope,
       });
@@ -163,10 +168,14 @@ export function AdminHouseholdsPanel({
         setError(data.error ?? "Unable to rotate token.");
         return;
       }
+      const originUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${data.invitePath}`
+          : data.inviteUrl;
       setReveal({
         label: h.displayLabel,
         invitePath: data.invitePath,
-        inviteUrl: data.inviteUrl,
+        inviteUrl: originUrl,
         phoneE164: h.phoneE164,
       });
       await reload();
