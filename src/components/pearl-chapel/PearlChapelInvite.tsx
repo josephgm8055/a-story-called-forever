@@ -9,11 +9,9 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
-import Link from "next/link";
 import { Calendar, Check, Copy, MessageCircle } from "lucide-react";
 import { ButterflyCanvas } from "@/components/pearl-chapel/ButterflyCanvas";
 import { GoldRingSvg } from "@/components/pearl-chapel/GoldRingSvg";
-import { MinimalRouteMap } from "@/components/pearl-chapel/MinimalRouteMap";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { buildIcsContent } from "@/lib/calendar/ics";
 import type { EventDetail, PearlChapelContent } from "@/lib/couple/presentation";
@@ -39,16 +37,22 @@ function computeCountdown(targetIso: string): CountdownState {
 }
 
 const HALL_ORBS: readonly CSSProperties[] = [
-  { left: "16%", top: "43%" },
-  { left: "45%", top: "41%", animationDelay: "-1.1s" },
-  { left: "74%", top: "43%", animationDelay: "-2s" },
-  { left: "36%", top: "66%", width: "6%", animationDuration: "1.7s" },
-  { left: "58%", top: "70%", width: "6%", animationDuration: "2.1s", animationDelay: "-0.7s" },
-  { left: "46%", top: "58%", width: "7%", animationDuration: "3.1s" },
-  { left: "9%", top: "78%", width: "6%", animationDelay: "-1.6s" },
-  { left: "85%", top: "78%", width: "6%", animationDuration: "1.9s" },
-  { left: "27%", top: "50%", width: "7%", animationDelay: "-0.4s" },
-  { left: "66%", top: "50%", width: "7%", animationDuration: "2.2s", animationDelay: "-1.3s" },
+  // 4 visible arch crystal chandeliers
+  { left: "7.5%", top: "48.0%", width: "9%", animationDelay: "0s" },
+  { left: "24.1%", top: "49.5%", width: "11%", animationDelay: "-0.7s" },
+  { left: "70.5%", top: "49.5%", width: "11%", animationDelay: "-1.4s" },
+  { left: "86.0%", top: "51.5%", width: "9%", animationDelay: "-2.0s" },
+  // Overhanging white wisteria floral cloud micro-twinkles
+  { left: "36.5%", top: "30.5%", width: "6.5%", animationDuration: "2.1s", animationDelay: "-0.4s" },
+  { left: "47.4%", top: "28.5%", width: "7%", animationDuration: "2.4s", animationDelay: "-1.1s" },
+  { left: "58.2%", top: "31.0%", width: "6.5%", animationDuration: "2.2s", animationDelay: "-1.8s" },
+  // Soft warm halos behind central arch & side uplights
+  { left: "47.3%", top: "43.6%", width: "12%", animationDuration: "3.2s", animationDelay: "-0.9s" },
+  { left: "15.2%", top: "44.0%", width: "6%", animationDuration: "2.5s", animationDelay: "-0.2s" },
+  { left: "78.8%", top: "44.0%", width: "6%", animationDuration: "2.5s", animationDelay: "-1.5s" },
+  // Glowing flower-outline lamps flanking white steps
+  { left: "21.8%", top: "82.0%", width: "8%", animationDuration: "2.0s", animationDelay: "-0.6s" },
+  { left: "89.0%", top: "83.0%", width: "7.5%", animationDuration: "2.3s", animationDelay: "-1.3s" },
 ];
 
 const AISLE_MOTES: readonly CSSProperties[] = [
@@ -89,7 +93,33 @@ const RING_STARDUST: readonly CSSProperties[] = [
   { left: "52%", top: "36%", animationDelay: "0.4s" },
 ];
 
-type OpeningPhase = "loading" | "ready" | "approach" | "opening" | "aisle" | "near" | "there";
+const LANTERN_GLOWS: readonly CSSProperties[] = [
+  // Interior pew brass candle lanterns (center-anchored via translate: -50% -50%)
+  { left: "29.5%", top: "76.2%", width: "7.5%", animationDelay: "0s" },
+  { left: "71.0%", top: "76.4%", width: "7.5%", animationDelay: "-0.7s" },
+  { left: "33.6%", top: "72.1%", width: "6.4%", animationDelay: "-1.2s" },
+  { left: "66.7%", top: "72.1%", width: "6.4%", animationDelay: "-0.4s" },
+  { left: "37.1%", top: "66.8%", width: "5.2%", animationDelay: "-1.6s" },
+  { left: "63.2%", top: "66.8%", width: "5.2%", animationDelay: "-0.9s" },
+  // Delicate altar candlesticks
+  { left: "41.2%", top: "50.8%", width: "4.0%", animationDelay: "-0.3s" },
+  { left: "43.2%", top: "50.8%", width: "4.0%", animationDelay: "-1.1s" },
+  { left: "56.8%", top: "50.8%", width: "4.0%", animationDelay: "-0.6s" },
+  { left: "59.4%", top: "50.8%", width: "4.0%", animationDelay: "-1.5s" },
+];
+
+const EXTERIOR_LANTERN_GLOWS: readonly CSSProperties[] = [
+  { left: "25.5%", top: "89.8%", width: "6.2%", animationDelay: "0s" },
+  { left: "75.0%", top: "89.8%", width: "6.2%", animationDelay: "-0.8s" },
+  { left: "28.7%", top: "82.8%", width: "5.4%", animationDelay: "-1.3s" },
+  { left: "72.1%", top: "82.8%", width: "5.4%", animationDelay: "-0.5s" },
+  { left: "31.2%", top: "77.7%", width: "4.8%", animationDelay: "-0.2s" },
+  { left: "69.4%", top: "77.7%", width: "4.8%", animationDelay: "-1.0s" },
+  { left: "33.8%", top: "73.1%", width: "4.2%", animationDelay: "-1.6s" },
+  { left: "67.0%", top: "73.1%", width: "4.2%", animationDelay: "-0.7s" },
+];
+
+type OpeningPhase = "loading" | "ready" | "walking" | "near" | "there";
 
 function CeremonyShowcaseBlock({
   event,
@@ -308,6 +338,8 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   const { reducedMotion } = useInvitationExperience();
 
   const [phase, setPhase] = useState<OpeningPhase>("loading");
+  const [skippedIntro, setSkippedIntro] = useState(false);
+  const [butterfliesActive, setButterfliesActive] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
@@ -379,35 +411,34 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
       .catch(() => setMusicPlaying(false));
   }, []);
 
-  // 4-Beat Cinematic Walkthrough: approach door -> doors swing wide -> walk down aisle -> altar arrival!
+  // Single-take 7.2s continuous GPU camera timeline (.is-walking):
+  // State timers never touch camera/door/glow transforms — only butterflies, words & scroll unlock.
   const handleOpenDoors = useCallback(() => {
     if (phase !== "ready" && phase !== "loading") return;
     startMusicOnTap();
     clearTimers();
     if (reducedMotion) {
+      setSkippedIntro(true);
       setPhase("there");
       return;
     }
-    setPhase("approach");
+    setSkippedIntro(false);
+    setButterfliesActive(false);
+    setPhase("walking");
     timersRef.current.push(
-      window.setTimeout(() => setPhase("opening"), 820),
-      window.setTimeout(() => setPhase("aisle"), 1720),
-      window.setTimeout(() => setPhase("near"), 4250),
-      window.setTimeout(() => setPhase("there"), 4950),
+      window.setTimeout(() => setButterfliesActive(true), 2900),
+      window.setTimeout(() => setPhase("near"), 6050),
+      window.setTimeout(() => setPhase("there"), 7250),
     );
   }, [phase, reducedMotion, startMusicOnTap]);
 
   const handleSkipIntro = useCallback(() => {
     clearTimers();
     startMusicOnTap();
+    setSkippedIntro(true);
+    setButterfliesActive(true);
     setPhase("there");
   }, [startMusicOnTap]);
-
-  const handleReplayDoors = useCallback(() => {
-    clearTimers();
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setPhase("ready");
-  }, []);
 
   const toggleMusic = useCallback(() => {
     const el = audioRef.current;
@@ -529,19 +560,13 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }, [content.whatsappShareText, shareUrl]);
 
-  const inWalkSequence =
-    phase === "approach" ||
-    phase === "opening" ||
-    phase === "aisle" ||
-    phase === "near" ||
-    phase === "there";
+  const inWalkSequence = phase === "walking" || phase === "near" || phase === "there";
 
   const stageClass = [
     "pc-stage",
     phase !== "loading" ? "is-ready" : "",
-    phase === "approach" ? "is-approach" : "",
-    phase === "opening" ? "is-opening" : "",
-    phase === "aisle" ? "is-aisle" : "",
+    inWalkSequence && !skippedIntro ? "is-walking" : "",
+    skippedIntro && phase === "there" ? "is-skipped" : "",
     phase === "near" || phase === "there" ? "is-near" : "",
     phase === "there" ? "is-there" : "",
   ]
@@ -551,21 +576,32 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
   return (
     <div className="pc-root">
       <audio ref={audioRef} src={MUSIC_SRC} loop playsInline preload="auto" aria-hidden="true" />
-      <ButterflyCanvas active={phase === "there" && !reducedMotion} burstTrigger={burstCount} />
+      <ButterflyCanvas
+        active={butterfliesActive && !reducedMotion}
+        burstTrigger={burstCount}
+      />
 
       <div className="pc-page">
-        {/* 1. 4-BEAT CINEMATIC CHAPEL WALKTHROUGH */}
+        {/* 1. SEAMLESS SINGLE-TAKE PHOTOREALISTIC CHAPEL WALKTHROUGH (7.2s) */}
         <section ref={stageRef} id="pc-stage" className={stageClass} aria-label="Opening">
           <div ref={filmMainRef} className="pc-film">
-            {/* Interior altar dolly starting on pews/flowers & moving forward to altar */}
-            <div className="pc-altar-dolly">
+            {/* Single-take photorealistic sanctuary interior dolly */}
+            <div className="pc-interior-dolly">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/altar.webp" alt="" className="pc-altar-img" />
+              <img src="/pearl-chapel/chapel-interior.webp" alt="" className="pc-altar-img" />
+              {/* Warm flickering candle-lantern halos flanking pews + soft cross aura */}
+              <div className="pc-lantern-glows" aria-hidden="true">
+                {LANTERN_GLOWS.map((style, idx) => (
+                  <i key={`l-${idx}`} style={style} />
+                ))}
+                <i
+                  className="pc-cross-glow"
+                  style={{ left: "49.9%", top: "39.2%" }}
+                />
+              </div>
             </div>
 
-            <div className="pc-aisle-vignette" aria-hidden="true" />
-
-            {/* Floating golden motes & white petals rushing past camera during walk */}
+            {/* Drifting golden light motes & white petals gliding past camera */}
             <div className="pc-aisle-particles" aria-hidden="true">
               {AISLE_MOTES.map((style, idx) => (
                 <span key={`m-${idx}`} className="pc-mote" style={style} />
@@ -575,21 +611,30 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               ))}
             </div>
 
-            {/* Exterior chapel + exact painted Gothic 3D double doors */}
+            {/* Exterior photorealistic facade + exact semicircular slate-blue doors swinging INWARD */}
             <div className="pc-exterior-wrap" aria-hidden="true">
               <div className="pc-door-aperture">
-                <div className="pc-door-glow" />
                 <div className="pc-door-leaf pc-door-left">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/pearl-chapel/door-left.webp" alt="" />
+                  <img src="/pearl-chapel/door-photo-left.webp" alt="" />
                 </div>
                 <div className="pc-door-leaf pc-door-right">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/pearl-chapel/door-right.webp" alt="" />
+                  <img src="/pearl-chapel/door-photo-right.webp" alt="" />
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pearl-chapel/church-frame.webp" alt="" className="pc-church-frame-img" />
+              <img
+                src="/pearl-chapel/church-photo-frame.webp"
+                alt=""
+                className="pc-church-frame-img"
+              />
+              {/* Warm flickering candle halos along exterior step lanterns */}
+              <div className="pc-ext-lantern-glows">
+                {EXTERIOR_LANTERN_GLOWS.map((style, idx) => (
+                  <i key={`el-${idx}`} style={style} />
+                ))}
+              </div>
             </div>
           </div>
 
@@ -646,7 +691,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
               aria-label="Skip the opening"
               className="pc-corner"
             >
-              {phase === "approach" || phase === "opening" || phase === "aisle" ? (
+              {phase === "walking" ? (
                 <span>Skip</span>
               ) : (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -754,10 +799,18 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   <div className="pc-halo-ripple r2" />
                 </div>
                 <div className="pc-ring a">
-                  <GoldRingSvg idSuffix="a" />
+                  <GoldRingSvg
+                    idSuffix="a"
+                    engraveName={content.firstName.split(" ")[0]}
+                    engraveOffset={content.firstName.split(" ")[0]!.length > 7 ? "38%" : "43%"}
+                  />
                 </div>
                 <div className="pc-ring b">
-                  <GoldRingSvg idSuffix="b" />
+                  <GoldRingSvg
+                    idSuffix="b"
+                    engraveName={content.secondName.split(" ")[0]}
+                    engraveOffset={content.secondName.split(" ")[0]!.length > 7 ? "59%" : "52%"}
+                  />
                 </div>
                 <div className="pc-ring over">
                   <GoldRingSvg idSuffix="over" />
@@ -788,20 +841,35 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
             />
           ))}
 
-          {/* 5. MINIMAL CLICKABLE ROUTE MAPS (Zero zoom/expand controls — tap opens Google Maps!) */}
-          <section id="pc-map" className="pc-map-section" aria-labelledby="pc-map-heading">
-            <h2 id="pc-map-heading" className="pc-reveal">
-              Route Maps
+          {/* 4B. FEATURE ARCHED PORTRAIT (single keepsake frame replacing old moments gallery) */}
+          <section id="pc-portrait" className="pc-portrait-feature" aria-labelledby="pc-portrait-heading">
+            <p className="pc-caps pc-reveal">One Promise &middot; A Lifetime</p>
+            <h2 id="pc-portrait-heading" className="pc-reveal">
+              Forever Starts With Us
             </h2>
-            <span className="pc-rule" aria-hidden="true" />
-            <div className="pc-min-maps-stack">
-              {content.events.map((event) => (
-                <MinimalRouteMap key={event.id} event={event} />
-              ))}
+            <p className="pc-portrait-sub pc-reveal">
+              Chosen in prayer, held in grace &mdash; stepping hand in hand into our forever.
+            </p>
+            <div className="pc-window pc-reveal" data-p="">
+              <div className="pc-glass pc-portrait-glass">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/couple-forever-arch.webp"
+                  alt={`${content.firstName} and ${content.secondName} together with a bouquet of roses`}
+                />
+                <div className="pc-glass-sheen" aria-hidden="true" />
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/pearl-chapel/bouquet.webp"
+                alt=""
+                aria-hidden="true"
+                className="pc-bouquet"
+              />
             </div>
           </section>
 
-          {/* 6. FAREWELL FOOTER */}
+          {/* 5. FAREWELL FOOTER */}
           <footer id="pc-farewell" className="pc-farewell">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/pearl-chapel/garland.webp" alt="" aria-hidden="true" className="pc-garland l" />
@@ -862,17 +930,6 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   )}
                 </button>
               </div>
-
-              <nav aria-label="Wedding features" className="pc-explore-links">
-                <Link href="/story">Our Story</Link>
-                <Link href="/blessings">Blessings</Link>
-                <Link href="/gallery">Gallery</Link>
-                <Link href="/map">Map</Link>
-                <Link href="/announcements">Updates</Link>
-                <button type="button" onClick={handleReplayDoors}>
-                  Replay Doors
-                </button>
-              </nav>
 
               <p className="pc-credit">A Story Called Forever</p>
             </div>
