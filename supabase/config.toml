@@ -1,0 +1,28 @@
+# Supabase Local CLI Configuration
+# Docs: https://supabase.com/docs/guides/local-development/cli/config
+project_id = "a-story-called-forever"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 500
+
+[db]
+port = 54322
+major_version = 16
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://localhost:3000"]
+enable_signup = false # Admins are provisioned explicitly via invite/allowlist
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "8MiB"
