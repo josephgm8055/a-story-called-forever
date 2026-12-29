@@ -17,6 +17,7 @@ export type VenueCategory =
   | "church"
   | "reception"
   | "betrothal"
+  | "home"
   | "parking"
   | "accommodation"
   | "transit";

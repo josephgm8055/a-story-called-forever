@@ -137,9 +137,9 @@ export function CountdownScheduleSection() {
   ];
 
   return (
-    <section id="schedule" aria-labelledby="schedule-heading">
+    <section id="schedule" aria-labelledby="schedule-heading" className="scroll-mt-0 snap-start">
       {/* Dark Cinematic Countdown Band */}
-      <div className="dark-cinema-grain px-5 py-20 text-ivory sm:px-8 sm:py-24">
+      <div className="dark-cinema-grain px-5 py-16 text-ivory sm:px-8 sm:py-22">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
           <KeralaArchDivider className="mb-6 text-gold-soft" />
           <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
@@ -234,7 +234,7 @@ export function CountdownScheduleSection() {
       </div>
 
       {/* Syro-Malabar Ceremony Tabs & Detail Panel */}
-      <div className="border-b border-linen/60 bg-beige/45 px-5 py-20 sm:px-8 sm:py-24">
+      <div className="scroll-mt-0 snap-start border-b border-linen/60 bg-beige/45 px-5 py-16 sm:px-8 sm:py-22">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow="Order of Celebration"

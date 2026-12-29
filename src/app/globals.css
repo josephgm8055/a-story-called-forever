@@ -45,6 +45,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
     background-color: var(--color-ivory);
     color: var(--color-obsidian);
     font-family: var(--font-sans);
@@ -139,6 +140,64 @@
 
 .envelope-face-back {
   transform: rotateX(180deg);
+}
+
+@keyframes envelope-auto-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 276.46;
+  }
+}
+
+.envelope-auto-ring {
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 0;
+  animation: envelope-auto-ring 5s linear forwards;
+}
+
+@keyframes palm-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+.map-palm-sway {
+  transform-origin: 0px 0px;
+  animation: palm-sway 5.2s ease-in-out infinite;
+}
+
+@keyframes water-drift {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -48;
+  }
+}
+
+.map-water-flow {
+  stroke-dasharray: 10 14;
+  animation: water-drift 4.6s linear infinite;
+}
+
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+.map-cloud-drift {
+  animation: cloud-drift 16s ease-in-out infinite;
 }
 
 /* Subtle cotton-paper shimmer while editorial images decode */
@@ -237,6 +296,7 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    scroll-snap-type: none;
   }
 
   *,
@@ -250,6 +310,7 @@
 
 html[data-reduced-motion="true"] {
   scroll-behavior: auto;
+  scroll-snap-type: none;
 }
 
 html[data-reduced-motion="true"] *,

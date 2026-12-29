@@ -22,29 +22,29 @@ export const weddingConfig = {
 
   couple: {
     brideDisplayName: {
-      value: "[Bride Name]",
-      isPlaceholder: true,
-      note: "Replace with bride's preferred display name.",
+      value: "Christymol James",
+      isPlaceholder: false,
+      note: "Confirmed by the couple.",
     },
     groomDisplayName: {
-      value: "[Groom Name]",
-      isPlaceholder: true,
-      note: "Replace with groom's preferred display name.",
+      value: "Joseph George",
+      isPlaceholder: false,
+      note: "Confirmed by the couple.",
     },
     monogramInitials: {
-      value: "B·G",
-      isPlaceholder: true,
-      note: "Replace with the couple's two-letter monogram.",
+      value: "C·J",
+      isPlaceholder: false,
+      note: "Christymol James & Joseph George.",
     },
     brideParents: {
-      value: "[Bride's Parents & House Name]",
-      isPlaceholder: true,
-      note: "Optional parents and Tharavad / parish origin.",
+      value: "Mr. James (late) & Mrs. Lissy James",
+      isPlaceholder: false,
+      note: "Confirmed — optional family / Tharavad house name can be added.",
     },
     groomParents: {
-      value: "[Groom's Parents & House Name]",
-      isPlaceholder: true,
-      note: "Optional parents and Tharavad / parish origin.",
+      value: "Mr. George Joseph & Mrs. Molly George",
+      isPlaceholder: false,
+      note: "Confirmed — optional family / Tharavad house name can be added.",
     },
   } satisfies Record<string, PlaceholderField<string>>,
 
@@ -98,7 +98,7 @@ export const weddingConfig = {
     /** Supply a real HTTPS/local .m4a or .mp3 recording URL when ready. Null enables gentle ambient preview chord. */
     voiceNoteUrl: null as string | null,
     title: "Voice Invitation Preview",
-    speakerLabel: "Bride & Groom (Recording Pending)",
+    speakerLabel: "Christymol & Joseph (Recording Pending)",
     transcriptPlaceholder:
       "[Your personal spoken invitation transcript will appear here once recorded. In preview mode, playback sounds a quiet ambient organ-inspired chord so you can test volume, pause, and accessibility controls without autoplay.]",
   },
@@ -111,10 +111,10 @@ export const weddingConfig = {
       eventType: "betrothal",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[Betrothal Parish or Venue]",
+      venueLabel: "St. Mary's Mount Syro-Malabar Church, Mannar (Poozhikol)",
       dressCodeNote: "[Modest traditional or formal attire]",
       etiquetteNote:
-        "Include this slot only if a separate betrothal ceremony is celebrated before the wedding day.",
+        "Betrothal blessing at St. Mary's Mount Church, Mannar, followed by fellowship at the bride's home nearby.",
       isPlaceholder: true,
     },
     {

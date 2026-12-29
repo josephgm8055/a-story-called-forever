@@ -4,29 +4,37 @@ import { ArrowLeft } from "lucide-react";
 import { InteractiveWeddingMap } from "@/components/map/InteractiveWeddingMap";
 import { SectionHeading, buttonClasses } from "@/components/ui";
 import { KOTHANALLOOR_MAP_META } from "@/config/kothanalloor-map-data";
-import { realWeddingRoutes, realWeddingVenues } from "@/config/venues.real";
+import { MANNAR_MAP_META } from "@/config/mannar-map-data";
+import type { EventMapKey } from "@/config/venues.placeholders";
 
 export const metadata: Metadata = {
-  title: "Wedding Journey Map — St. Thomas Mount, Kothanalloor",
+  title: "Wedding & Engagement Maps — Kothanalloor & Mannar",
   description:
-    "True-scale illustrated area map from Nambiyakulam Junction (SH-15) to St. Thomas Mount Syro-Malabar Catholic Church and Parish Hall, Kothanalloor, Kerala.",
+    "Vibrant true-scale illustrated area maps for both the Engagement (St. Mary's Mount Church & Bride's Home, Mannar) and Wedding (St. Thomas Mount Church, Parish Hall & Groom's Home, Kothanalloor).",
 };
 
-export default function MapPage() {
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ event?: string }>;
+}) {
+  const params = await searchParams;
+  const initialMap: EventMapKey = params.event === "engagement" ? "engagement" : "wedding";
+
   return (
     <div className="paper-grain pt-20 sm:pt-24">
       <section className="px-5 py-10 sm:px-8 sm:py-14">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-10 flex flex-col items-center text-center">
+          <div className="mb-8 flex flex-col items-center text-center">
             <SectionHeading
               as="h1"
-              eyebrow="Kothanalloor · Kanakkary, Kerala"
-              title="The wedding journey map"
-              description={`True-scale illustrated map of real roads from Nambiyakulam Junction (SH-15) to St. Thomas Mount Syro-Malabar Catholic Church (${KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m) and the Parish Hall Auditorium.`}
+              eyebrow="Kothanalloor & Mannar · Kerala"
+              title="Engagement & wedding maps"
+              description={`Explore vibrant true-scale maps with animated driving routes: Mannar Junction to St. Mary's Mount Church (${MANNAR_MAP_META.junctionToChurchRoadMeters} m) & Bride's Home, plus Nambiyakulam Junction to St. Thomas Mount Church (${KOTHANALLOOR_MAP_META.junctionToChurchRoadMeters} m), Parish Hall & Groom's Home (${KOTHANALLOOR_MAP_META.junctionToGroomHomeRoadMeters} m).`}
             />
           </div>
 
-          <InteractiveWeddingMap venues={realWeddingVenues} routes={realWeddingRoutes} />
+          <InteractiveWeddingMap initialMap={initialMap} />
 
           <div className="mt-12 flex justify-center">
             <Link href="/" className={buttonClasses({ variant: "outline", size: "md" })}>

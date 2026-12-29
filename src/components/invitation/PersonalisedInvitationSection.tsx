@@ -84,7 +84,7 @@ export function PersonalisedInvitationSection({
       ref={sectionRef}
       id="invitation"
       aria-labelledby="invitation-heading"
-      className="paper-grain relative px-5 py-20 sm:px-8 sm:py-28"
+      className="paper-grain relative scroll-mt-0 snap-start px-5 py-16 sm:px-8 sm:py-24"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -129,7 +129,6 @@ export function PersonalisedInvitationSection({
                     initials={weddingConfig.couple.monogramInitials.value}
                     size="sm"
                     tone="dark"
-                    isPlaceholder
                   />
 
                   <div className="flex flex-wrap items-center justify-center gap-2">

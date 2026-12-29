@@ -27,6 +27,8 @@ export interface VenueLocation {
   readonly isPlaceholder: boolean;
 }
 
+export type EventMapKey = "wedding" | "engagement";
+
 export interface RouteConnection {
   readonly id: string;
   readonly fromId: string;
@@ -47,7 +49,7 @@ export const mapViewConfig = {
   minZoom: 1,
   maxZoom: 3.0,
   zoomStep: 0.4,
-  legendNote: "True-Scale Area Map · Kothanalloor, Kanakkary (1:1 conformal)",
+  legendNote: "True-Scale Area Map · Kothanalloor & Mannar (1:1 conformal)",
   disclaimerNote:
-    "Real road, building, and waterway geometry © OpenStreetMap contributors; driving route computed via OSRM from Nambiyakulam Junction (SH-15) to St. Thomas Mount Church & Parish Hall.",
+    "Real road, building, paddy, and waterway geometry © OpenStreetMap contributors; driving routes computed via OSRM from the verified Google Maps pins shared by the couple.",
 } as const;

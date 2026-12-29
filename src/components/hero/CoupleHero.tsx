@@ -94,7 +94,7 @@ export function CoupleHero() {
       ref={sectionRef}
       id="hero"
       aria-label="Wedding invitation hero"
-      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-obsidian text-ivory"
+      className="relative flex min-h-[100svh] w-full scroll-mt-0 snap-start flex-col justify-end overflow-hidden bg-obsidian text-ivory"
     >
       {/* Single-download art-directed hero: portrait on mobile, landscape on desktop */}
       <div
@@ -160,10 +160,10 @@ export function CoupleHero() {
         </div>
 
         <div data-hero-line className="flex flex-col items-center gap-1.5">
-          <p className="font-serif text-[clamp(1.35rem,3.6vw,2.2rem)] tracking-[0.04em] text-ivory/95">
-            {weddingConfig.couple.brideDisplayName.value}
-            <span className="mx-3 font-serif italic text-gold-soft">&amp;</span>
-            {weddingConfig.couple.groomDisplayName.value}
+          <p className="flex flex-col items-center font-serif text-[clamp(1.45rem,3.6vw,2.2rem)] leading-tight tracking-[0.04em] text-ivory/95 sm:flex-row sm:gap-3">
+            <span className="whitespace-nowrap">{weddingConfig.couple.brideDisplayName.value}</span>
+            <span className="font-serif text-lg italic text-gold-soft sm:text-[1em]">&amp;</span>
+            <span className="whitespace-nowrap">{weddingConfig.couple.groomDisplayName.value}</span>
           </p>
           <p className="text-xs uppercase tracking-[0.22em] text-ivory/80">
             {weddingConfig.weddingSummary.dateLabel.value} ·{" "}
