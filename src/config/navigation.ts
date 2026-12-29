@@ -10,6 +10,7 @@ export const primaryNavItems: readonly NavItem[] = [
   { href: "/", label: "Invitation" },
   { href: "/#schedule", label: "Schedule" },
   { href: "/map", label: "Map" },
+  { href: "/blessings", label: "Blessings" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/story", label: "Our Story" },
-  { href: "/design-system", label: "Design System" },
 ] as const;

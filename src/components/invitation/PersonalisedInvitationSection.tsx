@@ -24,8 +24,14 @@ const SAMPLE_SIDES = [
 
 export function PersonalisedInvitationSection({
   initialCode,
+  initialSalutation,
+  initialRelationshipLabel,
+  verifiedMode = false,
 }: {
   initialCode?: string;
+  initialSalutation?: string;
+  initialRelationshipLabel?: string;
+  verifiedMode?: boolean;
 }) {
   const {
     guestSalutation,
@@ -35,6 +41,13 @@ export function PersonalisedInvitationSection({
     replayEnvelope,
     reducedMotion,
   } = useInvitationExperience();
+
+  const displayedSalutation =
+    verifiedMode && initialSalutation ? initialSalutation : guestSalutation;
+  const displayedRelationship =
+    verifiedMode && initialRelationshipLabel
+      ? initialRelationshipLabel
+      : guestRelationshipLabel;
 
   const [previewOpen, setPreviewOpen] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -121,9 +134,13 @@ export function PersonalisedInvitationSection({
 
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <Badge tone="gold">
-                      {initialCode ? `Invite Preview · ${initialCode}` : "Personalised Reveal"}
+                      {verifiedMode
+                        ? "Verified Invitation"
+                        : initialCode
+                          ? `Invite Preview · ${initialCode}`
+                          : "Personalised Reveal"}
                     </Badge>
-                    <Badge tone="neutral">{guestRelationshipLabel}</Badge>
+                    <Badge tone="neutral">{displayedRelationship}</Badge>
                   </div>
 
                   <p className="editorial-eyebrow pt-1 text-gold-ink">
@@ -134,7 +151,7 @@ export function PersonalisedInvitationSection({
                     id="invitation-heading"
                     className="letterpress-subtle font-serif text-[clamp(1.9rem,4.5vw,3rem)] leading-[1.12] text-obsidian"
                   >
-                    {guestSalutation}
+                    {displayedSalutation}
                   </h2>
 
                   {showMalayalam ? (
@@ -181,16 +198,18 @@ export function PersonalisedInvitationSection({
 
                   {/* Honest Personalisation & Language Controls */}
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-3 border-t border-linen/60 pt-5">
-                    <Button
-                      id="toggle-personalisation-preview"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPreviewOpen((prev) => !prev)}
-                      aria-expanded={previewOpen}
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                      Preview personalisation
-                    </Button>
+                    {!verifiedMode ? (
+                      <Button
+                        id="toggle-personalisation-preview"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPreviewOpen((prev) => !prev)}
+                        aria-expanded={previewOpen}
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                        Preview personalisation
+                      </Button>
+                    ) : null}
 
                     <Button
                       id="toggle-malayalam-greeting"
@@ -203,7 +222,7 @@ export function PersonalisedInvitationSection({
                     </Button>
                   </div>
 
-                  {previewOpen ? (
+                  {!verifiedMode && previewOpen ? (
                     <form
                       id="personalisation-preview-form"
                       onSubmit={handleApplyPreview}

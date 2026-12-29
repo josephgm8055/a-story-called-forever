@@ -14,8 +14,10 @@ const publicEnvSchema = z.object({
 
 const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  INVITE_TOKEN_PEPPER: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   IP_HASH_SALT: z.string().optional(),
+  ENFORCE_ADMIN_MFA: z.enum(["true", "false", ""]).optional(),
   AI_PORTRAIT_PROVIDER: z.enum(["gemini", "openai", "fal", "replicate", ""]).optional(),
   AI_PORTRAIT_API_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
@@ -44,8 +46,10 @@ export function getServerEnv(): ServerEnv {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    INVITE_TOKEN_PEPPER: process.env.INVITE_TOKEN_PEPPER,
     CRON_SECRET: process.env.CRON_SECRET,
     IP_HASH_SALT: process.env.IP_HASH_SALT,
+    ENFORCE_ADMIN_MFA: process.env.ENFORCE_ADMIN_MFA,
     AI_PORTRAIT_PROVIDER: process.env.AI_PORTRAIT_PROVIDER,
     AI_PORTRAIT_API_KEY: process.env.AI_PORTRAIT_API_KEY,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
