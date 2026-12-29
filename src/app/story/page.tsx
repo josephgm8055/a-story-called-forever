@@ -27,17 +27,17 @@ export default function StoryPage() {
             “{weddingConfig.verses.story.text}” — {weddingConfig.verses.story.reference}
           </p>
 
-          <div className="mx-auto mt-10 max-w-3xl border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)]">
+          <div className="mx-auto mt-10 max-w-sm border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)] sm:max-w-md">
             <EditorialImage
-              src={weddingConfig.media.heroLandscape.src}
-              alt={weddingConfig.media.heroLandscape.alt}
-              width={1280}
-              height={720}
-              sizes="(max-width: 768px) 100vw, 768px"
+              src={weddingConfig.media.storyBanner.src}
+              alt={weddingConfig.media.storyBanner.alt}
+              width={717}
+              height={1024}
+              sizes="(max-width: 640px) 90vw, 448px"
               fallbackTone="light"
               fallbackLabel="Joseph George & Christymol James"
-              wrapperClassName="aspect-[16/9] w-full"
-              className="h-full w-full object-cover object-center"
+              wrapperClassName="aspect-[3/4] w-full bg-beige"
+              className="h-full w-full object-cover object-[50%_15%]"
             />
           </div>
         </div>
@@ -45,6 +45,35 @@ export default function StoryPage() {
 
       <section className="border-t border-linen/60 bg-ivory-soft/75 px-5 py-16 sm:px-8 sm:py-24">
         <StoryChaptersPreview />
+
+        {/* Real Couple Moments Grid */}
+        <div className="mx-auto mt-20 max-w-5xl">
+          <SectionHeading
+            eyebrow="Memories Together"
+            title="Moments along the way"
+            description="A few snapshots shared ahead of our celebrations in Mannar and Nambiyakulam."
+          />
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {weddingConfig.media.coupleMoments.map((photo) => (
+              <div
+                key={photo.src}
+                className="overflow-hidden rounded-[var(--radius-card)] border border-linen/75 bg-ivory p-1.5 shadow-[var(--shadow-paper)]"
+              >
+                <EditorialImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={760}
+                  height={1013}
+                  sizes="(max-width: 1024px) 46vw, 240px"
+                  fallbackTone="light"
+                  fallbackLabel={photo.alt}
+                  wrapperClassName="aspect-[3/4] w-full bg-beige"
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="mx-auto mt-16 flex max-w-2xl flex-col items-center gap-6 text-center">
           <KeralaArchDivider className="max-w-xs text-gold" />

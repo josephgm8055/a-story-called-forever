@@ -93,9 +93,9 @@ export function PersonalisedInvitationSection({
                 height={720}
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 fallbackTone="light"
-                fallbackLabel="Wedding keepsake photograph"
-                wrapperClassName="aspect-[4/3] w-full bg-beige"
-                className="h-full w-full object-cover"
+                fallbackLabel="Joseph George & Christymol James"
+                wrapperClassName="aspect-[3/4] w-full bg-beige"
+                className="h-full w-full object-cover object-[50%_18%]"
               />
               <div className="mt-3 flex items-center justify-between gap-2 px-1 pb-1 text-[0.66rem] uppercase tracking-[0.16em] text-ink-muted">
                 <span>

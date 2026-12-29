@@ -126,7 +126,7 @@ export function CoupleHero({
               fetchPriority="high"
               decoding="async"
               onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover object-[50%_38%] md:object-[50%_46%]"
+              className="h-full w-full object-cover object-[50%_20%] md:object-[50%_16%]"
             />
           </picture>
         )}

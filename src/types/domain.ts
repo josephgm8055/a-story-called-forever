@@ -40,7 +40,6 @@ export interface CeremonySlotConfig {
   readonly dateLabel?: string;
   readonly timeLabel?: string;
   readonly venueLabel: string;
-  readonly dressCodeNote: string;
   readonly etiquetteNote: string;
   readonly isPlaceholder: boolean;
 }

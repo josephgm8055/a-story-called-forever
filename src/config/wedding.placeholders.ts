@@ -37,32 +37,32 @@ export const weddingConfig = {
       note: "Joseph George & Christymol James.",
     },
     groomParents: {
-      value: "Mr. George Joseph & Mrs. Molly George",
+      value: "Mr. George Joseph & Mrs. Molly George, Mukalel",
       isPlaceholder: false,
-      note: "Confirmed — optional family / Tharavad house name can be added.",
+      note: "Confirmed family and house name (Mukalel).",
     },
     brideParents: {
-      value: "Mr. James (late) & Mrs. Lissy James",
+      value: "Mr. James (late) & Mrs. Lissy James, Chakkalayil",
       isPlaceholder: false,
-      note: "Confirmed — optional family / Tharavad house name can be added.",
+      note: "Confirmed family and house name (Chakkalayil).",
     },
   } satisfies Record<string, PlaceholderField<string>>,
 
   weddingSummary: {
     dateLabel: {
-      value: "23 January 2027",
+      value: "23 January 2027 · 11:00 AM",
       isPlaceholder: false,
-      note: "Wedding (Holy Matrimony) date confirmed — Qurbana time to be confirmed.",
+      note: "Holy Matrimony (Qurbana) at 11:00 AM IST; Reception at 1:00 PM IST.",
     },
     engagementDateLabel: {
-      value: "16 January 2027",
+      value: "16 January 2027 · 12:00 PM",
       isPlaceholder: false,
-      note: "Engagement (Betrothal / Manassammatham) date confirmed — time to be confirmed.",
+      note: "Betrothal at 12:00 noon IST, followed by lunch at Parish Hall, Mannar.",
     },
     bothDatesLabel: {
       value: "16 & 23 January 2027",
       isPlaceholder: false,
-      note: "Engagement (16 Jan 2027) and Wedding (23 Jan 2027).",
+      note: "Engagement (16 Jan 2027, 12:00 PM) and Wedding (23 Jan 2027, 11:00 AM).",
     },
     parishLocation: {
       value: "St. Thomas Mount Church · Nambiyakulam",
@@ -132,20 +132,42 @@ export const weddingConfig = {
 
   media: {
     heroPortrait: {
-      src: "/images/hero-couple-portrait.jpg",
-      alt: "Joseph George and Christymol James beneath a heritage Kerala parish church arch",
-      isEditorialArtwork: true,
+      src: "/images/couple-hero-portrait.jpg",
+      alt: "Joseph George and Christymol James standing together holding roses",
+      isEditorialArtwork: false,
     },
     heroLandscape: {
-      src: "/images/hero-couple-landscape.jpg",
-      alt: "Joseph George and Christymol James walking hand in hand across a sunlit parish courtyard",
-      isEditorialArtwork: true,
+      src: "/images/couple-hero-desktop.jpg",
+      alt: "Joseph George and Christymol James standing together holding roses",
+      isEditorialArtwork: false,
     },
     stationeryStillLife: {
-      src: "/images/stationery-still-life.jpg",
-      alt: "Ivory cotton wedding envelope with gold wax seal, wedding bands, jasmine, and olive leaves",
-      isEditorialArtwork: true,
+      src: "/images/couple-forest-smile.jpg",
+      alt: "Joseph George and Christymol James smiling together outdoors",
+      isEditorialArtwork: false,
     },
+    storyBanner: {
+      src: "/images/couple-matching-jackets.jpg",
+      alt: "Joseph George and Christymol James in matching beige jackets",
+    },
+    coupleMoments: [
+      {
+        src: "/images/couple-hero-portrait.jpg",
+        alt: "Joseph George and Christymol James holding a bouquet of roses",
+      },
+      {
+        src: "/images/couple-hills-close.jpg",
+        alt: "Joseph George and Christymol James on a hillside drive",
+      },
+      {
+        src: "/images/couple-hills-smile.jpg",
+        alt: "Joseph George and Christymol James smiling together outdoors",
+      },
+      {
+        src: "/images/couple-evening.jpg",
+        alt: "Joseph George and Christymol James evening portrait",
+      },
+    ],
   },
 
   audio: {
@@ -163,14 +185,13 @@ export const weddingConfig = {
       title: "Betrothal (Manassammatham)",
       malayalamSubtitle: "മനസ്സമ്മതം",
       eventType: "betrothal",
-      startsAtIso: "2027-01-16T10:30:00+05:30",
+      startsAtIso: "2027-01-16T12:00:00+05:30",
       endsAtIso: null,
       dateLabel: "Saturday, 16 January 2027",
-      timeLabel: "Time to be confirmed",
-      venueLabel: "St. Mary's Mount Church · Mannar",
-      dressCodeNote: "Traditional Kerala attire or modest church formals",
+      timeLabel: "12:00 Noon · Lunch follows at Parish Hall, Mannar",
+      venueLabel: "St. Mary's Mount Church & Parish Hall · Mannar",
       etiquetteNote:
-        "Betrothal blessing at St. Mary's Mount Syro-Malabar Church, Mannar (Poozhikol), followed by family fellowship at the bride's home nearby.",
+        "Betrothal blessing at St. Mary's Mount Syro-Malabar Church, Mannar (Poozhikol) at 12:00 noon, followed by lunch at the Parish Hall, Mannar.",
       isPlaceholder: false,
     },
     {
@@ -178,14 +199,13 @@ export const weddingConfig = {
       title: "Holy Matrimony (Syro-Malabar Qurbana)",
       malayalamSubtitle: "വിവാഹ ആശീർവ്വാദം",
       eventType: "holy_matrimony",
-      startsAtIso: "2027-01-23T10:30:00+05:30",
+      startsAtIso: "2027-01-23T11:00:00+05:30",
       endsAtIso: null,
       dateLabel: "Saturday, 23 January 2027",
-      timeLabel: "Time to be confirmed",
+      timeLabel: "11:00 AM IST",
       venueLabel: "St. Thomas Mount Church · Nambiyakulam",
-      dressCodeNote: "Modest church attire — Kerala Kasavu or formal",
       etiquetteNote:
-        "Sacrament of Holy Matrimony featuring the blessing of the rings, Minnukettu, and Manthrakodi.",
+        "Sacrament of Holy Matrimony with Qurbana beginning at 11:00 AM, featuring the blessing of the rings, Minnukettu, and Manthrakodi.",
       isPlaceholder: false,
     },
     {
@@ -193,14 +213,13 @@ export const weddingConfig = {
       title: "Wedding Reception",
       malayalamSubtitle: "സദ്യയും സ്വീകരണവും",
       eventType: "reception",
-      startsAtIso: "2027-01-23T12:00:00+05:30",
+      startsAtIso: "2027-01-23T13:00:00+05:30",
       endsAtIso: null,
       dateLabel: "Saturday, 23 January 2027",
-      timeLabel: "Following Holy Matrimony",
+      timeLabel: "1:00 PM IST",
       venueLabel: "St. Thomas Mount Parish Hall · Nambiyakulam",
-      dressCodeNote: "Festive Kerala or formal attire",
       etiquetteNote:
-        "Join our families directly beside the church at St. Thomas Mount Parish Hall for fellowship and wedding feast.",
+        "Join our families directly beside the church at St. Thomas Mount Parish Hall at 1:00 PM for fellowship and wedding feast.",
       isPlaceholder: false,
     },
   ] satisfies readonly CeremonySlotConfig[],

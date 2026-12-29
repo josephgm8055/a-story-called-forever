@@ -50,14 +50,14 @@ export function MapTeaserSection({
             }
             title={
               eventScope === "engagement"
-                ? "Bride's Home to St. Mary's Mount"
+                ? "Chakkalayil to St. Mary's Mount"
                 : eventScope === "wedding"
-                  ? "Groom's Home to St. Thomas Mount"
+                  ? "Mukalel to St. Thomas Mount"
                   : "Directions from home to parish"
             }
             description={
               eventScope === "both"
-                ? "True-scale illustrated maps built from real roads — follow the animated wedding car from Bride's Home to St. Mary's Mount (Mannar) and from Groom's Home to St. Thomas Mount (Nambiyakulam)."
+                ? "True-scale illustrated maps built from real roads — follow the animated wedding car from Chakkalayil to St. Mary's Mount (Mannar) and from Mukalel to St. Thomas Mount (Nambiyakulam)."
                 : "True-scale illustrated map built from real roads — follow the animated wedding car straight from home to church, with one-tap Google Maps, Apple Maps, and Waze directions."
             }
           />
@@ -70,7 +70,7 @@ export function MapTeaserSection({
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-700/25 bg-emerald-50/80 px-3.5 py-1.5 text-emerald-900">
                 <Route className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <span>
-                  Wedding: Groom&apos;s&nbsp;Home → Church{" "}
+                  Wedding: Mukalel → Church{" "}
                   {KOTHANALLOOR_MAP_META.groomHomeToChurchRoadMeters}&nbsp;m
                 </span>
               </span>
@@ -79,7 +79,7 @@ export function MapTeaserSection({
               <span className="inline-flex items-center gap-2 rounded-full border border-rose-700/25 bg-rose-50/80 px-3.5 py-1.5 text-rose-900">
                 <Heart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <span>
-                  Engagement: Bride&apos;s&nbsp;Home → Church{" "}
+                  Engagement: Chakkalayil → Church{" "}
                   {MANNAR_MAP_META.brideHomeToChurchRoadMeters}&nbsp;m
                 </span>
               </span>

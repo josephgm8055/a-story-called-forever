@@ -123,7 +123,7 @@ export function CountdownScheduleSection({
     const ics = buildIcsContent({
       uid: `${activeCeremony.slug}-2027@a-story-called-forever`,
       title: `${activeCeremony.title} — ${weddingConfig.couple.groomDisplayName.value} & ${weddingConfig.couple.brideDisplayName.value}`,
-      description: `${activeCeremony.etiquetteNote} (Exact start time to be confirmed.)`,
+      description: activeCeremony.etiquetteNote,
       location: activeCeremony.venueLabel,
       startsAtIso: activeCeremony.startsAtIso,
       endsAtIso: endIso,
@@ -357,15 +357,9 @@ export function CountdownScheduleSection({
                     <dt className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-gold-ink">
                       Time ({weddingConfig.primaryTimezone})
                     </dt>
-                    <dd className="mt-1 text-ink-muted">
+                    <dd className="mt-1 text-obsidian">
                       {activeCeremony.timeLabel ?? "To be confirmed"}
                     </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-gold-ink">
-                      Attire guidance
-                    </dt>
-                    <dd className="mt-1 text-ink-muted">{activeCeremony.dressCodeNote}</dd>
                   </div>
                 </dl>
               </div>
