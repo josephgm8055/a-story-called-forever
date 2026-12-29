@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { CinematicEnvelope } from "@/components/envelope/CinematicEnvelope";
 import { CoupleHero } from "@/components/hero/CoupleHero";
 import { PersonalisedInvitationSection } from "@/components/invitation/PersonalisedInvitationSection";
+import { MapTeaserSection } from "@/components/map/MapTeaserSection";
 import { KeralaArchDivider } from "@/components/motifs/KeralaArchDivider";
 import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { CountdownScheduleSection } from "@/components/schedule/CountdownScheduleSection";
@@ -16,6 +17,7 @@ export default function HomePage() {
       <CoupleHero />
       <PersonalisedInvitationSection />
       <CountdownScheduleSection />
+      <MapTeaserSection />
 
       {/* Subtle Scripture Placeholder Band */}
       <section className="dark-cinema-grain px-5 py-20 text-center sm:px-8 sm:py-24">

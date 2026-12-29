@@ -55,9 +55,9 @@ export const weddingConfig = {
       note: "ISO UTC timestamp and display date configured in Supabase.",
     },
     parishLocation: {
-      value: "[Parish Church Name · Kerala]",
-      isPlaceholder: true,
-      note: "Confirmed church name, diocese (optional), and city.",
+      value: "St. Thomas Mount Church · Kothanalloor, Kerala",
+      isPlaceholder: false,
+      note: "Verified from shared Google Maps pin (Kanakkary P.O., 686632).",
     },
     scripturePlaceholder: {
       value: "[Preferred Scripture Verse & Reference]",
@@ -124,7 +124,7 @@ export const weddingConfig = {
       eventType: "holy_matrimony",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[Parish Church Name, Kerala]",
+      venueLabel: "St. Thomas Mount Syro-Malabar Catholic Church, Kothanalloor",
       dressCodeNote: "[Modest church attire — Kerala Kasavu or formal]",
       etiquetteNote:
         "Sacrament of Holy Matrimony featuring the blessing of the rings, Minnukettu, and Manthrakodi.",
@@ -137,7 +137,7 @@ export const weddingConfig = {
       eventType: "reception",
       startsAtIso: null,
       endsAtIso: null,
-      venueLabel: "[Reception Hall Name]",
+      venueLabel: "St. Thomas Mount Parish Hall, Kothanalloor",
       dressCodeNote: "[Evening formal or festive Kerala attire]",
       etiquetteNote:
         "Dining schedule, parking access, and family celebration notes will be confirmed here.",
