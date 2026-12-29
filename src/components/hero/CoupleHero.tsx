@@ -13,15 +13,20 @@ import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { buttonClasses } from "@/components/ui/Button";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import type { InviteEventScope } from "@/types/domain";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
- * Full-screen art-directed couple photograph hero with GSAP masked typography
- * reveal, subtle scroll parallax, voice-note launcher, and envelope replay.
+ * Full-screen couple hero with masked typography reveal, subtle scroll
+ * parallax, scoped Engagement / Wedding date lines, and voice-note launcher.
  * Uses `<picture>` + `getImageProps` so mobile devices download strictly ONE image.
  */
-export function CoupleHero() {
+export function CoupleHero({
+  eventScope = "both",
+}: {
+  eventScope?: InviteEventScope;
+}) {
   const {
     envelopeState,
     reducedMotion,
@@ -73,7 +78,6 @@ export function CoupleHero() {
         },
       );
 
-      // Gentle editorial parallax on scroll (desktop & capable mobile)
       gsap.to(mediaWrapRef.current, {
         yPercent: 8,
         scale: 1.04,
@@ -89,6 +93,13 @@ export function CoupleHero() {
     { scope: sectionRef, dependencies: [envelopeState, reducedMotion] },
   );
 
+  const dateLine =
+    eventScope === "engagement"
+      ? `${weddingConfig.weddingSummary.engagementDateLabel.value} · ${weddingConfig.weddingSummary.engagementParishLocation.value}`
+      : eventScope === "wedding"
+        ? `${weddingConfig.weddingSummary.dateLabel.value} · ${weddingConfig.weddingSummary.parishLocation.value}`
+        : `${weddingConfig.weddingSummary.bothDatesLabel.value} · Mannar & Nambiyakulam`;
+
   return (
     <section
       ref={sectionRef}
@@ -96,14 +107,13 @@ export function CoupleHero() {
       aria-label="Wedding invitation hero"
       className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-obsidian text-ivory"
     >
-      {/* Single-download art-directed hero: portrait on mobile, landscape on desktop */}
       <div
         ref={mediaWrapRef}
         className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
       >
         {imageFailed ? (
           <SanctuarySilhouetteFallback
-            label="Couple portrait artwork"
+            label="Couple portrait"
             tone="dark"
             className="absolute inset-0"
           />
@@ -116,13 +126,12 @@ export function CoupleHero() {
               fetchPriority="high"
               decoding="async"
               onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover object-[50%_38%] md:object-[50%_46%]"
+              className="h-full w-full object-cover object-[50%_20%] md:object-[50%_16%]"
             />
           </picture>
         )}
       </div>
 
-      {/* Crafted warm obsidian tonal scrim for crisp WCAG AA+ contrast across bright arch highlights */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -132,11 +141,10 @@ export function CoupleHero() {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-gold-soft/20 m-3 sm:m-5"
+        className="pointer-events-none absolute inset-0 m-3 ring-1 ring-inset ring-gold-soft/20 sm:m-5"
         aria-hidden="true"
       />
 
-      {/* Editorial Foreground Content */}
       <div
         ref={contentRef}
         className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-6 pb-10 pt-28 text-center sm:px-10 sm:pb-14 sm:pt-32"
@@ -160,21 +168,19 @@ export function CoupleHero() {
         </div>
 
         <div data-hero-line className="flex flex-col items-center gap-1.5">
-          <p className="font-serif text-[clamp(1.35rem,3.6vw,2.2rem)] tracking-[0.04em] text-ivory/95">
-            {weddingConfig.couple.brideDisplayName.value}
-            <span className="mx-3 font-serif italic text-gold-soft">&amp;</span>
-            {weddingConfig.couple.groomDisplayName.value}
+          <p className="flex flex-col items-center font-serif text-[clamp(1.45rem,3.6vw,2.2rem)] leading-tight tracking-[0.04em] text-ivory/95 sm:flex-row sm:gap-3">
+            <span className="whitespace-nowrap">{weddingConfig.couple.groomDisplayName.value}</span>
+            <span className="font-serif text-lg italic text-gold-soft sm:text-[1em]">&amp;</span>
+            <span className="whitespace-nowrap">{weddingConfig.couple.brideDisplayName.value}</span>
           </p>
-          <p className="text-xs uppercase tracking-[0.22em] text-ivory/80">
-            {weddingConfig.weddingSummary.dateLabel.value} ·{" "}
-            {weddingConfig.weddingSummary.parishLocation.value}
+          <p className="text-xs uppercase tracking-[0.2em] text-ivory/85">
+            {dateLine}
           </p>
           <p className="mt-0.5 text-xs italic text-gold-soft/90">
             Prepared for {guestSalutation}
           </p>
         </div>
 
-        {/* Action Row — All Functional */}
         <div
           data-hero-line
           className="mt-7 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row sm:gap-3.5"
@@ -203,7 +209,7 @@ export function CoupleHero() {
             })}
           >
             <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            Voice preview
+            Voice invitation
           </button>
 
           <button
@@ -217,7 +223,6 @@ export function CoupleHero() {
           </button>
         </div>
 
-        {/* Scroll Cue + Honest Artwork Caption */}
         <div data-hero-line className="mt-8 flex w-full flex-col items-center gap-3">
           <a
             href="#invitation"
@@ -230,8 +235,8 @@ export function CoupleHero() {
               aria-hidden="true"
             />
           </a>
-          <p className="text-[0.65rem] uppercase tracking-[0.16em] text-ivory/50">
-            Editorial preview artwork · Replace with couple photograph
+          <p className="font-serif text-xs italic tracking-[0.06em] text-ivory/70">
+            “{weddingConfig.verses.hero.text}” — {weddingConfig.verses.hero.reference}
           </p>
         </div>
       </div>

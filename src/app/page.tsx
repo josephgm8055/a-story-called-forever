@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { CinematicEnvelope } from "@/components/envelope/CinematicEnvelope";
 import { CoupleHero } from "@/components/hero/CoupleHero";
 import { PersonalisedInvitationSection } from "@/components/invitation/PersonalisedInvitationSection";
@@ -9,38 +9,46 @@ import { SyroMalabarCross } from "@/components/motifs/SyroMalabarCross";
 import { CountdownScheduleSection } from "@/components/schedule/CountdownScheduleSection";
 import { SectionHeading, buttonClasses } from "@/components/ui";
 import { weddingConfig } from "@/config/wedding.placeholders";
+import { parseEventScope } from "@/lib/events/scope";
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ event?: string | string[] }>;
+}) {
+  const sp = await searchParams;
+  const eventScope = parseEventScope(sp.event);
+
   return (
     <>
-      <CinematicEnvelope />
-      <CoupleHero />
-      <PersonalisedInvitationSection />
-      <CountdownScheduleSection />
-      <MapTeaserSection />
+      <CinematicEnvelope eventScope={eventScope} />
+      <CoupleHero eventScope={eventScope} />
+      <PersonalisedInvitationSection eventScope={eventScope} />
+      <CountdownScheduleSection eventScope={eventScope} />
+      <MapTeaserSection eventScope={eventScope} />
 
-      {/* Subtle Scripture Placeholder Band */}
-      <section className="dark-cinema-grain px-5 py-20 text-center sm:px-8 sm:py-24">
+      {/* Scripture Band */}
+      <section className="dark-cinema-grain px-5 py-16 text-center sm:px-8 sm:py-22">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
           <SyroMalabarCross size={28} className="text-gold-soft" />
-          <p className="editorial-eyebrow text-gold-soft">Scripture Selection</p>
+          <p className="editorial-eyebrow text-gold-soft">Holy Scripture</p>
           <blockquote className="font-serif text-[clamp(1.5rem,3.6vw,2.45rem)] italic leading-snug text-ivory/92">
             {weddingConfig.weddingSummary.scripturePlaceholder.value}
           </blockquote>
-          <p className="text-xs tracking-[0.12em] text-ivory/60">
+          <p className="text-xs uppercase tracking-[0.2em] text-gold-soft/85">
             {weddingConfig.weddingSummary.scripturePlaceholder.note}
           </p>
           <KeralaArchDivider className="mt-2 max-w-xs text-gold-soft/75" />
         </div>
       </section>
 
-      {/* Editorial Invitation Continuation — Links to real pages */}
-      <section className="paper-grain px-5 py-20 sm:px-8 sm:py-24">
+      {/* Invitation Continuation */}
+      <section className="paper-grain px-5 py-16 sm:px-8 sm:py-22">
         <div className="mx-auto max-w-4xl text-center">
           <SectionHeading
-            eyebrow="Continue Exploring"
-            title="Crafted with intention for every chapter"
-            description="Step into the story preview to experience editorial scroll choreography and page transitions, or inspect the living design system and image fallback states."
+            eyebrow="With Gratitude & Prayer"
+            title="Share in our joy"
+            description="Read our story together, share your prayers and wishes on the blessing wall, or browse cherished moments in our gallery."
           />
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
@@ -48,15 +56,16 @@ export default function HomePage() {
               href="/story"
               className={buttonClasses({ variant: "primary", size: "lg", className: "w-full sm:w-auto" })}
             >
-              Read our story preview
+              Read our story
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <Link
-              id="cta-open-design-system"
-              href="/design-system"
+              id="cta-open-blessings"
+              href="/blessings"
               className={buttonClasses({ variant: "outline", size: "lg", className: "w-full sm:w-auto" })}
             >
-              Explore design system
+              <Heart className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              Leave a blessing
             </Link>
           </div>
         </div>

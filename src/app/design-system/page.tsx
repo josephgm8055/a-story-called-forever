@@ -155,7 +155,6 @@ export default function DesignSystemPage() {
                     initials={weddingConfig.couple.monogramInitials.value}
                     size="md"
                     tone="light"
-                    isPlaceholder
                   />
                 </div>
                 <span className="text-[0.65rem] uppercase tracking-[0.18em] text-ivory/65">

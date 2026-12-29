@@ -67,7 +67,7 @@ export function SiteFooter() {
             className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-editorial)] border border-gold-soft/30 px-4 text-[0.68rem] uppercase tracking-[0.16em] text-ivory/85 transition-colors hover:border-gold-soft hover:text-gold-soft cursor-pointer"
           >
             <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            Voice preview
+            Voice invitation
           </button>
           <button
             type="button"
@@ -80,9 +80,11 @@ export function SiteFooter() {
           </button>
         </div>
 
-        <p className="max-w-lg text-xs leading-relaxed text-ivory/60">
-          Verified Kothanalloor church &amp; parish hall directions. Bracketed entries mark
-          couple names, parents&apos; details, and ceremony times awaiting final confirmation.
+        <p className="max-w-lg text-xs leading-relaxed text-ivory/70">
+          {weddingConfig.couple.groomDisplayName.value} &amp;{" "}
+          {weddingConfig.couple.brideDisplayName.value} ·{" "}
+          {weddingConfig.weddingSummary.bothDatesLabel.value} · St. Mary&apos;s Mount Church,
+          Mannar &amp; St. Thomas Mount Church, Nambiyakulam.
         </p>
       </div>
     </footer>

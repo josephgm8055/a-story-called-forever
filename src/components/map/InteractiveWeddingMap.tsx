@@ -13,10 +13,14 @@ import {
   Car,
   Church,
   Crosshair,
+  Heart,
+  Home,
   List,
   Map as MapIcon,
   Milestone,
   Minus,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Route,
@@ -30,9 +34,10 @@ import { useInvitationExperience } from "@/components/providers/InvitationExperi
 import { Badge, Card } from "@/components/ui";
 import {
   mapViewConfig,
-  type RouteConnection,
+  type EventMapKey,
   type VenueLocation,
 } from "@/config/venues.placeholders";
+import { ATLAS_MAPS } from "@/config/venues.real";
 import {
   clampPanOffset,
   clampZoom,
@@ -40,6 +45,7 @@ import {
   isMapDataAvailable,
 } from "@/lib/maps/geo";
 import { cn } from "@/lib/utils/cn";
+import type { InviteEventScope } from "@/types/domain";
 
 gsap.registerPlugin(useGSAP);
 
@@ -48,7 +54,7 @@ type ViewMode = "map" | "list";
 
 const FILTER_OPTIONS: readonly { id: CategoryFilter; label: string }[] = [
   { id: "all", label: "Full Area" },
-  { id: "ceremonies", label: "Church & Hall" },
+  { id: "ceremonies", label: "Church & Home" },
   { id: "logistics", label: "Junction" },
 ];
 
@@ -58,6 +64,8 @@ function getVenueIcon(category: VenueLocation["category"]) {
       return Church;
     case "reception":
       return Wine;
+    case "home":
+      return Home;
     case "parking":
       return Car;
     case "transit":
@@ -68,21 +76,29 @@ function getVenueIcon(category: VenueLocation["category"]) {
 }
 
 interface InteractiveWeddingMapProps {
-  venues: readonly VenueLocation[];
-  routes: readonly RouteConnection[];
+  initialMap?: EventMapKey;
+  scope?: InviteEventScope;
 }
 
 export function InteractiveWeddingMap({
-  venues,
-  routes,
+  initialMap = "wedding",
+  scope = "both",
 }: InteractiveWeddingMapProps) {
   const { reducedMotion } = useInvitationExperience();
+  const [mapKey, setMapKey] = useState<EventMapKey>(initialMap);
   const [filter, setFilter] = useState<CategoryFilter>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("map");
-  const [selectedId, setSelectedId] = useState<string>(venues[0]?.id ?? "");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [showRoutes, setShowRoutes] = useState(true);
+  const [carPlaying, setCarPlaying] = useState(true);
   const [routeAnimKey, setRouteAnimKey] = useState(0);
+
+  const activeAtlas = ATLAS_MAPS[mapKey];
+  const venues = activeAtlas.venues;
+  const routes = activeAtlas.routes;
+
+  const [selectedId, setSelectedId] = useState<string>(venues[0]?.id ?? "");
+  const [activeRouteId, setActiveRouteId] = useState<string>(routes[0]?.id ?? "");
 
   // Pan & zoom transform state
   const [zoom, setZoom] = useState(1);
@@ -97,12 +113,35 @@ export function InteractiveWeddingMap({
 
   const mapAvailable = isMapDataAvailable(venues);
 
+  const handleSwitchMap = (next: EventMapKey) => {
+    setMapKey(next);
+    const nextAtlas = ATLAS_MAPS[next];
+    setFilter("all");
+    setSelectedId(nextAtlas.venues[0]?.id ?? "");
+    setActiveRouteId(nextAtlas.routes[0]?.id ?? "");
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setMobileSheetOpen(false);
+    setRouteAnimKey((k) => k + 1);
+  };
+
   const visibleVenues = useMemo(() => {
     if (filter === "ceremonies") {
-      return venues.filter((v) => v.category === "church" || v.category === "reception" || v.category === "betrothal");
+      return venues.filter(
+        (v) =>
+          v.category === "church" ||
+          v.category === "reception" ||
+          v.category === "betrothal" ||
+          v.category === "home",
+      );
     }
     if (filter === "logistics") {
-      return venues.filter((v) => v.category === "parking" || v.category === "transit" || v.category === "accommodation");
+      return venues.filter(
+        (v) =>
+          v.category === "parking" ||
+          v.category === "transit" ||
+          v.category === "accommodation",
+      );
     }
     return venues;
   }, [filter, venues]);
@@ -114,14 +153,20 @@ export function InteractiveWeddingMap({
     venues[0] ??
     null;
 
+  const effectiveRouteId = routes.some((r) => r.id === activeRouteId)
+    ? activeRouteId
+    : (routes[0]?.id ?? "");
+
   const churchVenue = venues.find((v) => v.category === "church");
-  const receptionVenue = venues.find((v) => v.category === "reception");
+  const secondaryVenue =
+    venues.find((v) => v.category === "reception") ??
+    venues.find((v) => v.category === "home");
   const straightLineKm = useMemo(
-    () => computeHaversineKm(churchVenue, receptionVenue),
-    [churchVenue, receptionVenue],
+    () => computeHaversineKm(churchVenue, secondaryVenue),
+    [churchVenue, secondaryVenue],
   );
 
-  // GSAP animated route draw-on when routes mount or user replays journey
+  // GSAP animated route draw-on when switching map, routes toggle, or replay
   useGSAP(
     () => {
       if (reducedMotion || !showRoutes || viewMode !== "map") return;
@@ -134,27 +179,24 @@ export function InteractiveWeddingMap({
           { strokeDashoffset: length },
           {
             strokeDashoffset: 0,
-            duration: idx === 0 ? 1.5 : 1.0,
-            delay: idx === 0 ? 0.15 : 0.45 + idx * 0.15,
+            duration: idx === 0 ? 1.35 : 0.95,
+            delay: idx === 0 ? 0.1 : 0.3 + idx * 0.12,
             ease: "power2.out",
           },
         );
       });
     },
-    { scope: mapLayerRef, dependencies: [showRoutes, routeAnimKey, reducedMotion, viewMode] },
+    { scope: mapLayerRef, dependencies: [showRoutes, routeAnimKey, reducedMotion, viewMode, mapKey] },
   );
 
-  const applyZoom = useCallback(
-    (nextRaw: number) => {
-      const nextZoom = clampZoom(nextRaw, mapViewConfig.minZoom, mapViewConfig.maxZoom);
-      const rect = viewportRef.current?.getBoundingClientRect();
-      setZoom(nextZoom);
-      setPan((prev) =>
-        clampPanOffset(prev.x, prev.y, nextZoom, rect?.width ?? 0, rect?.height ?? 0),
-      );
-    },
-    [],
-  );
+  const applyZoom = useCallback((nextRaw: number) => {
+    const nextZoom = clampZoom(nextRaw, mapViewConfig.minZoom, mapViewConfig.maxZoom);
+    const rect = viewportRef.current?.getBoundingClientRect();
+    setZoom(nextZoom);
+    setPan((prev) =>
+      clampPanOffset(prev.x, prev.y, nextZoom, rect?.width ?? 0, rect?.height ?? 0),
+    );
+  }, []);
 
   const handleResetView = useCallback(() => {
     setZoom(1);
@@ -166,10 +208,16 @@ export function InteractiveWeddingMap({
       setSelectedId(venue.id);
       setMobileSheetOpen(true);
 
+      // Highlight a relevant driving route when a home/church venue is clicked
+      const matchingRoute = routes.find((r) => r.toId === venue.id);
+      if (matchingRoute) {
+        setActiveRouteId(matchingRoute.id);
+      }
+
       const rect = viewportRef.current?.getBoundingClientRect();
       if (!rect || viewMode !== "map") return;
 
-      const targetZoom = clampZoom(Math.max(zoom, 1.45), mapViewConfig.minZoom, mapViewConfig.maxZoom);
+      const targetZoom = clampZoom(Math.max(zoom, 1.35), mapViewConfig.minZoom, mapViewConfig.maxZoom);
       const normX = venue.svgX / mapViewConfig.width - 0.5;
       const normY = venue.svgY / mapViewConfig.height - 0.5;
       const desiredX = -normX * rect.width * targetZoom;
@@ -178,10 +226,9 @@ export function InteractiveWeddingMap({
       setZoom(targetZoom);
       setPan(clampPanOffset(desiredX, desiredY, targetZoom, rect.width, rect.height));
     },
-    [viewMode, zoom],
+    [routes, viewMode, zoom],
   );
 
-  // Pointer Events supporting both desktop mouse drag and Android pinch-to-zoom
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -255,9 +302,20 @@ export function InteractiveWeddingMap({
     setFilter(next);
     const matches =
       next === "ceremonies"
-        ? venues.filter((v) => v.category === "church" || v.category === "reception" || v.category === "betrothal")
+        ? venues.filter(
+            (v) =>
+              v.category === "church" ||
+              v.category === "reception" ||
+              v.category === "betrothal" ||
+              v.category === "home",
+          )
         : next === "logistics"
-          ? venues.filter((v) => v.category === "parking" || v.category === "transit" || v.category === "accommodation")
+          ? venues.filter(
+              (v) =>
+                v.category === "parking" ||
+                v.category === "transit" ||
+                v.category === "accommodation",
+            )
           : venues;
     if (matches[0] && !matches.some((v) => v.id === selectedId)) {
       setSelectedId(matches[0].id);
@@ -265,14 +323,51 @@ export function InteractiveWeddingMap({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Filter & View Control Bar */}
-      <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-linen/70 bg-ivory/90 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+    <div className="space-y-5">
+      {/* Primary Ceremony Map Switcher (only shown when viewing both ceremonies) */}
+      {scope === "both" ? (
         <div
           role="tablist"
-          aria-label="Filter map locations"
-          className="flex flex-wrap gap-1.5"
+          aria-label="Choose ceremony map"
+          className="mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-gold/55 bg-beige/65 p-1.5"
         >
+          {(["wedding", "engagement"] as const).map((key) => {
+            const active = mapKey === key;
+            const Icon = key === "wedding" ? Church : Heart;
+            const [heading, place] = ATLAS_MAPS[key].tabLabel.split(" · ");
+            return (
+              <button
+                key={key}
+                id={`map-switch-${key}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSwitchMap(key)}
+                className={cn(
+                  "flex min-h-13 items-center justify-center gap-2 rounded-[var(--radius-editorial)] px-2.5 py-2 text-center transition-colors cursor-pointer sm:px-3.5",
+                  active
+                    ? "bg-obsidian text-gold-soft shadow-sm"
+                    : "bg-ivory/75 text-obsidian hover:bg-ivory hover:text-gold-ink",
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] sm:text-xs">
+                    {heading}
+                  </span>
+                  <span className="text-[0.6rem] tracking-[0.08em] opacity-80 sm:text-[0.65rem]">
+                    {place}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* Top Filter & View Control Bar */}
+      <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-linen/70 bg-ivory/90 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+        <div role="tablist" aria-label="Filter map locations" className="flex flex-wrap gap-1.5">
           {FILTER_OPTIONS.map((opt) => {
             const active = filter === opt.id;
             return (
@@ -315,16 +410,39 @@ export function InteractiveWeddingMap({
                 {showRoutes ? "Routes on" : "Routes off"}
               </button>
               <button
+                id="map-toggle-car"
+                type="button"
+                aria-pressed={carPlaying}
+                onClick={() => {
+                  setShowRoutes(true);
+                  setCarPlaying((p) => !p);
+                }}
+                className={cn(
+                  "inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-editorial)] border px-3 text-[0.66rem] font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer",
+                  carPlaying && !reducedMotion
+                    ? "border-olive bg-olive-mist/85 text-olive-deep"
+                    : "border-linen bg-ivory text-obsidian hover:border-gold-ink",
+                )}
+              >
+                {carPlaying && !reducedMotion ? (
+                  <Pause className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                )}
+                {carPlaying && !reducedMotion ? "Pause car" : "Drive car"}
+              </button>
+              <button
                 id="map-replay-route"
                 type="button"
                 onClick={() => {
                   setShowRoutes(true);
+                  setCarPlaying(true);
                   setRouteAnimKey((k) => k + 1);
                 }}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-editorial)] border border-linen bg-ivory px-3 text-[0.66rem] font-medium uppercase tracking-[0.14em] text-obsidian transition-colors hover:border-gold-ink cursor-pointer"
               >
                 <Sparkles className="h-3.5 w-3.5 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
-                Animate route
+                Replay
               </button>
             </>
           ) : null}
@@ -360,6 +478,42 @@ export function InteractiveWeddingMap({
         </div>
       </div>
 
+      {/* Drive Route Selector Chips (lets guests drive the animated car along each real road route) */}
+      {viewMode === "map" && mapAvailable ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-editorial)] border border-gold/35 bg-ivory-soft/90 px-3 py-2.5">
+          <span className="inline-flex items-center gap-1.5 text-[0.65rem] font-medium uppercase tracking-[0.16em] text-gold-ink">
+            <Car className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            Drive route:
+          </span>
+          {routes.map((route) => {
+            const active = route.id === effectiveRouteId;
+            return (
+              <button
+                key={route.id}
+                id={`route-select-${route.id}`}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setShowRoutes(true);
+                  setActiveRouteId(route.id);
+                  setCarPlaying(true);
+                  setRouteAnimKey((k) => k + 1);
+                }}
+                className={cn(
+                  "min-h-9 rounded-full border px-3 text-[0.65rem] font-medium tracking-[0.06em] transition-colors cursor-pointer",
+                  active
+                    ? "border-amber-700 bg-amber-700 text-ivory"
+                    : "border-linen bg-ivory text-obsidian hover:border-amber-700/60",
+                )}
+              >
+                {route.label}
+                {route.distanceLabel ? ` · ${route.distanceLabel.split(" · ")[0]}` : ""}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       {/* Main Responsive Map + Detail Layout */}
       {!mapAvailable && viewMode === "map" ? (
         <MapUnavailableFallback onViewList={() => setViewMode("list")} />
@@ -377,12 +531,12 @@ export function InteractiveWeddingMap({
         <div className="grid items-start gap-6 lg:grid-cols-12">
           {/* Illustrated Interactive Map Canvas */}
           <div className="min-w-0 space-y-4 lg:col-span-8">
-            <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-gold/45 bg-[#ede5d6] p-1.5 shadow-[var(--shadow-paper)] sm:p-2">
+            <div className="overflow-hidden rounded-[var(--radius-card)] border border-gold/55 bg-[#e6efe0] p-1.5 shadow-[var(--shadow-paper)] sm:p-2">
               <div
                 ref={viewportRef}
                 id="wedding-map-viewport"
                 className={cn(
-                  "relative aspect-[1000/640] w-full overflow-hidden rounded-[2px] bg-[#f3ede1] select-none",
+                  "relative aspect-[1000/640] w-full overflow-hidden rounded-[3px] bg-[#e8f1dd] select-none",
                   zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default",
                 )}
                 style={{ touchAction: zoom > 1 ? "none" : "pan-y pinch-zoom" }}
@@ -392,7 +546,6 @@ export function InteractiveWeddingMap({
                 onPointerCancel={handlePointerUp}
                 onPointerLeave={handlePointerUp}
               >
-                {/* Zoomable & Pannable Transformed Layer (SVG + HTML Pins locked identically) */}
                 <div
                   ref={mapLayerRef}
                   className={cn(
@@ -406,15 +559,18 @@ export function InteractiveWeddingMap({
                   }}
                 >
                   <KeralaIllustratedMapArt
+                    config={activeAtlas}
                     routes={routes}
                     venues={visibleVenues}
                     showRoutes={showRoutes}
+                    activeRouteId={effectiveRouteId}
+                    carPlaying={carPlaying}
                     activeVenueId={activeVenue?.id ?? null}
                     reducedMotion={reducedMotion}
                     className="h-full w-full"
                   />
 
-                  {/* Accessible Interactive Location Marker Pins — anchored below buildings */}
+                  {/* Accessible Interactive Medallion Pins */}
                   {visibleVenues.map((venue) => {
                     const Icon = getVenueIcon(venue.category);
                     const isSelected = activeVenue?.id === venue.id;
@@ -442,27 +598,28 @@ export function InteractiveWeddingMap({
                               "pointer-events-auto relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-md transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink cursor-pointer sm:h-9 sm:w-9",
                               isSelected
                                 ? "scale-110 border-gold-soft bg-obsidian text-gold-soft"
-                                : venue.isPrimary
-                                  ? "border-ivory bg-olive text-ivory"
-                                  : "border-ivory bg-gold-ink text-ivory",
+                                : venue.category === "home"
+                                  ? "border-ivory bg-rose-700 text-ivory"
+                                  : venue.isPrimary
+                                    ? "border-ivory bg-emerald-800 text-ivory"
+                                    : "border-ivory bg-amber-700 text-ivory",
                             )}
                           >
                             <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.6} aria-hidden="true" />
                             {isSelected && !reducedMotion ? (
                               <span
-                                className="absolute -inset-1.5 rounded-full border border-gold animate-ping opacity-45"
+                                className="absolute -inset-1.5 rounded-full border-2 border-amber-500 animate-ping opacity-45"
                                 aria-hidden="true"
                               />
                             ) : null}
                           </button>
 
-                          {/* Compact single-word cartographic label below pin */}
                           <span
                             className={cn(
-                              "pointer-events-none hidden whitespace-nowrap rounded-[2px] border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] shadow-sm sm:block",
+                              "pointer-events-none hidden whitespace-nowrap rounded-full border px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.11em] shadow-sm sm:block",
                               isSelected
                                 ? "border-gold bg-obsidian text-ivory"
-                                : "border-gold/55 bg-ivory/95 text-obsidian",
+                                : "border-amber-700/45 bg-ivory/95 text-obsidian",
                             )}
                           >
                             {venue.eventLabel}
@@ -472,58 +629,57 @@ export function InteractiveWeddingMap({
                     );
                   })}
                 </div>
+              </div>
 
-                {/* Zoom Readout Badge — top-right clear of bottom-left compass rose */}
-                <div className="pointer-events-none absolute right-2 top-2 z-20 flex items-center gap-1.5 rounded-[var(--radius-editorial)] border border-gold/40 bg-ivory/92 px-2 py-1 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-ink-muted sm:right-3 sm:top-3 sm:px-2.5">
-                  <Crosshair className="h-3 w-3 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
-                  <span>{Math.round(zoom * 100)}%</span>
+              {/* Dedicated Zoom Controls & Legend Strip BELOW the canvas — zero pin occlusion on 360px phones */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gold/25 bg-ivory/85 px-2.5 pb-1.5 pt-2.5 text-[0.65rem] uppercase tracking-[0.13em] text-ink-muted">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>{activeAtlas.legendNote}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-ivory-soft px-2 py-0.5 text-obsidian">
+                    <Crosshair className="h-3 w-3 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
+                    {Math.round(zoom * 100)}%
+                  </span>
                 </div>
 
-                {/* Floating Zoom & Reset Controls — left edge keeps right-side Junction marker unobstructed at 145% zoom */}
                 <div
-                  className="absolute left-2 top-2 z-20 flex flex-col gap-1 sm:bottom-3 sm:left-auto sm:right-3 sm:top-auto sm:gap-1.5"
+                  className="flex items-center gap-1.5"
                   role="group"
                   aria-label="Map zoom controls"
                 >
-                  <button
-                    id="map-zoom-in"
-                    type="button"
-                    onClick={() => applyZoom(zoom + mapViewConfig.zoomStep)}
-                    disabled={zoom >= mapViewConfig.maxZoom}
-                    aria-label="Zoom in"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                  </button>
                   <button
                     id="map-zoom-out"
                     type="button"
                     onClick={() => applyZoom(zoom - mapViewConfig.zoomStep)}
                     disabled={zoom <= mapViewConfig.minZoom}
                     aria-label="Zoom out"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/50 bg-ivory text-obsidian transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
                   >
                     <Minus className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                  <button
+                    id="map-zoom-in"
+                    type="button"
+                    onClick={() => applyZoom(zoom + mapViewConfig.zoomStep)}
+                    disabled={zoom >= mapViewConfig.maxZoom}
+                    aria-label="Zoom in"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/50 bg-ivory text-obsidian transition-colors hover:border-gold-ink disabled:opacity-45 cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   </button>
                   <button
                     id="map-zoom-reset"
                     type="button"
                     onClick={handleResetView}
                     aria-label="Reset map view"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/45 bg-ivory/94 text-obsidian shadow-sm transition-colors hover:border-gold-ink cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-editorial)] border border-gold/50 bg-ivory text-obsidian transition-colors hover:border-gold-ink cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
                   </button>
                 </div>
               </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 pt-2.5 text-[0.66rem] uppercase tracking-[0.14em] text-ink-muted">
-                <span>{mapViewConfig.legendNote}</span>
-                <span>{zoom > 1 ? "Drag to pan · Pinch to zoom" : "Tap + or pinch to explore"}</span>
-              </div>
             </div>
 
-            {/* Quick-Select Venue Strip (ideal for Android thumbs & compact labels) */}
+            {/* Quick-Select Venue Strip */}
             <div className="grid gap-2.5 sm:grid-cols-2">
               {visibleVenues.map((venue) => {
                 const Icon = getVenueIcon(venue.category);
@@ -535,7 +691,7 @@ export function InteractiveWeddingMap({
                     type="button"
                     onClick={() => handleFocusVenue(venue)}
                     className={cn(
-                      "flex min-h-14 min-w-0 overflow-hidden items-center gap-3 rounded-[var(--radius-card)] border px-4 py-3 text-left transition-colors cursor-pointer",
+                      "flex min-h-14 min-w-0 items-center gap-3 overflow-hidden rounded-[var(--radius-card)] border px-4 py-3 text-left transition-colors cursor-pointer",
                       active
                         ? "border-olive bg-olive-mist/75 text-obsidian"
                         : "border-linen/75 bg-ivory/90 text-obsidian hover:border-gold-ink",
@@ -546,20 +702,22 @@ export function InteractiveWeddingMap({
                         "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border",
                         active
                           ? "border-olive bg-olive text-ivory"
-                          : "border-gold/50 bg-ivory-soft text-gold-ink",
+                          : venue.category === "home"
+                            ? "border-rose-300 bg-rose-50 text-rose-700"
+                            : "border-gold/50 bg-ivory-soft text-gold-ink",
                       )}
                     >
                       <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-serif text-lg leading-tight">
+                      <span className="block line-clamp-2 font-serif text-[1.05rem] leading-snug">
                         {venue.name}
                       </span>
-                      <span className="block truncate text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
+                      <span className="mt-0.5 block text-[0.66rem] uppercase tracking-[0.13em] text-ink-muted">
                         {venue.eventLabel}
                       </span>
                     </span>
-                    {active ? <Badge tone="olive">Selected</Badge> : null}
+                    {active ? <Badge tone="olive" className="shrink-0">Selected</Badge> : null}
                   </button>
                 );
               })}
@@ -576,7 +734,7 @@ export function InteractiveWeddingMap({
             ) : null}
           </div>
 
-          {/* Mobile Inline Detail Card (always accessible without modal trapping) */}
+          {/* Mobile Inline Detail Card */}
           <div className="min-w-0 lg:hidden">
             {activeVenue ? (
               <VenueDetailPanel

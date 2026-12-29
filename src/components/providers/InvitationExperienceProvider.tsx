@@ -29,6 +29,8 @@ interface InvitationExperienceContextValue {
   setAudioDrawerOpen: (open: boolean) => void;
   isAudioPlaying: boolean;
   setIsAudioPlaying: (playing: boolean) => void;
+  activeCeremonyTab: "engagement" | "wedding";
+  setActiveCeremonyTab: (tab: "engagement" | "wedding") => void;
 }
 
 const DEFAULT_SALUTATION = "Dear Honoured Guest";
@@ -87,6 +89,7 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
   const [guestRelationshipLabel, setGuestRelationshipRaw] = useState(DEFAULT_RELATIONSHIP);
   const [audioDrawerOpen, setAudioDrawerOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [activeCeremonyTab, setActiveCeremonyTab] = useState<"engagement" | "wedding">("wedding");
 
   // Sync reduced-motion flag to root DOM attribute for CSS media + toggle parity
   useEffect(() => {
@@ -145,6 +148,8 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       setAudioDrawerOpen,
       isAudioPlaying,
       setIsAudioPlaying,
+      activeCeremonyTab,
+      setActiveCeremonyTab,
     }),
     [
       envelopeState,
@@ -160,6 +165,7 @@ export function InvitationExperienceProvider({ children }: { children: ReactNode
       setGuestRelationshipLabel,
       audioDrawerOpen,
       isAudioPlaying,
+      activeCeremonyTab,
     ],
   );
 

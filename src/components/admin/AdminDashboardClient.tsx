@@ -60,6 +60,7 @@ export function AdminDashboardClient({
   const canViewAudit = admin.role === "owner";
 
   const [tab, setTab] = useState<TabId>("overview");
+  const [openCreateHousehold, setOpenCreateHousehold] = useState(false);
   const [settings, setSettings] = useState(initialSettings);
   const [savingSettings, setSavingSettings] = useState(false);
   const [announcements, setAnnouncements] = useState(initialAnnouncements);
@@ -225,6 +226,33 @@ export function AdminDashboardClient({
 
       {tab === "overview" ? (
         <div className="space-y-8">
+          {canManageGuests ? (
+            <Card tone="ivory" className="flex flex-col gap-4 border-gold/55 bg-ivory-soft/90 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div className="space-y-1">
+                <Badge tone="gold">Personalised Links</Badge>
+                <h2 className="font-serif text-2xl text-obsidian">
+                  Generate Custom Guest Invitation URL
+                </h2>
+                <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
+                  Create a unique link containing the guest&apos;s name and choose whether to
+                  invite them to <strong>Engagement alone</strong> (16 Jan),{" "}
+                  <strong>Wedding alone</strong> (23 Jan), or <strong>Both ceremonies</strong>.
+                </p>
+              </div>
+              <Button
+                id="admin-quick-create-invite"
+                variant="primary"
+                className="shrink-0"
+                onClick={() => {
+                  setOpenCreateHousehold(true);
+                  setTab("households");
+                }}
+              >
+                Create Custom Link
+              </Button>
+            </Card>
+          ) : null}
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {canManageGuests ? (
               <>
@@ -332,6 +360,7 @@ export function AdminDashboardClient({
           role={admin.role as "owner" | "editor"}
           events={events}
           initialHouseholds={households}
+          defaultCreateOpen={openCreateHousehold}
         />
       ) : null}
 

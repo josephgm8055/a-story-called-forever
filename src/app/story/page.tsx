@@ -7,9 +7,9 @@ import { EditorialImage, SectionHeading, buttonClasses } from "@/components/ui";
 import { weddingConfig } from "@/config/wedding.placeholders";
 
 export const metadata: Metadata = {
-  title: "Our Story Preview",
+  title: "Our Story — Joseph George & Christymol James",
   description:
-    "Editorial chapter preview demonstrating scroll choreography and smooth page transitions.",
+    "The story of Joseph George and Christymol James leading to their Betrothal (16 January 2027) and Holy Matrimony (23 January 2027).",
 };
 
 export default function StoryPage() {
@@ -19,22 +19,25 @@ export default function StoryPage() {
         <div className="mx-auto max-w-5xl text-center">
           <SectionHeading
             as="h1"
-            eyebrow="Our Journey · Preview"
+            eyebrow="Our Journey"
             title="Chapters shaped in grace"
-            description="Replace each bracketed milestone with your true story, dates, and photographs. This page also demonstrates smooth route transitions and ScrollTrigger reveals."
+            description={`${weddingConfig.couple.groomDisplayName.value} & ${weddingConfig.couple.brideDisplayName.value} — from first meeting to the covenant of Holy Matrimony.`}
           />
+          <p className="mt-3 font-serif text-sm italic text-gold-ink">
+            “{weddingConfig.verses.story.text}” — {weddingConfig.verses.story.reference}
+          </p>
 
-          <div className="mx-auto mt-10 max-w-3xl border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)]">
+          <div className="mx-auto mt-10 max-w-sm border border-linen/70 bg-ivory p-2.5 shadow-[var(--shadow-paper)] sm:max-w-md">
             <EditorialImage
-              src={weddingConfig.media.heroLandscape.src}
-              alt={weddingConfig.media.heroLandscape.alt}
-              width={1280}
-              height={720}
-              sizes="(max-width: 768px) 100vw, 768px"
+              src={weddingConfig.media.storyBanner.src}
+              alt={weddingConfig.media.storyBanner.alt}
+              width={717}
+              height={1024}
+              sizes="(max-width: 640px) 90vw, 448px"
               fallbackTone="light"
-              fallbackLabel="Couple story preview image"
-              wrapperClassName="aspect-[16/9] w-full"
-              className="h-full w-full object-cover object-center"
+              fallbackLabel="Joseph George & Christymol James"
+              wrapperClassName="aspect-[3/4] w-full bg-beige"
+              className="h-full w-full object-cover object-[50%_15%]"
             />
           </div>
         </div>
@@ -42,6 +45,35 @@ export default function StoryPage() {
 
       <section className="border-t border-linen/60 bg-ivory-soft/75 px-5 py-16 sm:px-8 sm:py-24">
         <StoryChaptersPreview />
+
+        {/* Real Couple Moments Grid */}
+        <div className="mx-auto mt-20 max-w-5xl">
+          <SectionHeading
+            eyebrow="Memories Together"
+            title="Moments along the way"
+            description="A few snapshots shared ahead of our celebrations in Mannar and Nambiyakulam."
+          />
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {weddingConfig.media.coupleMoments.map((photo) => (
+              <div
+                key={photo.src}
+                className="overflow-hidden rounded-[var(--radius-card)] border border-linen/75 bg-ivory p-1.5 shadow-[var(--shadow-paper)]"
+              >
+                <EditorialImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={760}
+                  height={1013}
+                  sizes="(max-width: 1024px) 46vw, 240px"
+                  fallbackTone="light"
+                  fallbackLabel={photo.alt}
+                  wrapperClassName="aspect-[3/4] w-full bg-beige"
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="mx-auto mt-16 flex max-w-2xl flex-col items-center gap-6 text-center">
           <KeralaArchDivider className="max-w-xs text-gold" />

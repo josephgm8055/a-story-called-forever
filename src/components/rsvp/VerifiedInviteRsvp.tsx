@@ -399,7 +399,7 @@ export function VerifiedInviteRsvp({
                           }
                           className="h-4 w-4 accent-olive"
                         />
-                        <span>We may need accommodation guidance near Kothanalloor.</span>
+                        <span>We may need accommodation guidance near Nambiyakulam / Mannar.</span>
                       </label>
                     ) : null}
 

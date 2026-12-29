@@ -17,9 +17,12 @@ export type VenueCategory =
   | "church"
   | "reception"
   | "betrothal"
+  | "home"
   | "parking"
   | "accommodation"
   | "transit";
+
+export type InviteEventScope = "both" | "engagement" | "wedding";
 
 export interface PlaceholderField<T> {
   readonly value: T;
@@ -34,10 +37,11 @@ export interface CeremonySlotConfig {
   readonly eventType: SyroMalabarEventType;
   readonly startsAtIso: string | null;
   readonly endsAtIso: string | null;
+  readonly dateLabel?: string;
+  readonly timeLabel?: string;
   readonly venueLabel: string;
-  readonly dressCodeNote: string;
   readonly etiquetteNote: string;
-  readonly isPlaceholder: true;
+  readonly isPlaceholder: boolean;
 }
 
 export interface FeatureFlagsConfig {

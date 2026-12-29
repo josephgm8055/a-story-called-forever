@@ -6,6 +6,7 @@ import {
   hashClientIdentifier,
   hashInvitationToken,
   safeTimingEqual,
+  sanitizeInviteSlug,
 } from "@/lib/security/crypto";
 import {
   detectImageMimeFromBytes,
@@ -27,6 +28,16 @@ describe("security crypto helpers", () => {
     const tokenB = generateInvitationToken();
     expect(tokenA).not.toBe(tokenB);
     expect(tokenA).toMatch(/^[A-Za-z0-9_-]{24}$/);
+
+    const slugged = generateInvitationToken("George & Family");
+    expect(sanitizeInviteSlug("George & Family")).toBe("george-family");
+    expect(slugged).toMatch(/^george-family-[A-Za-z0-9_-]{22}$/);
+    expect(
+      qrRequestSchema.safeParse({
+        path: `/invite/${slugged}?event=wedding`,
+        format: "svg",
+      }).success,
+    ).toBe(true);
 
     const hashA = hashInvitationToken(tokenA, "test-pepper-secret-1234");
     const hashA2 = hashInvitationToken(tokenA, "test-pepper-secret-1234");

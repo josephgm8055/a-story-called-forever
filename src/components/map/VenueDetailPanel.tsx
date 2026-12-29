@@ -69,16 +69,14 @@ export function VenueDetailPanel({
           <div className="aspect-[4/3] w-full">
             <SanctuarySilhouetteFallback
               tone="light"
-              label={`${venue.eventLabel} photograph pending`}
+              label={venue.name}
             />
           </div>
         )}
 
         <div className="absolute left-3 top-3 flex items-center gap-2">
           <Badge tone="olive">{venue.eventLabel}</Badge>
-          <Badge tone={venue.isPlaceholder ? "gold" : "olive"}>
-            {venue.isPlaceholder ? "Placeholder" : "Verified Pin"}
-          </Badge>
+          {!venue.isPlaceholder ? <Badge tone="gold">Verified Pin</Badge> : null}
         </div>
 
         {onCloseMobile ? (
@@ -90,12 +88,6 @@ export function VenueDetailPanel({
           >
             <X className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           </button>
-        ) : null}
-
-        {venue.imageSrc ? (
-          <p className="absolute bottom-0 inset-x-0 bg-obsidian/62 px-3 py-1.5 text-[0.62rem] uppercase tracking-[0.14em] text-ivory/85 backdrop-blur-[2px]">
-            Editorial preview artwork · Replace with venue photo
-          </p>
         ) : null}
       </div>
 

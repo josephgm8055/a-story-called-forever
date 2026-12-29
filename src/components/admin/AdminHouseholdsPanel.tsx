@@ -5,29 +5,47 @@ import { Copy, Download, MessageCircle, Plus, RefreshCw, Trash2, X } from "lucid
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import type { AdminHouseholdRow } from "@/lib/dal/admin";
 import type { HouseholdSide, PublicWeddingEvent } from "@/lib/dal/types";
+import type { InviteEventScope } from "@/types/domain";
 
 interface OneTimeReveal {
   label: string;
   invitePath: string;
   inviteUrl: string;
   phoneE164: string | null;
+  inviteScope?: InviteEventScope;
+}
+
+function toInviteSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 24)
+    .replace(/-+$/g, "");
 }
 
 export function AdminHouseholdsPanel({
   role,
   events,
   initialHouseholds,
+  defaultCreateOpen = false,
 }: {
   role: "owner" | "editor";
   events: PublicWeddingEvent[];
   initialHouseholds: AdminHouseholdRow[];
+  defaultCreateOpen?: boolean;
 }) {
   const [households, setHouseholds] = useState(initialHouseholds);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(defaultCreateOpen);
   const [displayLabel, setDisplayLabel] = useState("");
+  const [customSlug, setCustomSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
   const [salutation, setSalutation] = useState("");
+  const [salutationEdited, setSalutationEdited] = useState(false);
   const [side, setSide] = useState<HouseholdSide>("mutual");
   const [languagePref, setLanguagePref] = useState<"en" | "ml">("en");
+  const [inviteScope, setInviteScope] = useState<InviteEventScope>("both");
   const [maxSeats, setMaxSeats] = useState(2);
   const [phoneE164, setPhoneE164] = useState("");
   const [email, setEmail] = useState("");
@@ -40,6 +58,33 @@ export function AdminHouseholdsPanel({
   const [error, setError] = useState<string | null>(null);
   const [reveal, setReveal] = useState<OneTimeReveal | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const handleLabelChange = (value: string) => {
+    setDisplayLabel(value);
+    if (!slugEdited) {
+      setCustomSlug(toInviteSlug(value));
+    }
+    if (!salutationEdited) {
+      setSalutation(value.trim() ? `Dear ${value.trim()}` : "");
+    }
+  };
+
+  const handleScopeChange = (next: InviteEventScope) => {
+    setInviteScope(next);
+    if (next === "both") {
+      setSelectedEvents(events.map((e) => e.id));
+    } else if (next === "engagement") {
+      const ids = events
+        .filter((e) => e.eventType === "betrothal" || e.slug.includes("betrothal") || e.slug.includes("engagement"))
+        .map((e) => e.id);
+      if (ids.length > 0) setSelectedEvents(ids);
+    } else {
+      const ids = events
+        .filter((e) => e.eventType === "holy_matrimony" || e.eventType === "reception" || e.slug.includes("matrimony") || e.slug.includes("reception"))
+        .map((e) => e.id);
+      if (ids.length > 0) setSelectedEvents(ids);
+    }
+  };
 
   const reload = async () => {
     const res = await fetch("/api/admin/households");
@@ -62,6 +107,7 @@ export function AdminHouseholdsPanel({
     setCreating(true);
     setError(null);
     try {
+      const cleanedSlug = toInviteSlug(customSlug);
       const res = await fetch("/api/admin/households", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -70,6 +116,8 @@ export function AdminHouseholdsPanel({
           salutation,
           side,
           languagePref,
+          inviteScope,
+          customSlug: cleanedSlug || undefined,
           maxSeats,
           phoneE164,
           email,
@@ -82,6 +130,7 @@ export function AdminHouseholdsPanel({
         error?: string;
         invitePath?: string;
         inviteUrl?: string;
+        inviteScope?: InviteEventScope;
       };
       if (!res.ok || !data.invitePath || !data.inviteUrl) {
         setError(data.error ?? "Unable to create household.");
@@ -93,9 +142,13 @@ export function AdminHouseholdsPanel({
         invitePath: data.invitePath,
         inviteUrl: data.inviteUrl,
         phoneE164: phoneE164.trim() || null,
+        inviteScope: data.inviteScope ?? inviteScope,
       });
       setDisplayLabel("");
+      setCustomSlug("");
+      setSlugEdited(false);
       setSalutation("");
+      setSalutationEdited(false);
       setPhoneE164("");
       setEmail("");
       setNotes("");
@@ -231,24 +284,94 @@ export function AdminHouseholdsPanel({
 
       {createOpen ? (
         <Card tone="ivory" className="border-gold/35">
-          <form onSubmit={handleCreate} className="space-y-4">
+          <form onSubmit={handleCreate} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
                 id="hh-label"
-                label="Household Label"
+                label="Guest / Household Name"
                 required
                 value={displayLabel}
-                onChange={(e) => setDisplayLabel(e.target.value)}
-                placeholder="e.g. Mr. & Mrs. [Family Name]"
+                onChange={(e) => handleLabelChange(e.target.value)}
+                placeholder="e.g. George & Family"
               />
               <Input
                 id="hh-salutation"
                 label="Envelope Salutation"
                 required
                 value={salutation}
-                onChange={(e) => setSalutation(e.target.value)}
-                placeholder="e.g. Dear [Family Name]"
+                onChange={(e) => {
+                  setSalutationEdited(true);
+                  setSalutation(e.target.value);
+                }}
+                placeholder="e.g. Dear George & Family"
               />
+            </div>
+
+            <div className="space-y-2 rounded-[var(--radius-editorial)] border border-gold/40 bg-ivory-soft/75 p-4">
+              <Input
+                id="hh-custom-slug"
+                label="Custom URL Name (optional — adds guest name to link)"
+                maxLength={24}
+                value={customSlug}
+                onChange={(e) => {
+                  setSlugEdited(true);
+                  setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+                }}
+                placeholder="e.g. george-family"
+              />
+              <p className="font-mono text-[0.7rem] text-ink-muted break-all">
+                URL preview:{" "}
+                <span className="font-medium text-obsidian">
+                  /invite/{toInviteSlug(customSlug) ? `${toInviteSlug(customSlug)}-` : ""}••••••
+                  {inviteScope === "both" ? "" : `?event=${inviteScope}`}
+                </span>
+              </p>
+              <p className="text-[0.68rem] text-ink-muted">
+                A secure random code is appended after the guest name so the link remains
+                private and unguessable.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+                Which Ceremony to Invite
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Invitation link scope">
+                {(
+                  [
+                    { id: "both", label: "Both Ceremonies", note: "Tab selector (16 & 23 Jan)" },
+                    { id: "engagement", label: "Engagement Alone", note: "16 Jan · Mannar only" },
+                    { id: "wedding", label: "Wedding Alone", note: "23 Jan · Nambiyakulam only" },
+                  ] as const
+                ).map((opt) => {
+                  const selected = inviteScope === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      id={`hh-scope-${opt.id}`}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => handleScopeChange(opt.id)}
+                      className={`flex min-h-13 flex-col items-start rounded-[var(--radius-editorial)] border px-3 py-2 text-left transition-colors cursor-pointer ${
+                        selected
+                          ? "border-olive bg-olive text-ivory"
+                          : "border-linen bg-ivory-soft text-obsidian hover:border-gold-ink"
+                      }`}
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-[0.12em]">
+                        {opt.label}
+                      </span>
+                      <span className={`text-[0.65rem] ${selected ? "text-ivory/80" : "text-ink-muted"}`}>
+                        {opt.note}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[0.68rem] text-ink-muted">
+                Controls both the generated link/QR code URL and which countdown, schedule, and map the guest sees.
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
