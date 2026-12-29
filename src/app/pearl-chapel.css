@@ -1,10 +1,16 @@
 /* ============================================================================
-   Pearl Chapel Invitation Stylesheet — High-Fidelity Match
-   Uses exact column scale (--w / --u), sticky stage parallax, misty bottom
-   hero text placement, 3D chapel door swing, top-right angled sun rays,
-   exponentially damped --p scroll choreography, 3D oval interlocking rings,
-   50u swinging bells, double-inset reception card, 10 twinkling orbs,
-   78% arch snap gallery, and swaying garlands farewell footer.
+   Pearl Chapel Invitation Stylesheet — High-Fidelity Edition
+   Features:
+   - True 4-beat camera dolly opening (approach door -> open doors -> walk down
+     flower-lined aisle past pews -> arrive at sunlit altar with floating petals
+     & golden motes!)
+   - Sticky stage parallax + bottom mist hero text placement
+   - Exponentially damped --p scroll animations
+   - WOW-factor 3D oval interlocking rings (metallic shimmer sweep, concentric
+     champagne halo ripples, twinkling 4-point diamond stars, golden stardust)
+   - Chronological Betrothal & Wedding event showcases with stylized real church
+     prints & subtle animated light sheen
+   - Minimal clickable Google Maps route cards (zero zoom/expand buttons)
    ============================================================================ */
 
 .pc-root {
@@ -40,7 +46,6 @@
   font-variant-numeric: lining-nums;
 }
 
-/* Butterfly canvas strictly clipped to invitation column width */
 .pc-sky-canvas {
   position: fixed;
   top: 0;
@@ -52,7 +57,6 @@
   pointer-events: none;
 }
 
-/* Centered mobile-first column */
 .pc-page {
   position: relative;
   width: var(--w);
@@ -71,7 +75,6 @@
     var(--paper);
 }
 
-/* Soft upward fade overlapping the bottom of the sticky sunlit chapel */
 .pc-main::before {
   content: "";
   position: absolute;
@@ -96,7 +99,6 @@
   text-wrap: balance;
 }
 
-/* Gold diamond hairline divider */
 .pc-rule {
   position: relative;
   display: block;
@@ -118,7 +120,6 @@
   background: var(--gold);
 }
 
-/* Title-case navy pill buttons with double-ring sheen */
 .pc-button {
   display: inline-flex;
   align-items: center;
@@ -158,7 +159,6 @@
   color: #fffaf0;
 }
 
-/* Luxurious 1.2s scroll reveal */
 .pc-reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -173,7 +173,12 @@
 }
 
 /* ============================================================================
-   1. STICKY OPENING STAGE — Gothic Doors Swing -> Sunlit Altar -> Bottom Mist Hero
+   1. 4-BEAT CINEMATIC CHAPEL WALKTHROUGH
+   Beat 1 (is-approach): Camera glides forward to the slate-blue double doors
+   Beat 2 (is-opening):  Doors swing wide open revealing radiant altar light
+   Beat 3 (is-aisle):    Camera moves THROUGH archway down the flower-lined pews
+                         toward the sunlit altar with floating petals & motes
+   Beat 4 (is-there):    Camera settles gently at altar rail + hero reveals
    ============================================================================ */
 .pc-stage {
   position: sticky;
@@ -182,6 +187,7 @@
   overflow: hidden;
   background: #dfe8ef;
   z-index: 0;
+  perspective: 1100px;
 }
 
 .pc-film {
@@ -191,11 +197,21 @@
   width: var(--fw);
   height: var(--fh);
   margin: calc(var(--fh) / -2) 0 0 calc(var(--fw) / -2);
-  transform-origin: 50% 34%;
+  transform-origin: 50% 42%;
   will-change: transform, scale;
 }
 
-.pc-film > img,
+/* Interior altar dolly: starts wide showing pews & aisle flowers, moves FORWARD to altar! */
+.pc-altar-dolly {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: 50% 44%;
+  transform: scale(1.0) translateY(15%);
+  will-change: transform, opacity;
+  transition: opacity 1s ease 0.1s;
+}
+
 .pc-altar-img {
   position: absolute;
   inset: 0;
@@ -205,64 +221,199 @@
   display: block;
 }
 
-/* Interior altar softly revealed during walk */
-.pc-altar {
-  opacity: 0;
-  transition: opacity 0.9s ease 0.55s;
-}
-
-.pc-stage.is-walking .pc-altar,
-.pc-stage.is-there .pc-altar {
+.pc-stage.is-opening .pc-altar-dolly {
   opacity: 1;
+  transform: scale(1.02) translateY(14%);
 }
 
-.pc-stage.is-there .pc-film:not(.over) {
-  animation: pc-breathe 14s ease-in-out infinite alternate;
-}
-
-/* Seamless fade from altar lower half right into #fdfcf8 paper */
-.pc-film:not(.over)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    transparent 51%,
-    rgba(253, 252, 248, 0.9) 67%,
-    var(--paper) 82%
-  );
-  opacity: 0;
-  transition: opacity 0.85s ease;
-  pointer-events: none;
-}
-
-.pc-stage.is-there .pc-film:not(.over)::after {
+.pc-stage.is-aisle .pc-altar-dolly {
   opacity: 1;
+  animation: pc-aisle-walk 2.85s cubic-bezier(0.28, 0.1, 0.25, 1) forwards;
 }
 
-@keyframes pc-breathe {
-  to {
-    transform: scale(1.07);
+.pc-stage.is-near .pc-altar-dolly,
+.pc-stage.is-there .pc-altar-dolly {
+  opacity: 1;
+  animation: pc-altar-arrive-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes pc-aisle-walk {
+  0% {
+    transform: scale(1.0) translateY(15%);
+    filter: brightness(1.12);
+  }
+  28% {
+    transform: scale(1.14) translateY(8%);
+    filter: brightness(1.05);
+  }
+  65% {
+    transform: scale(1.36) translateY(-1%);
+    filter: brightness(1.02);
+  }
+  100% {
+    transform: scale(1.18) translateY(1%);
+    filter: brightness(1);
   }
 }
 
-/* Exterior chapel layer zooms smoothly through the doorway */
+@keyframes pc-altar-arrive-breathe {
+  0% {
+    transform: scale(1.02) translateY(0%);
+  }
+  100% {
+    transform: scale(1.1) translateY(-1.5%);
+  }
+}
+
+/* Soft pew/aisle vignette during walk for cinematic 3D depth */
+.pc-aisle-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 44%, transparent 34%, rgba(253, 252, 248, 0.55) 100%);
+  transition: opacity 0.9s ease;
+}
+
+.pc-stage.is-aisle .pc-aisle-vignette {
+  opacity: 0.75;
+}
+
+/* Drifting golden dust motes & delicate petals rushing past camera during aisle dolly */
+.pc-aisle-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.pc-stage.is-aisle .pc-aisle-particles,
+.pc-stage.is-near .pc-aisle-particles,
+.pc-stage.is-there .pc-aisle-particles {
+  opacity: 1;
+}
+
+.pc-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 232, 0.95), rgba(255, 224, 150, 0.35) 55%, transparent);
+  box-shadow: 0 0 10px 2px rgba(255, 236, 178, 0.55);
+  animation: pc-mote-drift 6.5s ease-in-out infinite;
+}
+
+.pc-stage.is-aisle .pc-mote {
+  animation-duration: 2.4s;
+  animation-name: pc-mote-rush;
+}
+
+@keyframes pc-mote-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0) scale(1.25);
+    opacity: 0.92;
+  }
+}
+
+@keyframes pc-mote-rush {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--dx, 36px), var(--dy, 48px), 0) scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pc-petal {
+  position: absolute;
+  width: 9px;
+  height: 12px;
+  border-radius: 70% 10% 70% 40%;
+  background: linear-gradient(135deg, #ffffff 0%, #eaf1f7 65%, #d6e4f0 100%);
+  box-shadow: 0 2px 6px rgba(39, 67, 95, 0.14);
+  opacity: 0;
+  animation: pc-petal-float 7.5s ease-in-out infinite;
+}
+
+.pc-stage.is-aisle .pc-petal {
+  animation: pc-petal-rush 2.6s ease-out infinite;
+}
+
+@keyframes pc-petal-float {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(26px, 140px, 0) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pc-petal-rush {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(var(--dx, 44px), var(--dy, 120px), 0) scale(1.9) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+/* Exterior chapel layer: Beat 1 approaches door, Beat 2 opens doors, Beat 3 glides right through! */
 .pc-exterior-wrap {
   position: absolute;
   inset: 0;
   z-index: 2;
   transform-origin: 50% 60%;
   will-change: transform, opacity;
+  transition: transform 0.95s cubic-bezier(0.32, 0.08, 0.25, 1), opacity 0.7s ease;
+}
+
+.pc-stage.is-approach .pc-exterior-wrap {
+  transform: scale(1.52) translateY(1.5%);
+  transition: transform 0.95s cubic-bezier(0.36, 0.05, 0.3, 1);
+}
+
+.pc-stage.is-opening .pc-exterior-wrap {
+  transform: scale(1.68) translateY(2%);
+  transition: transform 1.05s cubic-bezier(0.28, 0.12, 0.28, 1);
+}
+
+.pc-stage.is-aisle .pc-exterior-wrap {
+  transform: scale(4.8) translateY(4%);
+  opacity: 0;
   transition:
-    transform 2.8s cubic-bezier(0.32, 0.04, 0.22, 1),
-    opacity 0.9s ease 1.7s;
+    transform 1.35s cubic-bezier(0.45, 0.04, 0.65, 0.2),
+    opacity 0.65s ease 0.42s;
+  pointer-events: none;
 }
 
-.pc-stage.is-walking .pc-exterior-wrap {
-  transform: scale(3.2);
-}
-
+.pc-stage.is-near .pc-exterior-wrap,
 .pc-stage.is-there .pc-exterior-wrap {
-  transform: scale(3.2);
+  transform: scale(4.8);
   opacity: 0;
   pointer-events: none;
 }
@@ -277,14 +428,13 @@
   pointer-events: none;
 }
 
-/* Exact painted Gothic door leaves aligned to church-frame.webp cutout */
 .pc-door-aperture {
   position: absolute;
   left: 39.95%;
   top: 49.55%;
   width: 20.11%;
   height: 22.77%;
-  perspective: 960px;
+  perspective: 920px;
   z-index: 2;
   pointer-events: none;
 }
@@ -293,16 +443,17 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse at 50% 58%,
-    rgba(255, 250, 232, 0.95) 0%,
-    rgba(255, 246, 214, 0.5) 48%,
+    ellipse at 50% 56%,
+    rgba(255, 252, 236, 0.98) 0%,
+    rgba(255, 245, 206, 0.65) 45%,
     transparent 82%
   );
   opacity: 0;
-  transition: opacity 1s ease 0.15s;
+  transition: opacity 0.85s ease;
 }
 
-.pc-stage.is-walking .pc-door-glow {
+.pc-stage.is-opening .pc-door-glow,
+.pc-stage.is-aisle .pc-door-glow {
   opacity: 1;
 }
 
@@ -315,8 +466,8 @@
   transform-style: preserve-3d;
   backface-visibility: hidden;
   transition:
-    transform 1.75s cubic-bezier(0.28, 0.62, 0.3, 1),
-    filter 1.4s ease;
+    transform 1.2s cubic-bezier(0.28, 0.62, 0.3, 1),
+    filter 1.1s ease;
   will-change: transform;
 }
 
@@ -337,29 +488,73 @@
   transform-origin: right center;
 }
 
-.pc-stage.is-walking .pc-door-left {
-  transform: rotateY(-108deg);
-  filter: brightness(0.82);
+.pc-stage.is-opening .pc-door-left,
+.pc-stage.is-aisle .pc-door-left {
+  transform: rotateY(-116deg);
+  filter: brightness(0.8);
 }
 
-.pc-stage.is-walking .pc-door-right {
-  transform: rotateY(108deg);
-  filter: brightness(0.82);
+.pc-stage.is-opening .pc-door-right,
+.pc-stage.is-aisle .pc-door-right {
+  transform: rotateY(116deg);
+  filter: brightness(0.8);
 }
 
-/* 3 angled warm sun rays streaming from top-right inside vaulted chapel */
+/* Soft bright sanctuary flash right as camera crosses doorway threshold */
+.pc-threshold-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 253, 242, 0.96), rgba(253, 252, 248, 0.72) 55%, transparent 90%);
+  opacity: 0;
+}
+
+.pc-stage.is-aisle .pc-threshold-flash {
+  animation: pc-flash 1.1s ease-out forwards;
+}
+
+@keyframes pc-flash {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Seamless lower paper fade after arrival */
+.pc-film:not(.over)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 51%, rgba(253, 252, 248, 0.9) 67%, var(--paper) 82%);
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  pointer-events: none;
+}
+
+.pc-stage.is-there .pc-film:not(.over)::after {
+  opacity: 1;
+}
+
+/* 3 angled warm sunbeams streaming from top-right */
 .pc-rays {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   opacity: 0;
-  transition: opacity 2s ease;
+  transition: opacity 1.8s ease;
   overflow: hidden;
   pointer-events: none;
 }
 
+.pc-stage.is-aisle .pc-rays {
+  opacity: 0.34;
+}
+
 .pc-stage.is-there .pc-rays {
-  opacity: 0.42;
+  opacity: 0.44;
 }
 
 .pc-rays i {
@@ -370,10 +565,7 @@
   height: 95%;
   transform-origin: 100% 0;
   rotate: 38deg;
-  background: linear-gradient(
-    rgba(255, 246, 214, 0.95),
-    rgba(255, 240, 200, 0) 88%
-  );
+  background: linear-gradient(rgba(255, 246, 214, 0.95), rgba(255, 240, 200, 0) 88%);
   filter: blur(9px);
   animation: pc-ray 7s ease-in-out infinite alternate;
 }
@@ -401,13 +593,12 @@
   }
 }
 
-/* Bottom rising pearl mist (ZERO top mist so upper vaulted chapel shines!) */
 .pc-mist {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 4;
+  z-index: 5;
   height: max(52%, calc(94 * var(--u)));
   background: linear-gradient(
     transparent,
@@ -418,13 +609,12 @@
   opacity: 0;
   transform: translateY(34%);
   transition:
-    opacity 1.5s ease,
-    transform 2.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 1.3s ease,
+    transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
-.pc-stage.is-ready:not(.is-walking) .pc-mist {
+.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-aisle) .pc-mist {
   opacity: 0.96;
   transform: translateY(12%);
 }
@@ -435,18 +625,20 @@
   transform: none;
 }
 
-/* Full-hit-area Open Doors button with bottom pulsing navy pill */
 .pc-open {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 7;
   width: 100%;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.pc-stage.is-walking .pc-open,
+.pc-stage.is-approach .pc-open,
+.pc-stage.is-opening .pc-open,
+.pc-stage.is-aisle .pc-open,
+.pc-stage.is-near .pc-open,
 .pc-stage.is-there .pc-open {
   pointer-events: none;
 }
@@ -468,19 +660,18 @@
   letter-spacing: 0.05em;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
 }
 
 .pc-stage.is-ready .pc-open span {
   opacity: 1;
-  animation: pc-pulse 2.2s 1s ease-in-out infinite;
+  animation: pc-pulse 2.2s 0.8s ease-in-out infinite;
 }
 
-.pc-stage.is-waiting .pc-open span {
-  animation-duration: 1.1s !important;
-}
-
-.pc-stage.is-walking .pc-open span,
+.pc-stage.is-approach .pc-open span,
+.pc-stage.is-opening .pc-open span,
+.pc-stage.is-aisle .pc-open span,
+.pc-stage.is-near .pc-open span,
 .pc-stage.is-there .pc-open span {
   opacity: 0;
   animation: none;
@@ -492,7 +683,6 @@
   }
 }
 
-/* Circular corner cross-bud / skip medallion at exact 83.3% / 90.5% */
 .pc-film.over {
   z-index: 8;
   pointer-events: none;
@@ -518,7 +708,7 @@
   text-transform: uppercase;
   cursor: pointer;
   pointer-events: auto;
-  transition: opacity 0.9s 0.5s ease;
+  transition: opacity 0.7s ease;
 }
 
 .pc-corner svg {
@@ -537,12 +727,12 @@
   pointer-events: none;
 }
 
-/* Pre-open & Post-open hero typography (NO text-shadow; reads crisp on pearl mist!) */
+/* Pre-open & Post-open hero typography */
 .pc-words {
   position: absolute;
   left: calc(6 * var(--u));
   right: calc(6 * var(--u));
-  z-index: 5;
+  z-index: 6;
   text-align: center;
   color: var(--title-ink);
   pointer-events: none;
@@ -558,8 +748,8 @@
 }
 
 .pc-caps {
-  font: 600 clamp(14px, calc(3.9 * var(--u)), 20px) / 1.35 var(--caps);
-  letter-spacing: 0.17em;
+  font: 600 clamp(13px, calc(3.6 * var(--u)), 18px) / 1.35 var(--caps);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #76591f;
   text-wrap: balance;
@@ -592,36 +782,30 @@
 }
 
 .pc-hero-date {
-  font: 600 clamp(18px, calc(5 * var(--u)), 26px) / 1.3 var(--caps);
-  letter-spacing: 0.05em;
+  font: 600 clamp(17px, calc(4.8 * var(--u)), 24px) / 1.3 var(--caps);
+  letter-spacing: 0.06em;
   color: var(--title-ink);
 }
 
-/* Staggered blur-to-sharp entrance */
 .pc-words > * {
   opacity: 0;
   transform: translateY(14px);
   filter: blur(5px);
-  transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
 }
 
 .pc-inside > * {
   filter: none;
 }
 
-.pc-stage.is-ready:not(.is-walking) .pc-outside > * {
+.pc-stage.is-ready:not(.is-approach):not(.is-opening):not(.is-aisle):not(.is-near):not(.is-there) .pc-outside > * {
   opacity: 1;
   transform: none;
   filter: none;
-  transition: opacity 1.3s ease 0.25s, transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s, filter 1.2s ease 0.25s;
-}
-
-.pc-stage.is-ready:not(.is-walking) .pc-outside > *:nth-child(2) {
-  transition-delay: 0.45s;
-}
-
-.pc-stage.is-ready:not(.is-walking) .pc-outside > *:nth-child(3) {
-  transition-delay: 0.7s;
+  transition:
+    opacity 1.2s ease 0.2s,
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s,
+    filter 1.1s ease 0.2s;
 }
 
 .pc-stage.is-near .pc-inside > *,
@@ -629,26 +813,25 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 1.3s ease,
-    transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 1.1s ease,
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .pc-stage.is-near .pc-inside > .pc-delay-1,
 .pc-stage.is-there .pc-inside > .pc-delay-1 {
-  transition-delay: 0.4s;
+  transition-delay: 0.25s;
 }
 
 .pc-stage.is-near .pc-inside > .pc-delay-2,
 .pc-stage.is-there .pc-inside > .pc-delay-2 {
-  transition-delay: 0.75s;
+  transition-delay: 0.55s;
 }
 
 .pc-stage.is-near .pc-inside > .pc-delay-3,
 .pc-stage.is-there .pc-inside > .pc-delay-3 {
-  transition-delay: 1.25s;
+  transition-delay: 0.95s;
 }
 
-/* Scroll down button positioned right at the bottom seam overlapping stage */
 .pc-down {
   position: absolute;
   left: 50%;
@@ -666,7 +849,7 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1s 1.8s ease;
+  transition: opacity 1s 1.4s ease;
   z-index: 3;
 }
 
@@ -693,7 +876,7 @@
 }
 
 /* ============================================================================
-   2. INVITATION SECTION (.invite, .sprays peeking into hero, .bible, .couple.own.fades)
+   2. INVITATION SECTION
    ============================================================================ */
 .pc-invite {
   position: relative;
@@ -706,7 +889,7 @@
   margin: 0 calc(-9 * var(--u));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1.2s 0.6s ease;
+  transition: opacity 1.2s 0.5s ease;
   --o: clamp(0, calc((var(--p, 1) - 0.08) * 3.4), 1);
 }
 
@@ -761,7 +944,6 @@
   color: #76591f;
 }
 
-/* Flush-left alpha-faded wedding-dress cutout portrait */
 .pc-couple-own {
   position: relative;
   width: calc(84 * var(--u));
@@ -780,7 +962,6 @@
   margin: 0 auto calc(4 * var(--u));
 }
 
-/* Word-by-word scroll illumination driven by --p & --i */
 .pc-message {
   max-width: 17em;
   margin: 0 auto calc(13 * var(--u));
@@ -819,14 +1000,14 @@
 }
 
 /* ============================================================================
-   3. PROMISE / INTERLOCKING RINGS (Exact 200svh sticky pin + 3D oval clip-path)
+   3. WOW-FACTOR INTERLOCKING GOLD RINGS (#pc-promise)
    ============================================================================ */
 .pc-promise {
   position: relative;
-  height: 200svh;
-  margin: -16svh 0 -14svh;
+  height: 205svh;
+  margin: -14svh 0 -12svh;
   --j: clamp(0, calc(var(--p, 1) * 1.55), 1);
-  --k: clamp(0, calc((var(--p, 1) - 0.62) * 5), 1);
+  --k: clamp(0, calc((var(--p, 1) - 0.6) * 4.5), 1);
 }
 
 .pc-promise-view {
@@ -839,7 +1020,7 @@
   justify-content: center;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 48%, rgba(206, 223, 237, 0.75), transparent 62%);
+  background: radial-gradient(circle at 50% 48%, rgba(206, 223, 237, 0.78), transparent 64%);
 }
 
 .pc-promise-name {
@@ -850,43 +1031,194 @@
 }
 
 .pc-promise-name.a {
-  transform: translateX(calc((1 - var(--j)) * -46 * var(--u)));
+  transform: translateX(calc((1 - var(--j)) * -48 * var(--u)));
 }
 
 .pc-promise-name.b {
-  transform: translateX(calc((1 - var(--j)) * 46 * var(--u)));
+  transform: translateX(calc((1 - var(--j)) * 48 * var(--u)));
 }
 
 .pc-rings {
   position: relative;
-  width: calc(80 * var(--u));
-  height: calc(46 * var(--u));
-  margin: calc(3 * var(--u)) 0;
+  width: calc(84 * var(--u));
+  height: calc(50 * var(--u));
+  margin: calc(4 * var(--u)) 0;
 }
 
+/* Radiant golden burst bloom */
 .pc-shine {
   position: absolute;
-  inset: -34%;
+  inset: -44%;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(255, 236, 186, 0.95),
-    rgba(255, 240, 205, 0.4) 45%,
+    rgba(255, 240, 190, 0.96),
+    rgba(255, 228, 152, 0.5) 38%,
+    rgba(255, 245, 215, 0.16) 66%,
     transparent
   );
   opacity: var(--k);
-  scale: calc(0.4 + var(--k) * 0.6);
+  scale: calc(0.35 + var(--k) * 0.85);
+  animation: pc-glow-pulse 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes pc-glow-pulse {
+  from {
+    filter: brightness(0.96);
+  }
+  to {
+    filter: brightness(1.16);
+  }
+}
+
+/* Expanding concentric champagne halo ripples when rings lock */
+.pc-halo-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  margin: calc(-18 * var(--u)) 0 0 calc(-18 * var(--u));
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 180, 96, 0.72);
+  opacity: 0;
   pointer-events: none;
+}
+
+.pc-halo-ripple.r1 {
+  animation: pc-ripple-out 3.2s ease-out infinite;
+}
+
+.pc-halo-ripple.r2 {
+  animation: pc-ripple-out 3.2s 1.6s ease-out infinite;
+}
+
+.pc-halo-wrap {
+  position: absolute;
+  inset: 0;
+  opacity: var(--k);
+  pointer-events: none;
+}
+
+@keyframes pc-ripple-out {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+/* Metallic sheen sweep gliding across gold bands */
+.pc-ring-shimmer-rect {
+  animation: pc-ring-sheen-sweep 3.8s ease-in-out infinite;
+}
+
+@keyframes pc-ring-sheen-sweep {
+  0% {
+    transform: skewX(-24deg) translateX(-40px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  58% {
+    transform: skewX(-24deg) translateX(285px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: skewX(-24deg) translateX(300px);
+    opacity: 0;
+  }
+}
+
+/* Twinkling 4-point diamond stars popping around locked rings */
+.pc-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--k);
+}
+
+.pc-star {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  animation: pc-star-twinkle 2.2s ease-in-out infinite;
+}
+
+.pc-star::before,
+.pc-star::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: linear-gradient(90deg, transparent, #fffef6 50%, transparent);
+  filter: drop-shadow(0 0 5px rgba(235, 198, 108, 0.95));
+  transform: translate(-50%, -50%);
+}
+
+.pc-star::before {
+  width: 100%;
+  height: 2px;
+}
+
+.pc-star::after {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #fffef6 50%, transparent);
+}
+
+@keyframes pc-star-twinkle {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2) rotate(32deg);
+    opacity: 1;
+  }
+}
+
+/* Golden stardust dots around ring chamber */
+.pc-stardust {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f8e2a2;
+  box-shadow: 0 0 8px 2px rgba(226, 185, 92, 0.72);
+  opacity: 0;
+  animation: pc-dust-float 3.4s ease-in-out infinite;
+}
+
+@keyframes pc-dust-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-28px) scale(1.1);
+    opacity: 0;
+  }
 }
 
 .pc-ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(42 * var(--u));
+  width: calc(44 * var(--u));
   aspect-ratio: 210 / 134;
-  margin: calc(-13.4 * var(--u)) 0 0 calc(-21 * var(--u));
-  filter: drop-shadow(0 calc(3 * var(--u)) calc(2 * var(--u)) rgba(90, 75, 40, 0.22));
+  margin: calc(-14 * var(--u)) 0 0 calc(-22 * var(--u));
+  filter: drop-shadow(0 calc(3.2 * var(--u)) calc(2.4 * var(--u)) rgba(90, 72, 34, 0.26));
   will-change: transform, opacity;
 }
 
@@ -898,40 +1230,47 @@
 
 .pc-ring.a {
   transform:
-    translateX(calc((-13 - (1 - var(--j)) * 62) * var(--u)))
-    rotate(calc(-12deg - (1 - var(--j)) * 250deg));
+    translateX(calc((-13.5 - (1 - var(--j)) * 64) * var(--u)))
+    rotate(calc(-12deg - (1 - var(--j)) * 255deg))
+    scale(calc(0.95 + var(--k) * 0.08));
 }
 
 .pc-ring.b {
   transform:
-    translateX(calc((13 + (1 - var(--j)) * 62) * var(--u)))
-    rotate(calc(12deg + (1 - var(--j)) * 250deg));
+    translateX(calc((13.5 + (1 - var(--j)) * 64) * var(--u)))
+    rotate(calc(12deg + (1 - var(--j)) * 255deg))
+    scale(calc(0.95 + var(--k) * 0.08));
 }
 
-/* Top half of ring A crosses OVER ring B, bottom half passes UNDER -> true interlocking! */
 .pc-ring.over {
   clip-path: inset(0 0 50% 0);
   filter: none;
-  opacity: clamp(0, calc((var(--j) - 0.9) * 20), 1);
+  opacity: clamp(0, calc((var(--j) - 0.88) * 18), 1);
   transform:
-    translateX(calc((-13 - (1 - var(--j)) * 62) * var(--u)))
-    rotate(calc(-12deg - (1 - var(--j)) * 250deg));
+    translateX(calc((-13.5 - (1 - var(--j)) * 64) * var(--u)))
+    rotate(calc(-12deg - (1 - var(--j)) * 255deg))
+    scale(calc(0.95 + var(--k) * 0.08));
 }
 
 .pc-vow {
-  margin-top: calc(8 * var(--u));
+  margin-top: calc(7 * var(--u));
   opacity: var(--k);
   transform: translateY(calc((1 - var(--k)) * 18px));
-  font: italic 500 clamp(17px, calc(4.4 * var(--u)), 21px) / 1.3 var(--caps);
-  color: var(--soft);
+  font: italic 500 clamp(18px, calc(4.6 * var(--u)), 22px) / 1.3 var(--caps);
+  color: var(--gold);
   letter-spacing: 0.08em;
 }
 
 /* ============================================================================
-   4. MAIN EVENT — 50u Swinging Bells, Date Grid, Frosted Countdown
+   4. CHRONOLOGICAL CEREMONY BLOCKS (Betrothal first, then Wedding)
    ============================================================================ */
+.pc-ceremony-block + .pc-ceremony-block {
+  border-top: 1px solid rgba(217, 199, 159, 0.7);
+  padding-top: calc(10 * var(--u));
+}
+
 .pc-main-event {
-  padding: calc(6 * var(--u)) calc(7 * var(--u)) calc(16 * var(--u));
+  padding: calc(6 * var(--u)) calc(7 * var(--u)) calc(12 * var(--u));
 }
 
 .pc-bells {
@@ -1020,24 +1359,23 @@
   gap: 10px;
 }
 
-/* ============================================================================
-   5. VENUE — 7px White Arch Window Parallax + Rotating Bouquet
-   ============================================================================ */
+/* Arch-framed real stylized church print with subtle animated light sheen */
 .pc-venue {
-  padding: 0 calc(8 * var(--u)) calc(16 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u));
 }
 
 .pc-window {
   position: relative;
-  width: calc(74 * var(--u));
-  margin: 0 auto calc(10 * var(--u));
+  width: calc(76 * var(--u));
+  margin: 0 auto calc(9 * var(--u));
 }
 
 .pc-glass {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 4;
   border: 7px solid #fff;
-  border-radius: calc(37 * var(--u)) calc(37 * var(--u)) 16px 16px;
+  border-radius: calc(38 * var(--u)) calc(38 * var(--u)) 16px 16px;
   box-shadow:
     0 0 0 1px var(--gold),
     0 26px 40px -20px rgba(50, 80, 110, 0.6);
@@ -1047,18 +1385,42 @@
 .pc-glass img {
   display: block;
   width: 100%;
-  height: 128%;
+  height: 118%;
   object-fit: cover;
-  object-position: 50% 24%;
-  transform: translateY(calc(var(--p, 0.5) * -21%)) scale(calc(1.16 - var(--p, 0.5) * 0.14));
+  object-position: 50% 30%;
+  transform: translateY(calc(var(--p, 0.5) * -12%)) scale(calc(1.12 - var(--p, 0.5) * 0.1));
   will-change: transform;
+}
+
+.pc-glass-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 251, 232, 0.34) 48%,
+    transparent 68%
+  );
+  animation: pc-window-sheen 6.8s ease-in-out infinite alternate;
+}
+
+@keyframes pc-window-sheen {
+  from {
+    transform: translateX(-28%);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateX(28%);
+    opacity: 0.85;
+  }
 }
 
 .pc-bouquet {
   position: absolute;
   right: calc(-9 * var(--u));
   bottom: calc(-9 * var(--u));
-  width: calc(36 * var(--u));
+  width: calc(34 * var(--u));
   transform-origin: 50% 90%;
   transform: rotate(calc(20deg - var(--p, 0.5) * 24deg));
   filter: drop-shadow(0 10px 8px rgba(50, 70, 90, 0.25));
@@ -1083,9 +1445,7 @@
   margin-top: 22px;
 }
 
-/* ============================================================================
-   6. RECEPTION — Tall 1000/1180 Hall Backdrop, 10 Orbs, Double-Inset Card
-   ============================================================================ */
+/* Reception Card (full hall backdrop shown on primary ceremony, sleek card on both) */
 .pc-reception {
   position: relative;
 }
@@ -1137,7 +1497,7 @@
 
 .pc-reception-card {
   position: relative;
-  margin: calc(-24 * var(--u)) calc(7 * var(--u)) calc(16 * var(--u));
+  margin: calc(-24 * var(--u)) calc(7 * var(--u)) calc(14 * var(--u));
   padding: calc(8 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.95);
@@ -1148,160 +1508,86 @@
     0 26px 40px -22px rgba(50, 80, 110, 0.55);
 }
 
-/* ============================================================================
-   7. CELEBRATIONS — Alternating 2-Column List
-   ============================================================================ */
-.pc-functions {
-  padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
-}
-
-.pc-function {
-  display: grid;
-  grid-template-columns: calc(29 * var(--u)) 1fr;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  padding: calc(7 * var(--u)) 0;
-  text-align: left;
-}
-
-.pc-function + .pc-function {
-  border-top: 1px solid var(--line);
-}
-
-.pc-function.even {
-  grid-template-columns: 1fr calc(29 * var(--u));
-  text-align: right;
-}
-
-.pc-function.even .pc-medal {
-  order: 2;
-}
-
-.pc-medal {
-  display: block;
-  width: 100%;
-  max-height: calc(40 * var(--u));
-  object-fit: contain;
-  transform-origin: 50% 12%;
-  animation: pc-ring 3.6s ease-in-out infinite;
-}
-
-.pc-function h3 {
-  margin-bottom: 5px;
-  font: 400 calc(8 * var(--u)) / 1.15 var(--title);
-  color: var(--title-ink);
-}
-
-.pc-function .place {
-  margin-top: 5px;
-  color: var(--soft);
-  white-space: pre-line;
-}
-
-.pc-function .pc-button {
-  min-height: 44px;
-  margin-top: 12px;
-  padding: 6px 18px;
-  font-size: 17px;
+.pc-reception-card--standalone {
+  margin: calc(4 * var(--u)) calc(7 * var(--u)) calc(14 * var(--u));
 }
 
 /* ============================================================================
-   8. MOMENTS GALLERY — 78% Snap Arch Cards + Native Lightbox
-   ============================================================================ */
-.pc-gallery {
-  padding: calc(4 * var(--u)) 0 calc(12 * var(--u));
-}
-
-.pc-strip {
-  display: flex;
-  gap: 14px;
-  padding: 4px calc(8 * var(--u)) 30px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.pc-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.pc-strip button {
-  flex: 0 0 78%;
-  padding: 7px;
-  border: 0;
-  border-radius: calc(30 * var(--u)) calc(30 * var(--u)) 14px 14px;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 18px 24px -14px rgba(50, 80, 110, 0.6);
-  scroll-snap-align: center;
-  cursor: pointer;
-}
-
-.pc-strip button:only-child {
-  flex-basis: 100%;
-}
-
-.pc-strip img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 25%;
-  border-radius: calc(28 * var(--u)) calc(28 * var(--u)) 9px 9px;
-}
-
-.pc-lightbox {
-  padding: 0;
-  border: none;
-  background: transparent;
-  max-width: 92vw;
-  max-height: 92dvh;
-  margin: auto;
-  overflow: visible;
-}
-
-.pc-lightbox::backdrop {
-  background: rgba(24, 42, 60, 0.86);
-  backdrop-filter: blur(6px);
-}
-
-.pc-lightbox-img {
-  max-width: 90vw;
-  max-height: 82dvh;
-  border-radius: 14px;
-  border: 4px solid var(--paper);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  display: block;
-}
-
-.pc-lightbox-close {
-  position: fixed;
-  top: 18px;
-  right: 18px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #d9bd80;
-  background: var(--deep);
-  color: #fffaf0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-/* ============================================================================
-   9. EMBEDDED ROUTE MAP SECTION
+   5. MINIMAL CLICKABLE ROUTE MAPS (NO expand button, NO zoom buttons!)
    ============================================================================ */
 .pc-map-section {
   position: relative;
-  padding: calc(10 * var(--u)) calc(5 * var(--u)) calc(14 * var(--u));
+  padding: calc(10 * var(--u)) calc(7 * var(--u)) calc(14 * var(--u));
   border-top: 1px solid rgba(217, 199, 159, 0.55);
   background: linear-gradient(180deg, rgba(238, 244, 249, 0.45), var(--paper));
 }
 
+.pc-min-maps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+}
+
+.pc-min-map-title {
+  font: 400 calc(8.2 * var(--u)) / 1.15 var(--title);
+  color: var(--title-ink);
+  margin-bottom: 4px;
+}
+
+.pc-min-map-sub {
+  font-size: clamp(16px, calc(4.2 * var(--u)), 19px);
+  color: var(--soft);
+  margin-bottom: 12px;
+}
+
+.pc-min-map-link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 6px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 34px -18px rgba(39, 67, 95, 0.42);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pc-min-map-link:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px var(--gold),
+    0 22px 40px -18px rgba(39, 67, 95, 0.52);
+}
+
+.pc-min-map-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1000 / 640;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.pc-min-map-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid #d9bd80;
+  background: rgba(47, 80, 111, 0.92);
+  color: #fffaf0;
+  font: 600 13px / 1 var(--caps);
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(4px);
+}
+
 /* ============================================================================
-   10. FAREWELL FOOTER — Garlands, Cross, Compliments, Blue Gradient Band
+   6. FAREWELL FOOTER
    ============================================================================ */
 .pc-farewell {
   position: relative;
@@ -1472,9 +1758,6 @@
   color: rgba(255, 250, 240, 0.9);
 }
 
-/* ============================================================================
-   MUSIC TOGGLE — Fixed 48px gold-rimmed circle inside column edge
-   ============================================================================ */
 .pc-music {
   position: fixed;
   z-index: 20;

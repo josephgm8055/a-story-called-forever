@@ -31,6 +31,10 @@ export interface EventDetail {
   venueHeading: string;
   venueName: string;
   venueSub: string;
+  churchImageSrc: string;
+  churchImageAlt: string;
+  mapPreviewSrc: string;
+  mapPreviewAlt: string;
   directionsUrl: string;
   directionsLabel: string;
   calendarTitle: string;
@@ -46,17 +50,6 @@ export interface EventDetail {
   };
 }
 
-export interface CelebrationItem {
-  title: string;
-  weekday: string;
-  dateFull: string;
-  time?: string;
-  venueLine1: string;
-  venueLine2?: string;
-  directionsUrl?: string;
-  directionsAria?: string;
-}
-
 export interface ResidenceInfo {
   title: string;
   lines: readonly string[];
@@ -70,6 +63,7 @@ export interface PearlChapelContent {
   secondName: string;
   pairLabel: string;
   monogram: string;
+  eventTitleLabel: string;
   introEyebrow: string;
   heroEyebrow: string;
   heroDateLabel: string;
@@ -78,7 +72,7 @@ export interface PearlChapelContent {
   invitationMessage: string;
   people: readonly [PersonBlock, PersonBlock];
   mainEvent: EventDetail;
-  celebrations: readonly CelebrationItem[];
+  events: readonly EventDetail[];
   defaultMapKey: "engagement" | "wedding";
   compliments: readonly string[];
   residence: ResidenceInfo;
@@ -170,14 +164,18 @@ const GROOM_BLOCK: PersonBlock = {
   lines: [
     "Son of Mr. George Joseph & Mrs. Molly George",
     "Mukalel House",
-    "Nambyakulam, Kothanalloor",
+    "Kurumulloor PO, Kanakkary",
+    "Kottayam, Kerala 686632",
   ],
 };
 
 /**
  * Full dynamic content model for the Pearl Chapel wedding invitation experience.
- * Adapts names order, host message, family block, main ceremony vs secondary
- * celebrations, map target, best compliments, residence, and guest greeting.
+ * - When `scope === "both"`, ALWAYS lists Betrothal first and Wedding second,
+ *   labels titles & eyebrows "Betrothal & Wedding", and exposes both church artworks
+ *   and both minimal route maps.
+ * - When `scope === "engagement"` or `"wedding"`, shows only that ceremony.
+ * - Name order, host wording, people order, compliments, and residence adapt by `side`.
  */
 export function getPearlChapelContent(options: {
   side?: HouseholdSide;
@@ -211,11 +209,15 @@ export function getPearlChapelContent(options: {
     time: "12:00 PM",
     startsAtIso: "2027-01-16T12:00:00+05:30",
     endsAtIso: "2027-01-16T15:00:00+05:30",
-    venueHeading: "The Church",
+    venueHeading: "Betrothal Church",
     venueName: "St. Mary’s Mount Church",
     venueSub: "Mannar",
+    churchImageSrc: "/pearl-chapel/church-betrothal.webp",
+    churchImageAlt: "St. Mary’s Mount Church, Mannar with stone cross",
+    mapPreviewSrc: "/images/mannar-map-preview.svg",
+    mapPreviewAlt: "Route map to St. Mary’s Mount Church, Mannar",
     directionsUrl: "https://maps.app.goo.gl/VJc5gVV3a9TiDniWA",
-    directionsLabel: "Directions: Betrothal",
+    directionsLabel: "Directions: St. Mary’s Mount Church, Mannar",
     calendarTitle: `${pairLabel} – Betrothal Invitation`,
     calendarLocation: "St. Mary’s Mount Church, Mannar",
     calendarUrl: buildGoogleCalendarUrl({
@@ -225,7 +227,7 @@ export function getPearlChapelContent(options: {
       location: "St. Mary’s Mount Church, Mannar",
     }),
     reception: {
-      heading: "Reception",
+      heading: "Betrothal Reception",
       weekday: "Saturday",
       dateFull: "16 January 2027",
       hallName: "St. George Parish Hall",
@@ -245,11 +247,15 @@ export function getPearlChapelContent(options: {
     time: "11:00 AM",
     startsAtIso: "2027-01-23T11:00:00+05:30",
     endsAtIso: "2027-01-23T14:30:00+05:30",
-    venueHeading: "The Church",
+    venueHeading: "Wedding Church",
     venueName: "St. Thomas Mount Church",
     venueSub: "Nambyakulam",
+    churchImageSrc: "/pearl-chapel/church-wedding.webp",
+    churchImageAlt: "St. Thomas Mount Church, Nambyakulam with statue of Jesus Christ",
+    mapPreviewSrc: "/images/kothanalloor-map-preview.svg",
+    mapPreviewAlt: "Route map to St. Thomas Mount Church, Nambyakulam",
     directionsUrl: "https://maps.app.goo.gl/bwhDvwgFPsxzjsZm9?g_st=ac",
-    directionsLabel: "Directions: Wedding",
+    directionsLabel: "Directions: St. Thomas Mount Church, Nambyakulam",
     calendarTitle: `${pairLabel} – Wedding Invitation`,
     calendarLocation: "St. Thomas Mount Church, Nambyakulam",
     calendarUrl: buildGoogleCalendarUrl({
@@ -268,62 +274,26 @@ export function getPearlChapelContent(options: {
     },
   };
 
-  // Pick featured event & secondary celebrations based on ceremony scope and inviting side
-  let mainEvent: EventDetail;
-  let celebrations: readonly CelebrationItem[];
+  let events: readonly EventDetail[];
+  let eventTitleLabel: string;
+  let heroDateLabel: string;
   let occasionPhrase: string;
 
   if (scope === "engagement") {
-    mainEvent = betrothalEvent;
-    celebrations = [];
+    events = [betrothalEvent];
+    eventTitleLabel = "Betrothal";
+    heroDateLabel = "16 January 2027";
     occasionPhrase = "joyful occasion of the Betrothal";
   } else if (scope === "wedding") {
-    mainEvent = weddingEvent;
-    celebrations = [];
+    events = [weddingEvent];
+    eventTitleLabel = "Wedding";
+    heroDateLabel = "23 January 2027";
     occasionPhrase = "joyful occasion of the Wedding";
-  } else if (isGroom) {
-    mainEvent = weddingEvent;
-    celebrations = [
-      {
-        title: "Betrothal",
-        weekday: "Saturday",
-        dateFull: "16 January 2027",
-        time: "12:00 PM",
-        venueLine1: "St. Mary’s Mount Church",
-        venueLine2: "Mannar",
-        directionsUrl: "https://maps.app.goo.gl/VJc5gVV3a9TiDniWA",
-        directionsAria: "Directions: Betrothal",
-      },
-      {
-        title: "Betrothal Reception",
-        weekday: "Saturday",
-        dateFull: "16 January 2027",
-        venueLine1: "St. George Parish Hall",
-        venueLine2: "Soon after the betrothal",
-      },
-    ];
-    occasionPhrase = "joyful occasions of the Betrothal & Wedding";
   } else {
-    mainEvent = betrothalEvent;
-    celebrations = [
-      {
-        title: "Wedding",
-        weekday: "Saturday",
-        dateFull: "23 January 2027",
-        time: "11:00 AM",
-        venueLine1: "St. Thomas Mount Church",
-        venueLine2: "Nambyakulam",
-        directionsUrl: "https://maps.app.goo.gl/bwhDvwgFPsxzjsZm9?g_st=ac",
-        directionsAria: "Directions: Wedding",
-      },
-      {
-        title: "Wedding Reception",
-        weekday: "Saturday",
-        dateFull: "23 January 2027",
-        venueLine1: "Church Parish Hall",
-        venueLine2: "Nambyakulam",
-      },
-    ];
+    // Chronological: Betrothal (16 Jan) FIRST, then Wedding (23 Jan) SECOND
+    events = [betrothalEvent, weddingEvent];
+    eventTitleLabel = "Betrothal & Wedding";
+    heroDateLabel = "16 & 23 January 2027";
     occasionPhrase = "joyful occasions of the Betrothal & Wedding";
   }
 
@@ -350,25 +320,15 @@ export function getPearlChapelContent(options: {
     : isGroom
       ? {
           title: "Residence",
-          lines: ["Mukalel House", "Nambyakulam, Kanakkary P.O.", "Kottayam, Kerala 686632"],
+          lines: ["Mukalel House", "Kurumulloor PO, Kanakkary", "Kottayam, Kerala 686632"],
         }
       : {
           title: "Residences",
           lines: [
-            "Mukalel House · Nambyakulam, Kanakkary P.O.",
-            "Chakkalayil House · Poozhikol P.O., Mannar",
-            "Kottayam, Kerala",
+            "Mukalel House, Kurumulloor PO, Kanakkary, Kottayam 686632",
+            "Chakkalayil House, Poozhikol P.O., Mannar, Kottayam",
           ],
         };
-
-  const eventWord =
-    scope === "engagement"
-      ? "Betrothal"
-      : scope === "wedding"
-        ? "Wedding"
-        : mainEvent.id === "wedding"
-          ? "Wedding"
-          : "Betrothal";
 
   return {
     side,
@@ -378,19 +338,20 @@ export function getPearlChapelContent(options: {
     secondName,
     pairLabel,
     monogram,
-    introEyebrow: `You are invited to the ${eventWord} of`,
-    heroEyebrow: `The ${eventWord} of`,
-    heroDateLabel: mainEvent.dateFull,
+    eventTitleLabel,
+    introEyebrow: `You are invited to the ${eventTitleLabel} of`,
+    heroEyebrow: `The ${eventTitleLabel} of`,
+    heroDateLabel,
     bibleVerse:
       "“So they are no longer two, but one flesh. Therefore what God has joined together, let no one separate.”",
     bibleRef: "Matthew 19:6",
     invitationMessage,
     people,
-    mainEvent,
-    celebrations,
-    defaultMapKey: mainEvent.id === "wedding" ? "wedding" : "engagement",
+    mainEvent: events[0]!,
+    events,
+    defaultMapKey: scope === "wedding" ? "wedding" : "engagement",
     compliments,
     residence,
-    whatsappShareText: `${pairLabel} invite you to their ${eventWord.toLowerCase()}`,
+    whatsappShareText: `${pairLabel} invite you to their ${eventTitleLabel}`,
   };
 }

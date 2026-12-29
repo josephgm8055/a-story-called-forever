@@ -1,72 +1,64 @@
 "use client";
 
 /**
- * Photorealistic 3D tilted oval champagne-gold wedding band (`210:134` aspect)
- * designed so ring A and ring B genuinely interlock when `.pc-ring.over` clips
- * the top half (`inset(0 0 50% 0)`) of ring A over ring B.
+ * High-luxury 3D tilted oval champagne-gold wedding band (`210:134` aspect)
+ * with satin-gold bevels, rose-champagne inner reflections, and a continuous
+ * animated metallic sheen sweep gliding across the band face.
  */
 export function GoldRingSvg({ idSuffix }: { idSuffix: string }) {
   const outerRim = `pc-r-outer-${idSuffix}`;
   const bandFace = `pc-r-face-${idSuffix}`;
   const innerWall = `pc-r-inner-${idSuffix}`;
   const sheen = `pc-r-sheen-${idSuffix}`;
-  const rimEdge = `pc-r-edge-${idSuffix}`;
+  const sweep = `pc-r-sweep-${idSuffix}`;
+  const clipBand = `pc-r-clip-${idSuffix}`;
 
   return (
     <svg viewBox="0 0 210 134" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id={outerRim} x1="18" y1="18" x2="192" y2="118" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#c79a42" />
-          <stop offset="18%" stopColor="#fae8b3" />
-          <stop offset="36%" stopColor="#e5be67" />
-          <stop offset="56%" stopColor="#fff6d6" />
-          <stop offset="76%" stopColor="#b98a35" />
-          <stop offset="100%" stopColor="#7f5b1d" />
+        <linearGradient id={outerRim} x1="12" y1="10" x2="198" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#b88935" />
+          <stop offset="16%" stopColor="#fff0be" />
+          <stop offset="34%" stopColor="#e3b659" />
+          <stop offset="52%" stopColor="#fff9e2" />
+          <stop offset="70%" stopColor="#c4943a" />
+          <stop offset="86%" stopColor="#f6df9e" />
+          <stop offset="100%" stopColor="#7a561a" />
         </linearGradient>
-        <linearGradient id={bandFace} x1="25" y1="12" x2="180" y2="122" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fff1c4" />
-          <stop offset="22%" stopColor="#d8ae58" />
-          <stop offset="48%" stopColor="#9d742b" />
-          <stop offset="68%" stopColor="#f9e6b2" />
-          <stop offset="88%" stopColor="#c7983e" />
-          <stop offset="100%" stopColor="#856020" />
+        <linearGradient id={bandFace} x1="20" y1="8" x2="188" y2="126" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fff5d0" />
+          <stop offset="20%" stopColor="#dca94f" />
+          <stop offset="44%" stopColor="#9d7126" />
+          <stop offset="64%" stopColor="#fae7b1" />
+          <stop offset="84%" stopColor="#c7953b" />
+          <stop offset="100%" stopColor="#805a1b" />
         </linearGradient>
-        <linearGradient id={innerWall} x1="105" y1="20" x2="105" y2="112" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#785419" />
-          <stop offset="42%" stopColor="#d6ae5d" />
-          <stop offset="70%" stopColor="#f8e8be" />
-          <stop offset="100%" stopColor="#8f6823" />
+        <linearGradient id={innerWall} x1="105" y1="18" x2="105" y2="114" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6c4b14" />
+          <stop offset="35%" stopColor="#d8ad56" />
+          <stop offset="66%" stopColor="#fdf0c7" />
+          <stop offset="100%" stopColor="#8c6320" />
         </linearGradient>
-        <linearGradient id={sheen} x1="35" y1="20" x2="118" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="55%" stopColor="#fff4cf" stopOpacity="0.4" />
+        <linearGradient id={sheen} x1="30" y1="18" x2="126" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+          <stop offset="52%" stopColor="#fff5d4" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id={rimEdge} x1="0" y1="67" x2="210" y2="67" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fff5d4" stopOpacity="0.8" />
-          <stop offset="50%" stopColor="#9a722a" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#fff4cf" stopOpacity="0.7" />
+        <linearGradient id={sweep} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="45%" stopColor="#fffdf2" stopOpacity="0.88" />
+          <stop offset="55%" stopColor="#fff7d6" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
+        <mask id={clipBand}>
+          <ellipse cx="105" cy="66" rx="86" ry="49" stroke="#ffffff" strokeWidth="19" fill="none" />
+        </mask>
       </defs>
 
-      {/* Recessed inner gold wall (3D thickness illusion) */}
-      <ellipse
-        cx="105"
-        cy="69"
-        rx="82"
-        ry="46"
-        stroke={`url(#${innerWall})`}
-        strokeWidth="13.5"
-      />
+      {/* Recessed inner gold wall (3D thickness) */}
+      <ellipse cx="105" cy="70" rx="82" ry="46" stroke={`url(#${innerWall})`} strokeWidth="14" />
       {/* Main convex outer gold band */}
-      <ellipse
-        cx="105"
-        cy="66"
-        rx="86"
-        ry="49"
-        stroke={`url(#${outerRim})`}
-        strokeWidth="18"
-      />
+      <ellipse cx="105" cy="66" rx="86" ry="49" stroke={`url(#${outerRim})`} strokeWidth="18.5" />
       {/* Polished chamfer crest */}
       <ellipse
         cx="105"
@@ -74,45 +66,59 @@ export function GoldRingSvg({ idSuffix }: { idSuffix: string }) {
         rx="86"
         ry="49"
         stroke={`url(#${bandFace})`}
-        strokeWidth="11"
-        strokeOpacity="0.65"
+        strokeWidth="11.5"
+        strokeOpacity="0.68"
       />
-      {/* Thin dark antique hairline around inner bevel */}
+      {/* Animated shimmer sweep across metallic surface */}
+      <g mask={`url(#${clipBand})`}>
+        <rect
+          x="-60"
+          y="-10"
+          width="74"
+          height="160"
+          fill={`url(#${sweep})`}
+          transform="skewX(-24)"
+          className="pc-ring-shimmer-rect"
+        />
+      </g>
+      {/* Inner recessed hairline */}
       <ellipse
         cx="105"
         cy="66"
-        rx="77.2"
-        ry="40.5"
-        stroke="#78561d"
-        strokeOpacity="0.32"
+        rx="77"
+        ry="40"
+        stroke="#6f4d18"
+        strokeOpacity="0.34"
         strokeWidth="1.4"
       />
       {/* Outer micro edge highlight */}
       <ellipse
         cx="105"
         cy="66"
-        rx="94.5"
-        ry="57.2"
-        stroke={`url(#${rimEdge})`}
-        strokeWidth="1.2"
+        rx="95"
+        ry="57.5"
+        stroke="#fff5d2"
+        strokeOpacity="0.68"
+        strokeWidth="1.3"
       />
       {/* Specular pearl light arcs */}
       <path
-        d="M34 49 C50 25, 108 15, 152 27"
+        d="M32 50 C48 24, 108 13, 156 26"
         stroke={`url(#${sheen})`}
-        strokeWidth="4.2"
+        strokeWidth="4.4"
         strokeLinecap="round"
       />
       <path
-        d="M174 84 C156 108, 102 118, 60 106"
-        stroke="#fff6dc"
-        strokeOpacity="0.6"
-        strokeWidth="2.8"
+        d="M175 84 C156 109, 102 119, 58 106"
+        stroke="#fff8e0"
+        strokeOpacity="0.68"
+        strokeWidth="3"
         strokeLinecap="round"
       />
-      {/* Crisp star glint */}
-      <g transform="translate(57 28)" opacity="0.92">
-        <path d="M0 -7 L1.3 -1.3 L7 0 L1.3 1.3 L0 7 L-1.3 1.3 L-7 0 L-1.3 -1.3 Z" fill="#fffdf5" />
+      {/* Tiny solitaire diamond crest highlight */}
+      <g transform="translate(56 28)">
+        <path d="M0 -8.5 L1.6 -1.6 L8.5 0 L1.6 1.6 L0 8.5 L-1.6 1.6 L-8.5 0 L-1.6 -1.6 Z" fill="#fffef8" />
+        <circle cx="0" cy="0" r="2.2" fill="#fff7da" />
       </g>
     </svg>
   );
