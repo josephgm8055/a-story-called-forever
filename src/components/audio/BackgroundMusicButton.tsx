@@ -1,82 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
-import {
-  startPositiveWeddingMusic,
-  type AmbientMelodyController,
-} from "@/lib/audio/ambientMelody";
+import { useEffect, useRef, useState } from "react";
+import { Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
 
-const DEFAULT_VOLUME = 0.55;
+const MUSIC_SRC = "/audio/wedding-joy.mp3";
+const DEFAULT_VOLUME = 0.85;
 
 /**
  * Minimal fixed floating background music pill (Play/Pause + Mute/Unmute).
- * - No extra panels or drawers.
- * - Attempts to play warm, positive instrumental wedding music by default.
- * - On browsers that suspend audio until user interaction (Android/iOS/Chrome),
- *   gracefully starts on the guest's very first tap or key press anywhere on
- *   the page, while strictly honoring explicit Pause or Mute choices.
+ * - Uses a real mastered stereo MP3 loop (`/audio/wedding-joy.mp3`) with native
+ *   `autoPlay`, `loop`, `playsInline`, and `preload="auto"`.
+ * - Attempts unmuted playback immediately on page load; on browsers that block
+ *   autoplay until the first user interaction, unlocks synchronously on the
+ *   very first tap/click/key press anywhere on the page (showing a subtle
+ *   "Tap for music" prompt until sound begins).
+ * - Strictly honors explicit Pause and Mute choices with no extra panels.
  */
 export function BackgroundMusicButton() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [awaitingGesture, setAwaitingGesture] = useState(false);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const melodyRef = useRef<AmbientMelodyController | null>(null);
-  const wantsMusicRef = useRef(true);
-  const mutedRef = useRef(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const pillRef = useRef<HTMLDivElement>(null);
+  const wantsMusicRef = useRef(true);
 
-  const stopMusic = useCallback(() => {
-    if (melodyRef.current) {
-      melodyRef.current.stop();
-      melodyRef.current = null;
-    }
-    setIsPlaying(false);
-  }, []);
-
-  const tryStartAudioEngine = useCallback(async (): Promise<boolean> => {
-    if (typeof window === "undefined") return false;
-    const AudioCtor = window.AudioContext;
-    if (!AudioCtor) return false;
-
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtor();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") {
-        await ctx.resume();
-      }
-      if (ctx.state !== "running") {
-        return false;
-      }
-
-      if (melodyRef.current) {
-        melodyRef.current.stop();
-        melodyRef.current = null;
-      }
-
-      melodyRef.current = startPositiveWeddingMusic(
-        ctx,
-        mutedRef.current ? 0 : DEFAULT_VOLUME,
-      );
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
-
-  const startMusic = useCallback(async (): Promise<boolean> => {
-    const started = await tryStartAudioEngine();
-    if (started) setIsPlaying(true);
-    return started;
-  }, [tryStartAudioEngine]);
-
-  // Autoplay immediately when allowed; otherwise arm first-gesture unlock.
   useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+
     let cancelled = false;
     let listenersAttached = false;
+
+    el.volume = DEFAULT_VOLUME;
+    el.muted = false;
 
     const cleanupListeners = () => {
       if (!listenersAttached) return;
@@ -87,114 +44,166 @@ export function BackgroundMusicButton() {
       window.removeEventListener("keydown", onFirstGesture, true);
     };
 
+    const tryPlay = () => {
+      if (cancelled || !wantsMusicRef.current) return;
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            if (cancelled) return;
+            setIsPlaying(true);
+            setAwaitingGesture(false);
+            cleanupListeners();
+          })
+          .catch(() => {
+            if (cancelled || !wantsMusicRef.current) return;
+            setAwaitingGesture(true);
+            if (!listenersAttached) {
+              listenersAttached = true;
+              window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+              window.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
+              window.addEventListener("click", onFirstGesture, { capture: true, passive: true });
+              window.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
+            }
+          });
+      }
+    };
+
     const onFirstGesture = (event: Event) => {
-      if (cancelled || !wantsMusicRef.current || melodyRef.current) {
+      if (cancelled || !wantsMusicRef.current || !el.paused) {
         cleanupListeners();
         return;
       }
-      // Do not hijack a tap directly on the music control pill itself
+      // Let explicit clicks on the pill buttons handle themselves
       if (pillRef.current && event.target instanceof Node && pillRef.current.contains(event.target)) {
         return;
       }
-      void tryStartAudioEngine().then((started) => {
-        if (cancelled) return;
-        if (started) {
-          setIsPlaying(true);
-          cleanupListeners();
-        }
-      });
+      tryPlay();
     };
 
-    void tryStartAudioEngine().then((started) => {
-      if (cancelled) return;
-      if (started) {
-        setIsPlaying(true);
-        return;
-      }
-      if (wantsMusicRef.current) {
-        listenersAttached = true;
-        window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
-        window.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
-        window.addEventListener("click", onFirstGesture, { capture: true, passive: true });
-        window.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
-      }
-    });
+    const onPlay = () => {
+      setIsPlaying(true);
+      setAwaitingGesture(false);
+    };
+    const onPause = () => setIsPlaying(false);
+
+    el.addEventListener("play", onPlay);
+    el.addEventListener("pause", onPause);
+
+    tryPlay();
 
     return () => {
       cancelled = true;
       cleanupListeners();
-      if (melodyRef.current) {
-        melodyRef.current.stop();
-        melodyRef.current = null;
-      }
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => undefined);
-        audioCtxRef.current = null;
-      }
+      el.removeEventListener("play", onPlay);
+      el.removeEventListener("pause", onPause);
+      el.pause();
     };
-  }, [tryStartAudioEngine]);
+  }, []);
 
-  const handleTogglePlay = async () => {
-    if (isPlaying) {
+  const handleTogglePlay = () => {
+    const el = audioRef.current;
+    if (!el) return;
+
+    if (!el.paused) {
       wantsMusicRef.current = false;
-      stopMusic();
+      setAwaitingGesture(false);
+      el.pause();
       return;
     }
+
     wantsMusicRef.current = true;
-    await startMusic();
+    el.volume = DEFAULT_VOLUME;
+    el.play()
+      .then(() => {
+        setIsPlaying(true);
+        setAwaitingGesture(false);
+      })
+      .catch(() => {
+        setAwaitingGesture(true);
+      });
   };
 
   const handleToggleMute = () => {
+    const el = audioRef.current;
     const nextMuted = !muted;
-    mutedRef.current = nextMuted;
     setMuted(nextMuted);
+    if (!el) return;
 
-    if (melodyRef.current) {
-      melodyRef.current.setVolume(nextMuted ? 0 : DEFAULT_VOLUME);
-    } else if (!nextMuted && wantsMusicRef.current) {
-      void startMusic();
+    el.muted = nextMuted;
+    if (!nextMuted && wantsMusicRef.current && el.paused) {
+      el.volume = DEFAULT_VOLUME;
+      el.play()
+        .then(() => {
+          setIsPlaying(true);
+          setAwaitingGesture(false);
+        })
+        .catch(() => {
+          setAwaitingGesture(true);
+        });
     }
   };
 
   return (
-    <div
-      ref={pillRef}
-      id="bg-music-controls"
-      role="group"
-      aria-label="Background music controls"
-      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-1 rounded-full border border-gold-soft/45 bg-obsidian/90 p-1 text-ivory shadow-[var(--shadow-envelope)] backdrop-blur-md"
-      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
-    >
-      <button
-        id="bg-music-play-toggle"
-        type="button"
-        onClick={handleTogglePlay}
-        aria-label={isPlaying ? "Pause music" : "Play music"}
-        aria-pressed={isPlaying}
-        className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-gold-ink/90 px-3 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-gold hover:text-obsidian cursor-pointer"
+    <>
+      <audio
+        ref={audioRef}
+        src={MUSIC_SRC}
+        autoPlay
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+      <div
+        ref={pillRef}
+        id="bg-music-controls"
+        role="group"
+        aria-label="Background music controls"
+        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-1 rounded-full border border-gold-soft/50 bg-obsidian/92 p-1 text-ivory shadow-[var(--shadow-envelope)] backdrop-blur-md"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       >
-        {isPlaying ? (
-          <Pause className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-        ) : (
-          <Play className="h-4 w-4 shrink-0 translate-x-0.5" strokeWidth={1.7} aria-hidden="true" />
-        )}
-        <span className="hidden sm:inline">{isPlaying ? "Pause" : "Music"}</span>
-      </button>
+        <button
+          id="bg-music-play-toggle"
+          type="button"
+          onClick={handleTogglePlay}
+          aria-label={isPlaying ? "Pause music" : "Play music"}
+          aria-pressed={isPlaying}
+          className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-gold-ink px-3.5 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-gold hover:text-obsidian cursor-pointer"
+        >
+          {isPlaying ? (
+            <>
+              <Pause className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+              <span className="hidden sm:inline">Pause</span>
+            </>
+          ) : awaitingGesture ? (
+            <>
+              <Music className="h-4 w-4 shrink-0 animate-pulse" strokeWidth={1.7} aria-hidden="true" />
+              <span>Tap for music</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-4 w-4 shrink-0 translate-x-0.5" strokeWidth={1.7} aria-hidden="true" />
+              <span className="hidden sm:inline">Play</span>
+            </>
+          )}
+        </button>
 
-      <button
-        id="bg-music-mute-toggle"
-        type="button"
-        onClick={handleToggleMute}
-        aria-label={muted ? "Unmute music" : "Mute music"}
-        aria-pressed={muted}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold-soft/25 text-ivory/90 transition-colors hover:border-gold-soft hover:text-gold-soft cursor-pointer"
-      >
-        {muted ? (
-          <VolumeX className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-        ) : (
-          <Volume2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-        )}
-      </button>
-    </div>
+        <button
+          id="bg-music-mute-toggle"
+          type="button"
+          onClick={handleToggleMute}
+          aria-label={muted ? "Unmute music" : "Mute music"}
+          aria-pressed={muted}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold-soft/25 text-ivory/90 transition-colors hover:border-gold-soft hover:text-gold-soft cursor-pointer"
+        >
+          {muted ? (
+            <VolumeX className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </>
   );
 }
