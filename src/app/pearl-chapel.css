@@ -1,0 +1,1467 @@
+/* ============================================================================
+   Pearl Chapel Invitation Stylesheet (t14-pearl-chapel faithful aesthetic)
+   Mobile-first column centered over #cfdce6 backdrop with full watercolor art,
+   3D double-door reveal, canvas butterfly flock, scroll-linked --p motion,
+   swinging bells, twinkling lights, arch frames, snap gallery & farewell band.
+   ============================================================================ */
+
+.pc-root {
+  --pc-paper: #fdfcf8;
+  --pc-card: #ffffff;
+  --pc-backdrop: #cfdce6;
+  --pc-mist: #dfe8ef;
+  --pc-ink: #33485c;
+  --pc-title-ink: #27435f;
+  --pc-deep: #2f506f;
+  --pc-blue: #6f8fae;
+  --pc-soft: #6b7c8b;
+  --pc-gold: #a8823f;
+  --pc-line: #d9c79f;
+  --pc-btn-border: #d9bd80;
+  --pc-cream: #fffaf0;
+  --pc-label-gold: #76591f;
+  --pc-w: min(100vw, max(62svh, 400px));
+  --pc-u: calc(var(--pc-w) / 100);
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--pc-backdrop);
+  color: var(--pc-ink);
+  font-family: var(--font-cormorant), "Cormorant Garamond", var(--font-noto-malayalam), Georgia, serif;
+  font-variant-numeric: lining-nums;
+  overflow-x: clip;
+}
+
+.pc-display {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-weight: 400;
+  color: var(--pc-title-ink);
+}
+
+.pc-sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+}
+
+/* Centered mobile-first column */
+.pc-column {
+  position: relative;
+  width: var(--pc-w);
+  max-width: 100%;
+  margin: 0 auto;
+  background: var(--pc-paper);
+  box-shadow: 0 0 60px rgba(39, 67, 95, 0.14);
+}
+
+.pc-main {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(214, 227, 238, 0.5), transparent 14%, transparent 86%, rgba(214, 227, 238, 0.5)),
+    var(--pc-paper);
+  overflow-x: clip;
+}
+
+/* ============================================================================
+   1. OPENING STAGE (#pc-stage) — Locked Chapel Doors -> Sunlit Altar Reveal
+   ============================================================================ */
+.pc-stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 540px;
+  background: var(--pc-mist);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-stage-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Aspect-matched 9:16 inner plane so sliced Gothic door leaves align 1:1 on EVERY screen */
+.pc-chapel-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  width: max(100%, 56.25svh);
+  aspect-ratio: 9 / 16;
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
+  transition: transform 2.1s cubic-bezier(0.35, 0.05, 0.25, 1), opacity 0.9s ease 1.25s;
+}
+
+.pc-stage.is-opening .pc-chapel-plane {
+  transform: translate(-50%, -50%) scale(2.85);
+}
+
+.pc-stage.is-open .pc-chapel-plane {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pc-altar-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 1.15s ease 0.4s;
+  will-change: transform, opacity;
+}
+
+.pc-stage.is-opening .pc-altar-layer,
+.pc-stage.is-open .pc-altar-layer {
+  opacity: 1;
+}
+
+.pc-stage.is-open .pc-altar-layer {
+  animation: pc-altar-breathe 14s ease-in-out infinite alternate;
+}
+
+.pc-altar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes pc-altar-breathe {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.pc-church-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Exact Gothic double door leaves matched to church.webp coordinates */
+.pc-door-aperture {
+  position: absolute;
+  left: 39.95%;
+  top: 49.55%;
+  width: 20.11%;
+  height: 22.77%;
+  perspective: 900px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pc-door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 62%, rgba(255, 250, 232, 0.96) 0%, rgba(255, 246, 214, 0.55) 45%, transparent 80%);
+  opacity: 0;
+  transition: opacity 0.9s ease 0.1s;
+}
+
+.pc-stage.is-opening .pc-door-glow {
+  opacity: 1;
+}
+
+.pc-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 1.45s cubic-bezier(0.28, 0.65, 0.35, 1), filter 1.2s ease;
+  will-change: transform;
+}
+
+.pc-door-leaf img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+}
+
+.pc-door-left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.pc-door-right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.pc-stage.is-opening .pc-door-left {
+  transform: rotateY(-108deg);
+  filter: brightness(0.84);
+}
+
+.pc-stage.is-opening .pc-door-right {
+  transform: rotateY(108deg);
+  filter: brightness(0.84);
+}
+
+/* Warm diagonal morning sun rays inside the sunlit chapel */
+.pc-rays {
+  position: absolute;
+  inset: -10% -20%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  transition: opacity 1.3s ease 0.8s;
+  background:
+    linear-gradient(128deg, transparent 22%, rgba(255, 250, 230, 0.42) 33%, transparent 44%),
+    linear-gradient(128deg, transparent 48%, rgba(255, 252, 238, 0.28) 57%, transparent 66%);
+  filter: blur(18px);
+}
+
+.pc-stage.is-open .pc-rays {
+  opacity: 0.9;
+  animation: pc-ray-drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes pc-ray-drift {
+  0% {
+    transform: translate(-2%, -1%) rotate(-1.5deg);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate(3%, 2%) rotate(1.5deg);
+    opacity: 0.96;
+  }
+}
+
+/* Soft rising bottom white mist gradient */
+.pc-mist {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(253, 252, 248, 0.98) 0%,
+    rgba(253, 252, 248, 0.9) 34%,
+    rgba(253, 252, 248, 0.56) 66%,
+    transparent 100%
+  );
+  transition: opacity 0.9s ease;
+}
+
+.pc-stage.is-opening .pc-mist {
+  opacity: 0.25;
+}
+
+.pc-stage.is-open .pc-mist {
+  opacity: 0.88;
+  height: 48%;
+}
+
+/* Soft top pearl vignette for hero text readability */
+.pc-top-mist {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(253, 252, 248, 0.86) 0%,
+    rgba(253, 252, 248, 0.52) 52%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 1s ease 0.5s;
+}
+
+.pc-stage.is-open .pc-top-mist {
+  opacity: 1;
+}
+
+/* Intro pre-open overlay */
+.pc-intro-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(6.5%, env(safe-area-inset-bottom, 0px) + 22px);
+  z-index: 8;
+  padding: 0 calc(6 * var(--pc-u));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2.4 * var(--pc-u));
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.pc-intro-copy.is-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.pc-eyebrow {
+  font-size: max(11px, calc(2.85 * var(--pc-u)));
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pc-label-gold);
+}
+
+.pc-guest-salutation {
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, calc(4.8 * var(--pc-u)), 23px);
+  color: var(--pc-title-ink);
+  letter-spacing: 0.02em;
+}
+
+.pc-intro-names {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(26px, calc(7.4 * var(--pc-u)), 36px);
+  line-height: 1.15;
+  color: var(--pc-title-ink);
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.9);
+}
+
+.pc-intro-amp {
+  display: inline-block;
+  margin: 0 0.22em;
+  color: var(--pc-gold);
+  font-style: italic;
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 0.88em;
+}
+
+.pc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  border: 1px solid var(--pc-btn-border);
+  background: var(--pc-deep);
+  color: var(--pc-cream);
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 26px -10px rgba(39, 67, 95, 0.55), inset 0 1px 0 rgba(255, 250, 240, 0.28);
+  cursor: pointer;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  text-decoration: none;
+}
+
+.pc-pill-btn:hover {
+  background: #223c54;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px rgba(39, 67, 95, 0.65);
+}
+
+.pc-pill-btn--pulse {
+  animation: pc-cta-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes pc-cta-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 26px -10px rgba(39, 67, 95, 0.55), 0 0 0 0 rgba(168, 130, 63, 0.36);
+  }
+  50% {
+    box-shadow: 0 14px 30px -10px rgba(39, 67, 95, 0.65), 0 0 0 10px rgba(168, 130, 63, 0);
+  }
+}
+
+.pc-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--pc-gold);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--pc-title-ink);
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  text-decoration: none;
+}
+
+.pc-pill-outline:hover {
+  background: var(--pc-deep);
+  color: var(--pc-cream);
+  border-color: var(--pc-btn-border);
+  transform: translateY(-1px);
+}
+
+/* Circular corner skip / cross bud button (matches 83.3% / 90.5% placement) */
+.pc-corner-btn {
+  position: absolute;
+  right: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 12;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid rgba(168, 130, 63, 0.55);
+  background: rgba(253, 252, 248, 0.88);
+  color: var(--pc-title-ink);
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -10px rgba(39, 67, 95, 0.35);
+  transition: transform 0.2s ease, opacity 0.4s ease;
+}
+
+.pc-corner-btn:hover {
+  transform: scale(1.06);
+}
+
+/* Post-open Hero text sitting over sunlit chapel */
+.pc-hero-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(13svh, 76px) calc(6 * var(--pc-u)) max(7svh, 42px);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 1s ease 0.4s, transform 1s ease 0.4s;
+}
+
+.pc-stage.is-open .pc-hero-copy {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.pc-hero-title {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(32px, calc(9.2 * var(--pc-u)), 46px);
+  line-height: 1.12;
+  color: var(--pc-title-ink);
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.94);
+  margin: calc(1.8 * var(--pc-u)) 0;
+}
+
+.pc-hero-amp {
+  display: block;
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 0.68em;
+  color: var(--pc-gold);
+  margin: 0.08em 0;
+}
+
+.pc-hero-date {
+  font-size: clamp(16px, calc(4.4 * var(--pc-u)), 20px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pc-ink);
+}
+
+.pc-scroll-down {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--pc-title-ink);
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: pc-float 2.6s ease-in-out infinite;
+}
+
+@keyframes pc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ============================================================================
+   2. INVITATION SECTION (corners, Bible, verse, portrait cutout, word reveal, parents)
+   ============================================================================ */
+.pc-invite {
+  position: relative;
+  padding: calc(18 * var(--pc-u)) calc(7 * var(--pc-u)) calc(14 * var(--pc-u));
+  text-align: center;
+  overflow: hidden;
+}
+
+.pc-corner-floral {
+  position: absolute;
+  top: calc(-2 * var(--pc-u));
+  width: calc(36 * var(--pc-u));
+  pointer-events: none;
+  opacity: calc(0.45 + var(--p, 0) * 0.55);
+  transition: opacity 0.12s linear;
+  will-change: transform;
+}
+
+.pc-corner-floral--left {
+  left: calc(-4 * var(--pc-u));
+  transform-origin: top left;
+  transform: scale(calc(0.92 + var(--p, 0) * 0.08)) rotate(calc((1 - var(--p, 0)) * -7deg));
+}
+
+.pc-corner-floral--right {
+  right: calc(-4 * var(--pc-u));
+  transform-origin: top right;
+  transform: scaleX(-1) scale(calc(0.92 + var(--p, 0) * 0.08)) rotate(calc((1 - var(--p, 0)) * -7deg));
+}
+
+.pc-bible-wrap {
+  position: relative;
+  margin: calc(4 * var(--pc-u)) auto calc(5 * var(--pc-u));
+  width: calc(46 * var(--pc-u));
+  max-width: 240px;
+  z-index: 2;
+}
+
+.pc-bible-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pc-verse {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-style: italic;
+  font-size: clamp(18px, calc(4.8 * var(--pc-u)), 22px);
+  line-height: 1.5;
+  color: var(--pc-title-ink);
+}
+
+.pc-verse-ref {
+  margin-top: calc(2.2 * var(--pc-u));
+  font-size: max(11px, calc(2.8 * var(--pc-u)));
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pc-label-gold);
+}
+
+/* Soft-feathered portrait blending organically into #fdfcf8 */
+.pc-couple-cutout {
+  position: relative;
+  margin: calc(10 * var(--pc-u)) auto calc(8 * var(--pc-u));
+  width: calc(74 * var(--pc-u));
+  max-width: 340px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: calc(36 * var(--pc-u)) calc(36 * var(--pc-u)) 12px 12px;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 78%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 78%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.pc-couple-cutout img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 16%;
+  display: block;
+}
+
+.pc-invite-greeting {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), serif;
+  font-size: clamp(24px, calc(6.5 * var(--pc-u)), 32px);
+  color: var(--pc-title-ink);
+  margin-bottom: calc(3 * var(--pc-u));
+}
+
+/* Word-by-word scroll-illuminated invitation copy */
+.pc-message {
+  font-size: clamp(19px, calc(4.9 * var(--pc-u)), 22px);
+  font-weight: 500;
+  line-height: 1.62;
+  color: var(--pc-ink);
+  max-width: 34ch;
+  margin: 0 auto;
+}
+
+.pc-word {
+  transition: opacity 0.14s linear;
+}
+
+.pc-people {
+  margin-top: calc(10 * var(--pc-u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3.2 * var(--pc-u));
+}
+
+.pc-person-name {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(28px, calc(7.6 * var(--pc-u)), 36px);
+  line-height: 1.15;
+  color: var(--pc-title-ink);
+}
+
+.pc-person-meta {
+  margin-top: calc(1.2 * var(--pc-u));
+  font-size: clamp(16px, calc(4.2 * var(--pc-u)), 18.5px);
+  line-height: 1.48;
+  color: var(--pc-soft);
+}
+
+.pc-people-amp {
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(28px, calc(7.4 * var(--pc-u)), 34px);
+  color: var(--pc-gold);
+  line-height: 1;
+  margin: calc(1 * var(--pc-u)) 0;
+}
+
+/* Gold diamond hairline rule */
+.pc-rule {
+  position: relative;
+  width: calc(44 * var(--pc-u));
+  max-width: 210px;
+  height: 1px;
+  margin: calc(3.6 * var(--pc-u)) auto calc(5 * var(--pc-u));
+  background: linear-gradient(90deg, transparent, var(--pc-line) 20%, var(--pc-gold) 50%, var(--pc-line) 80%, transparent);
+}
+
+.pc-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--pc-gold);
+  border: 1px solid var(--pc-paper);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.pc-section-heading {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(30px, calc(8.4 * var(--pc-u)), 40px);
+  line-height: 1.15;
+  color: var(--pc-title-ink);
+  text-align: center;
+}
+
+/* ============================================================================
+   3. PROMISE / INTERLOCKING RINGS (200svh sticky pin)
+   ============================================================================ */
+.pc-promise {
+  position: relative;
+  height: 185svh;
+  min-height: 980px;
+}
+
+.pc-promise-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(6 * var(--pc-u));
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(217, 199, 159, 0.24) 0%, rgba(253, 252, 248, 0) 58%);
+}
+
+.pc-promise-name {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(28px, calc(7.6 * var(--pc-u)), 36px);
+  color: var(--pc-title-ink);
+  will-change: transform, opacity;
+}
+
+.pc-rings-stage {
+  position: relative;
+  width: calc(68 * var(--pc-u));
+  max-width: 310px;
+  height: calc(38 * var(--pc-u));
+  max-height: 175px;
+  margin: calc(5 * var(--pc-u)) auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-ring-glow {
+  position: absolute;
+  width: 68%;
+  height: 95%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(217, 189, 128, 0.36) 0%, rgba(253, 252, 248, 0) 70%);
+  pointer-events: none;
+}
+
+.pc-ring-unit {
+  position: absolute;
+  width: calc(28 * var(--pc-u));
+  max-width: 128px;
+  height: calc(28 * var(--pc-u));
+  max-height: 128px;
+  will-change: transform;
+}
+
+.pc-ring-over {
+  clip-path: inset(0 0 0 50%);
+}
+
+/* ============================================================================
+   4. MAIN EVENT (Swinging bells, date block, frosted countdown, Add to Calendar)
+   ============================================================================ */
+.pc-event {
+  position: relative;
+  padding: calc(10 * var(--pc-u)) calc(6 * var(--pc-u)) calc(14 * var(--pc-u));
+  text-align: center;
+}
+
+.pc-bells {
+  display: block;
+  margin: 0 auto calc(4 * var(--pc-u));
+  width: calc(26 * var(--pc-u));
+  max-width: 120px;
+  height: auto;
+  transform-origin: 50% 10%;
+  animation: pc-ring 4.2s ease-in-out infinite;
+}
+
+.pc-bells--sm {
+  width: calc(22 * var(--pc-u));
+  max-width: 96px;
+  margin: 0 auto;
+}
+
+@keyframes pc-ring {
+  0%,
+  100% {
+    transform: rotate(-5.5deg);
+  }
+  50% {
+    transform: rotate(5.5deg);
+  }
+}
+
+.pc-date-block {
+  margin: calc(4 * var(--pc-u)) auto calc(3 * var(--pc-u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4.2 * var(--pc-u));
+}
+
+.pc-date-side {
+  padding: calc(1.4 * var(--pc-u)) 0;
+  border-top: 1px solid var(--pc-line);
+  border-bottom: 1px solid var(--pc-line);
+  font-size: max(12px, calc(3.2 * var(--pc-u)));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pc-ink);
+  min-width: calc(19 * var(--pc-u));
+}
+
+.pc-date-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.pc-date-month {
+  font-size: max(11px, calc(2.85 * var(--pc-u)));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pc-label-gold);
+}
+
+.pc-date-day {
+  font-family: var(--font-italiana), "Italiana", Georgia, serif;
+  font-size: clamp(46px, calc(13.5 * var(--pc-u)), 62px);
+  color: var(--pc-title-ink);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.pc-event-time {
+  font-size: clamp(19px, calc(5 * var(--pc-u)), 22px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--pc-title-ink);
+  margin-top: calc(1.4 * var(--pc-u));
+}
+
+.pc-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(2.4 * var(--pc-u));
+  max-width: 360px;
+  margin: calc(6.5 * var(--pc-u)) auto calc(7 * var(--pc-u));
+}
+
+.pc-cd-card {
+  background: linear-gradient(180deg, #ffffff 0%, #eef4f9 100%);
+  border: 1px solid rgba(168, 130, 63, 0.32);
+  border-radius: 10px;
+  padding: calc(3.2 * var(--pc-u)) 4px calc(2.6 * var(--pc-u));
+  box-shadow: 0 10px 22px -14px rgba(39, 67, 95, 0.22);
+  overflow: hidden;
+}
+
+.pc-cd-num {
+  display: block;
+  font-family: var(--font-italiana), "Italiana", Georgia, serif;
+  font-size: clamp(24px, calc(7.4 * var(--pc-u)), 34px);
+  color: var(--pc-title-ink);
+  line-height: 1.05;
+  animation: pc-digit-in 0.32s ease;
+}
+
+@keyframes pc-digit-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pc-cd-lbl {
+  display: block;
+  margin-top: 4px;
+  font-size: max(10px, calc(2.3 * var(--pc-u)));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-soft);
+}
+
+.pc-cal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ============================================================================
+   5. VENUE ARCH WINDOW (Parallax church + overlapping bouquet)
+   ============================================================================ */
+.pc-venue {
+  position: relative;
+  padding: calc(10 * var(--pc-u)) calc(7 * var(--pc-u)) calc(16 * var(--pc-u));
+  text-align: center;
+}
+
+.pc-arch-wrap {
+  position: relative;
+  width: calc(74 * var(--pc-u));
+  max-width: 328px;
+  margin: 0 auto calc(8 * var(--pc-u));
+}
+
+.pc-arch-glass {
+  position: relative;
+  aspect-ratio: 3 / 4.05;
+  border-radius: calc(37 * var(--pc-u)) calc(37 * var(--pc-u)) 16px 16px;
+  overflow: hidden;
+  border: 6px solid #ffffff;
+  outline: 1px solid var(--pc-line);
+  box-shadow: 0 22px 48px -20px rgba(39, 67, 95, 0.32);
+  background: var(--pc-mist);
+}
+
+.pc-arch-glass img {
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
+  will-change: transform;
+  transform: translateY(calc((var(--p, 0.5) - 0.5) * -10%));
+}
+
+.pc-bouquet-overlap {
+  position: absolute;
+  right: calc(-9 * var(--pc-u));
+  bottom: calc(-8 * var(--pc-u));
+  width: calc(38 * var(--pc-u));
+  max-width: 168px;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: 40% 60%;
+  transform: rotate(calc((var(--p, 0.5) - 0.5) * 14deg));
+  will-change: transform;
+}
+
+.pc-venue-name {
+  font-size: clamp(22px, calc(5.8 * var(--pc-u)), 26px);
+  font-weight: 600;
+  color: var(--pc-title-ink);
+  line-height: 1.3;
+}
+
+.pc-venue-sub {
+  font-size: clamp(18px, calc(4.8 * var(--pc-u)), 21px);
+  color: var(--pc-soft);
+  margin-bottom: calc(6 * var(--pc-u));
+}
+
+/* ============================================================================
+   6. RECEPTION (Backdrop, twinkling orbs, double-gold frosted card)
+   ============================================================================ */
+.pc-reception {
+  position: relative;
+  padding: calc(10 * var(--pc-u)) 0 calc(16 * var(--pc-u));
+  text-align: center;
+}
+
+.pc-reception-backdrop {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.6;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 84%, transparent 100%);
+}
+
+.pc-reception-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(calc(1 + var(--p, 0) * 0.08));
+  will-change: transform;
+}
+
+.pc-orb {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffdf2 0%, rgba(255, 232, 168, 0.72) 55%, transparent 100%);
+  box-shadow: 0 0 12px 3px rgba(255, 232, 172, 0.65);
+  pointer-events: none;
+  animation: pc-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes pc-twinkle {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.pc-reception-card {
+  position: relative;
+  z-index: 3;
+  width: calc(86 * var(--pc-u));
+  max-width: 378px;
+  margin: calc(-14 * var(--pc-u)) auto 0;
+  padding: calc(1.8 * var(--pc-u));
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--pc-line);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 22px 46px -22px rgba(39, 67, 95, 0.28);
+}
+
+.pc-reception-inner {
+  border: 1px solid rgba(168, 130, 63, 0.36);
+  border-radius: 9px;
+  padding: calc(7 * var(--pc-u)) calc(5 * var(--pc-u));
+}
+
+/* ============================================================================
+   7. CELEBRATIONS (Alternating 2-column list separated by gold hairline)
+   ============================================================================ */
+.pc-functions {
+  position: relative;
+  padding: calc(8 * var(--pc-u)) calc(6 * var(--pc-u)) calc(14 * var(--pc-u));
+}
+
+.pc-fn-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(4 * var(--pc-u));
+}
+
+.pc-fn-row {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  gap: calc(4 * var(--pc-u));
+  padding: calc(7 * var(--pc-u)) 0;
+  border-bottom: 1px solid rgba(217, 199, 159, 0.65);
+}
+
+.pc-fn-row:last-child {
+  border-bottom: none;
+}
+
+.pc-fn-row--flip {
+  grid-template-columns: 1fr 36%;
+}
+
+.pc-fn-row--flip .pc-fn-art {
+  order: 2;
+}
+
+.pc-fn-row--flip .pc-fn-text {
+  order: 1;
+  text-align: right;
+}
+
+.pc-fn-text {
+  text-align: left;
+}
+
+.pc-fn-title {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(24px, calc(6.4 * var(--pc-u)), 30px);
+  color: var(--pc-title-ink);
+  margin-bottom: 4px;
+}
+
+.pc-fn-detail {
+  font-size: clamp(16.5px, calc(4.3 * var(--pc-u)), 18.5px);
+  line-height: 1.48;
+  color: var(--pc-ink);
+}
+
+/* ============================================================================
+   8. MOMENTS GALLERY (Horizontal scroll-snap arch strip + lightbox)
+   ============================================================================ */
+.pc-gallery {
+  padding: calc(10 * var(--pc-u)) 0 calc(14 * var(--pc-u));
+  text-align: center;
+}
+
+.pc-gallery-strip {
+  display: flex;
+  gap: calc(4 * var(--pc-u));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: calc(4 * var(--pc-u)) calc(8 * var(--pc-u)) calc(6 * var(--pc-u));
+  scrollbar-width: none;
+}
+
+.pc-gallery-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.pc-gallery-card {
+  flex: 0 0 calc(68 * var(--pc-u));
+  max-width: 288px;
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: center;
+  border-radius: calc(34 * var(--pc-u)) calc(34 * var(--pc-u)) 16px 16px;
+  overflow: hidden;
+  border: 5px solid #ffffff;
+  outline: 1px solid var(--pc-line);
+  box-shadow: 0 18px 38px -20px rgba(39, 67, 95, 0.3);
+  padding: 0;
+  background: var(--pc-mist);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.pc-gallery-card:hover {
+  transform: translateY(-3px);
+}
+
+.pc-gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+}
+
+.pc-lightbox {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: 92vw;
+  max-height: 92dvh;
+  overflow: visible;
+  margin: auto;
+}
+
+.pc-lightbox::backdrop {
+  background: rgba(24, 42, 60, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.pc-lightbox-img {
+  max-width: 90vw;
+  max-height: 82dvh;
+  border-radius: 14px;
+  border: 4px solid #fdfcf8;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: block;
+}
+
+.pc-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 250, 240, 0.55);
+  background: rgba(39, 67, 95, 0.9);
+  color: #fffaf0;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================================
+   9. EMBEDDED MAP SECTION (harmonized inside the Pearl Chapel canvas)
+   ============================================================================ */
+.pc-map-section {
+  position: relative;
+  padding: calc(10 * var(--pc-u)) calc(4 * var(--pc-u)) calc(14 * var(--pc-u));
+  text-align: center;
+  border-top: 1px solid rgba(217, 199, 159, 0.5);
+  background: linear-gradient(180deg, rgba(238, 244, 249, 0.48) 0%, rgba(253, 252, 248, 0.98) 100%);
+}
+
+/* ============================================================================
+   10. FAREWELL FOOTER (Swaying garlands, floral cross, blue gradient end band)
+   ============================================================================ */
+.pc-farewell {
+  position: relative;
+  padding-top: calc(14 * var(--pc-u));
+  text-align: center;
+  overflow: hidden;
+  background: var(--pc-paper);
+}
+
+.pc-garland {
+  position: absolute;
+  top: calc(6 * var(--pc-u));
+  width: calc(23 * var(--pc-u));
+  max-width: 108px;
+  pointer-events: none;
+  transform-origin: 50% 0%;
+  animation: pc-sway 5.2s ease-in-out infinite alternate;
+}
+
+.pc-garland--left {
+  left: calc(-4 * var(--pc-u));
+}
+
+.pc-garland--right {
+  right: calc(-4 * var(--pc-u));
+  transform: scaleX(-1);
+  animation-delay: -2.1s;
+  animation-name: pc-sway-right;
+}
+
+@keyframes pc-sway {
+  0% {
+    transform: rotate(-2.5deg);
+  }
+  100% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes pc-sway-right {
+  0% {
+    transform: scaleX(-1) rotate(-2.5deg);
+  }
+  100% {
+    transform: scaleX(-1) rotate(2.5deg);
+  }
+}
+
+.pc-cross-img {
+  display: block;
+  margin: 0 auto calc(6 * var(--pc-u));
+  width: calc(30 * var(--pc-u));
+  max-width: 132px;
+  height: auto;
+}
+
+.pc-farewell-sub {
+  font-size: clamp(19px, calc(5 * var(--pc-u)), 22px);
+  line-height: 1.5;
+  color: var(--pc-ink);
+  max-width: 26ch;
+  margin: calc(3 * var(--pc-u)) auto calc(6 * var(--pc-u));
+}
+
+.pc-farewell-kicker {
+  font-style: italic;
+  font-size: clamp(17px, calc(4.4 * var(--pc-u)), 19.5px);
+  color: var(--pc-soft);
+  margin-bottom: calc(1.5 * var(--pc-u));
+}
+
+.pc-farewell-names {
+  font-family: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  font-size: clamp(28px, calc(7.6 * var(--pc-u)), 36px);
+  line-height: 1.2;
+  color: var(--pc-title-ink);
+  padding: 0 calc(4 * var(--pc-u));
+}
+
+.pc-compliments {
+  margin-top: calc(8 * var(--pc-u));
+  padding: 0 calc(6 * var(--pc-u));
+}
+
+.pc-compliments-list {
+  margin-top: 6px;
+  font-size: clamp(17.5px, calc(4.5 * var(--pc-u)), 20px);
+  line-height: 1.6;
+  color: var(--pc-ink);
+}
+
+.pc-residence {
+  margin-top: calc(8 * var(--pc-u));
+  padding: 0 calc(6 * var(--pc-u));
+  font-size: clamp(16.5px, calc(4.3 * var(--pc-u)), 19px);
+  line-height: 1.55;
+  color: var(--pc-ink);
+}
+
+/* Deep slate-blue bottom gradient band */
+.pc-farewell-end {
+  margin-top: calc(10 * var(--pc-u));
+  padding: calc(14 * var(--pc-u)) calc(6 * var(--pc-u)) max(calc(12 * var(--pc-u)), env(safe-area-inset-bottom, 0px) + 32px);
+  background: linear-gradient(
+    to bottom,
+    rgba(253, 252, 248, 0) 0%,
+    rgba(150, 182, 209, 0.55) 28%,
+    #5f86a8 68%,
+    #3f6689 100%
+  );
+  color: #fffaf0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pc-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pc-end-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 250, 240, 0.55);
+  background: rgba(39, 67, 95, 0.45);
+  backdrop-filter: blur(8px);
+  color: #fffaf0;
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.pc-end-btn:hover {
+  background: rgba(39, 67, 95, 0.8);
+  transform: translateY(-1px);
+}
+
+.pc-explore-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 250, 240, 0.25);
+  width: 100%;
+  max-width: 340px;
+}
+
+.pc-explore-links a,
+.pc-explore-links button {
+  color: rgba(255, 250, 240, 0.9);
+  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.pc-explore-links a:hover,
+.pc-explore-links button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pc-credit {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 250, 240, 0.78);
+  margin-top: 4px;
+}
+
+/* Floating music equalizer button (bottom-right matching reference screenshot) */
+.pc-music-fab {
+  position: fixed;
+  right: max(16px, calc((100vw - var(--pc-w)) / 2 + 14px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid var(--pc-btn-border);
+  background: var(--pc-deep);
+  color: var(--pc-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(39, 67, 95, 0.65);
+  transition: transform 0.2s ease, opacity 0.35s ease;
+}
+
+.pc-music-fab:hover {
+  transform: scale(1.06);
+}
+
+.pc-eq-bar {
+  width: 2.5px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--pc-cream);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.pc-music-fab.is-playing .pc-eq-bar:nth-child(1) {
+  animation: pc-eq 0.9s ease-in-out infinite;
+}
+.pc-music-fab.is-playing .pc-eq-bar:nth-child(2) {
+  animation: pc-eq 0.75s ease-in-out -0.25s infinite;
+}
+.pc-music-fab.is-playing .pc-eq-bar:nth-child(3) {
+  animation: pc-eq 1.05s ease-in-out -0.5s infinite;
+}
+.pc-music-fab:not(.is-playing) .pc-eq-bar {
+  transform: scaleY(0.28);
+  opacity: 0.75;
+}
+
+@keyframes pc-eq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Scroll reveal helper */
+.pc-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pc-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Desktop side ambient backdrop subtle framing */
+@media (min-width: 680px) {
+  .pc-column {
+    box-shadow: 0 0 80px rgba(39, 67, 95, 0.16);
+  }
+}

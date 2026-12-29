@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "./pearl-chapel.css";
+
+@theme inline {
+  /* Palette — Pearl Chapel (Slate Navy, Ice Mist, Ivory Paper & Champagne Gold) */
+  --color-pearl-paper: #fdfcf8;
+  --color-pearl-backdrop: #cfdce6;
+  --color-pearl-mist: #dfe8ef;
+  --color-pearl-ink: #33485c;
+  --color-pearl-title: #27435f;
+  --color-pearl-deep: #2f506f;
+  --color-pearl-blue: #6f8fae;
+  --color-pearl-soft: #6b7c8b;
+  --color-pearl-gold: #a8823f;
+  --color-pearl-line: #d9c79f;
+  --color-pearl-gold-ink: #76591f;
+
+  /* Harmonized semantic aliases used by existing subpages & admin */
+  --color-ivory: #fdfcf8;
+  --color-ivory-soft: #f3f6f9;
+  --color-beige: #e7eef4;
+  --color-beige-deep: #d6e2ec;
+  --color-linen: #c6d4e0;
+
+  --color-gold: #a8823f;
+  --color-gold-soft: #d9bd80;
+  --color-gold-ink: #76591f;
+  --color-wax-bronze: #8e6f3e;
+  --color-wax-deep: #5e4722;
+
+  --color-olive: #2f506f;
+  --color-olive-deep: #223c54;
+  --color-olive-mist: #e9f0f6;
+
+  --color-obsidian: #27435f;
+  --color-obsidian-soft: #2f506f;
+  --color-obsidian-muted: #33485c;
+  --color-ink-muted: #586978;
+
+  --color-danger: #7f2d2d;
+  --color-danger-bg: #f6ebeb;
+
+  /* Fonts injected by next/font/google in src/app/layout.tsx */
+  --font-display: var(--font-italiana), "Italiana", var(--font-noto-malayalam), Georgia, serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", var(--font-noto-malayalam), Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-malayalam: var(--font-noto-malayalam), "Noto Serif Malayalam", serif;
+
+  /* Spacing & Shape */
+  --radius-editorial: 0.25rem;
+  --radius-card: 0.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation — airy porcelain & slate mist depth */
+  --shadow-paper: 0 22px 58px -28px rgba(39, 67, 95, 0.22);
+  --shadow-envelope: 0 32px 80px -28px rgba(31, 56, 80, 0.35), 0 10px 26px -14px rgba(31, 56, 80, 0.18);
+  --shadow-seal: 0 12px 26px -10px rgba(39, 67, 95, 0.45), inset 0 1px 2px rgba(255, 250, 240, 0.55);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-pearl-backdrop);
+    color: var(--color-pearl-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--color-pearl-backdrop);
+    color: var(--color-pearl-ink);
+  }
+
+  body.pc-locked {
+    overflow: hidden;
+    height: 100svh;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: rgba(168, 130, 63, 0.22);
+    color: #27435f;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a8823f;
+    outline-offset: 3px;
+  }
+}
+
+/* Pearl-white & mist paper textures for subpages */
+.paper-grain {
+  background-color: #fdfcf8;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(168, 130, 63, 0.055), transparent 44%),
+    radial-gradient(circle at 88% 100%, rgba(111, 143, 174, 0.09), transparent 48%),
+    linear-gradient(90deg, rgba(214, 227, 238, 0.35), transparent 10%, transparent 90%, rgba(214, 227, 238, 0.35));
+}
+
+.parchment-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f4f8fb 100%);
+}
+
+.dark-cinema-grain {
+  background-color: #2f506f;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(217, 189, 128, 0.16), transparent 54%),
+    linear-gradient(180deg, #5f86a8 0%, #3f6689 58%, #27435f 100%);
+}
+
+@keyframes palm-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+.map-palm-sway {
+  transform-origin: 0px 0px;
+  animation: palm-sway 5.2s ease-in-out infinite;
+}
+
+@keyframes water-drift {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -48;
+  }
+}
+
+.map-water-flow {
+  stroke-dasharray: 10 14;
+  animation: water-drift 4.6s linear infinite;
+}
+
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+.map-cloud-drift {
+  animation: cloud-drift 16s ease-in-out infinite;
+}
+
+@keyframes editorial-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.image-shimmer {
+  background: linear-gradient(90deg, #e7eef4 0%, #f3f6f9 50%, #e7eef4 100%);
+  background-size: 200% 100%;
+  animation: editorial-shimmer 2.1s ease-in-out infinite;
+}
+
+.hairline-frame {
+  border: 1px solid #d9c79f;
+}
+
+.letterpress-subtle {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.editorial-eyebrow {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduced-motion="true"] {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
