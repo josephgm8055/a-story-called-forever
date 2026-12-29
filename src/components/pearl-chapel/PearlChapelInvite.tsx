@@ -9,11 +9,9 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
-import Link from "next/link";
 import { Calendar, Check, Copy, MessageCircle } from "lucide-react";
 import { ButterflyCanvas } from "@/components/pearl-chapel/ButterflyCanvas";
 import { GoldRingSvg } from "@/components/pearl-chapel/GoldRingSvg";
-import { MinimalRouteMap } from "@/components/pearl-chapel/MinimalRouteMap";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { buildIcsContent } from "@/lib/calendar/ics";
 import type { EventDetail, PearlChapelContent } from "@/lib/couple/presentation";
@@ -39,22 +37,22 @@ function computeCountdown(targetIso: string): CountdownState {
 }
 
 const HALL_ORBS: readonly CSSProperties[] = [
-  // 3 main crystal chandeliers
-  { left: "29.8%", top: "31.8%", width: "11%", animationDelay: "0s" },
-  { left: "50.0%", top: "26.2%", width: "14%", animationDelay: "-0.9s" },
-  { left: "70.4%", top: "31.8%", width: "11%", animationDelay: "-1.7s" },
-  // 3 inner alcove chandeliers
-  { left: "32.3%", top: "49.5%", width: "8.5%", animationDelay: "-0.4s" },
-  { left: "50.0%", top: "48.2%", width: "9.5%", animationDelay: "-1.3s" },
-  { left: "67.8%", top: "49.5%", width: "8.5%", animationDelay: "-2.0s" },
-  // Side fairy-light curtain glints
-  { left: "17.2%", top: "55.0%", width: "7%", animationDuration: "2.1s", animationDelay: "-0.6s" },
-  { left: "83.0%", top: "55.0%", width: "7%", animationDuration: "2.4s", animationDelay: "-1.5s" },
-  // 4 glowing brass step lanterns
-  { left: "16.2%", top: "94.5%", width: "6.5%", animationDuration: "1.9s", animationDelay: "-0.3s" },
-  { left: "30.0%", top: "90.0%", width: "6%", animationDuration: "2.2s", animationDelay: "-1.1s" },
-  { left: "70.2%", top: "90.0%", width: "6%", animationDuration: "2.0s", animationDelay: "-0.8s" },
-  { left: "83.8%", top: "94.5%", width: "6.5%", animationDuration: "2.3s", animationDelay: "-1.6s" },
+  // 4 visible arch crystal chandeliers
+  { left: "7.5%", top: "48.0%", width: "9%", animationDelay: "0s" },
+  { left: "24.1%", top: "49.5%", width: "11%", animationDelay: "-0.7s" },
+  { left: "70.5%", top: "49.5%", width: "11%", animationDelay: "-1.4s" },
+  { left: "86.0%", top: "51.5%", width: "9%", animationDelay: "-2.0s" },
+  // Overhanging white wisteria floral cloud micro-twinkles
+  { left: "36.5%", top: "30.5%", width: "6.5%", animationDuration: "2.1s", animationDelay: "-0.4s" },
+  { left: "47.4%", top: "28.5%", width: "7%", animationDuration: "2.4s", animationDelay: "-1.1s" },
+  { left: "58.2%", top: "31.0%", width: "6.5%", animationDuration: "2.2s", animationDelay: "-1.8s" },
+  // Soft warm halos behind central arch & side uplights
+  { left: "47.3%", top: "43.6%", width: "12%", animationDuration: "3.2s", animationDelay: "-0.9s" },
+  { left: "15.2%", top: "44.0%", width: "6%", animationDuration: "2.5s", animationDelay: "-0.2s" },
+  { left: "78.8%", top: "44.0%", width: "6%", animationDuration: "2.5s", animationDelay: "-1.5s" },
+  // Glowing flower-outline lamps flanking white steps
+  { left: "21.8%", top: "82.0%", width: "8%", animationDuration: "2.0s", animationDelay: "-0.6s" },
+  { left: "89.0%", top: "83.0%", width: "7.5%", animationDuration: "2.3s", animationDelay: "-1.3s" },
 ];
 
 const AISLE_MOTES: readonly CSSProperties[] = [
@@ -441,14 +439,6 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
     setButterfliesActive(true);
     setPhase("there");
   }, [startMusicOnTap]);
-
-  const handleReplayDoors = useCallback(() => {
-    clearTimers();
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setSkippedIntro(false);
-    setButterfliesActive(false);
-    setPhase("ready");
-  }, []);
 
   const toggleMusic = useCallback(() => {
     const el = audioRef.current;
@@ -879,20 +869,7 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
             </div>
           </section>
 
-          {/* 5. MINIMAL CLICKABLE ROUTE MAPS (Zero zoom/expand controls — tap opens Google Maps!) */}
-          <section id="pc-map" className="pc-map-section" aria-labelledby="pc-map-heading">
-            <h2 id="pc-map-heading" className="pc-reveal">
-              Route Maps
-            </h2>
-            <span className="pc-rule" aria-hidden="true" />
-            <div className="pc-min-maps-stack">
-              {content.events.map((event) => (
-                <MinimalRouteMap key={event.id} event={event} />
-              ))}
-            </div>
-          </section>
-
-          {/* 6. FAREWELL FOOTER */}
+          {/* 5. FAREWELL FOOTER */}
           <footer id="pc-farewell" className="pc-farewell">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/pearl-chapel/garland.webp" alt="" aria-hidden="true" className="pc-garland l" />
@@ -953,17 +930,6 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   )}
                 </button>
               </div>
-
-              <nav aria-label="Wedding features" className="pc-explore-links">
-                <Link href="/story">Our Story</Link>
-                <Link href="/blessings">Blessings</Link>
-                <Link href="/gallery">Gallery</Link>
-                <Link href="/map">Map</Link>
-                <Link href="/announcements">Updates</Link>
-                <button type="button" onClick={handleReplayDoors}>
-                  Replay Doors
-                </button>
-              </nav>
 
               <p className="pc-credit">A Story Called Forever</p>
             </div>

@@ -836,6 +836,16 @@
   margin-bottom: 6px;
 }
 
+.pc-outside .pc-salutation-line {
+  font: italic 700 clamp(24px, calc(6.8 * var(--u)), 32px) / 1.2 var(--caps);
+  color: #7c243b;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+  text-shadow:
+    0 1px 10px rgba(255, 253, 248, 0.96),
+    0 0 22px rgba(255, 253, 248, 0.92);
+}
+
 .pc-outside-names {
   margin-top: 6px;
   font: 400 calc(8 * var(--u)) / 1.15 var(--title);
