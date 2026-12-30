@@ -11,7 +11,6 @@ import {
 } from "react";
 import { Calendar, Check, Copy, MessageCircle } from "lucide-react";
 import { ButterflyCanvas } from "@/components/pearl-chapel/ButterflyCanvas";
-import { GoldRingSvg } from "@/components/pearl-chapel/GoldRingSvg";
 import { useInvitationExperience } from "@/components/providers/InvitationExperienceProvider";
 import { buildIcsContent } from "@/lib/calendar/ics";
 import type { EventDetail, PearlChapelContent } from "@/lib/couple/presentation";
@@ -794,23 +793,41 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   <div className="pc-halo-ripple r1" />
                   <div className="pc-halo-ripple r2" />
                 </div>
-                <div className="pc-ring a">
-                  <GoldRingSvg
-                    idSuffix="a"
-                    engraveName={content.firstName.split(" ")[0]}
-                    engraveOffset={content.firstName.split(" ")[0]!.length > 7 ? "38%" : "43%"}
-                  />
-                </div>
-                <div className="pc-ring b">
-                  <GoldRingSvg
-                    idSuffix="b"
-                    engraveName={content.secondName.split(" ")[0]}
-                    engraveOffset={content.secondName.split(" ")[0]!.length > 7 ? "59%" : "52%"}
-                  />
-                </div>
-                <div className="pc-ring over">
-                  <GoldRingSvg idSuffix="over" />
-                </div>
+                {(() => {
+                  const firstIsJoseph = content.firstName.toLowerCase().startsWith("joseph");
+                  const ringA = firstIsJoseph
+                    ? { src: "/pearl-chapel/ring-joseph.webp", role: "is-groom" }
+                    : { src: "/pearl-chapel/ring-christymol.webp", role: "is-bride" };
+                  const ringB = firstIsJoseph
+                    ? { src: "/pearl-chapel/ring-christymol.webp", role: "is-bride" }
+                    : { src: "/pearl-chapel/ring-joseph.webp", role: "is-groom" };
+                  return (
+                    <>
+                      <div className={`pc-ring a ${ringA.role}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={ringA.src} alt="" />
+                        <span
+                          className="pc-ring-photo-sheen"
+                          style={{
+                            WebkitMaskImage: `url(${ringA.src})`,
+                            maskImage: `url(${ringA.src})`,
+                          }}
+                        />
+                      </div>
+                      <div className={`pc-ring b ${ringB.role}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={ringB.src} alt="" />
+                        <span
+                          className="pc-ring-photo-sheen"
+                          style={{
+                            WebkitMaskImage: `url(${ringB.src})`,
+                            maskImage: `url(${ringB.src})`,
+                          }}
+                        />
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="pc-sparkles">
                   {RING_SPARKLES.map((style, idx) => (
                     <span key={`s-${idx}`} className="pc-star" style={style} />
