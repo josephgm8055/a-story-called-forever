@@ -1373,15 +1373,182 @@
 .pc-ring.a {
   transform:
     translateX(calc((-18.2 - (1 - var(--j)) * 58) * var(--u)))
-    rotate(calc(-6deg - (1 - var(--j)) * 220deg))
+    rotate(calc(-5deg - (1 - var(--j)) * 220deg))
     scale(calc(0.95 + var(--k) * 0.06));
 }
 
 .pc-ring.b {
   transform:
     translateX(calc((18.2 + (1 - var(--j)) * 58) * var(--u)))
-    rotate(calc(6deg + (1 - var(--j)) * 220deg))
+    rotate(calc(5deg + (1 - var(--j)) * 220deg))
     scale(calc(0.95 + var(--k) * 0.06));
+}
+
+/* Joyful celebratory "cheers!" upper-rim clink (keeps Joseph & Christymol wide clear!) */
+.pc-ring-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 42%;
+  will-change: transform;
+}
+
+.pc-ring.a .pc-ring-body {
+  animation: pc-ring-cheers-left 4.2s ease-in-out infinite;
+}
+
+.pc-ring.b .pc-ring-body {
+  animation: pc-ring-cheers-right 4.2s ease-in-out infinite;
+}
+
+@keyframes pc-ring-cheers-left {
+  0%,
+  18% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(calc(-2.4 * var(--u)), calc(-0.6 * var(--u)), 0) rotate(-6deg);
+  }
+  42% {
+    transform: translate3d(calc(1.9 * var(--u)), calc(-1.8 * var(--u)), 0) rotate(17deg);
+  }
+  48% {
+    transform: translate3d(calc(-0.9 * var(--u)), calc(-0.7 * var(--u)), 0) rotate(4deg);
+  }
+  56% {
+    transform: translate3d(calc(0.3 * var(--u)), calc(-0.2 * var(--u)), 0) rotate(-2deg);
+  }
+  68%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes pc-ring-cheers-right {
+  0%,
+  18% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(calc(2.4 * var(--u)), calc(-0.6 * var(--u)), 0) rotate(6deg);
+  }
+  42% {
+    transform: translate3d(calc(-1.9 * var(--u)), calc(-1.8 * var(--u)), 0) rotate(-17deg);
+  }
+  48% {
+    transform: translate3d(calc(0.9 * var(--u)), calc(-0.7 * var(--u)), 0) rotate(-4deg);
+  }
+  56% {
+    transform: translate3d(calc(-0.3 * var(--u)), calc(-0.2 * var(--u)), 0) rotate(2deg);
+  }
+  68%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.pc-cheers-burst {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: var(--k);
+}
+
+.pc-cheers-spark {
+  position: absolute;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  translate: -50% -50%;
+  opacity: 0;
+  animation: pc-cheers-spark-flash 4.2s ease-out infinite;
+}
+
+.pc-cheers-spark::before,
+.pc-cheers-spark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fffef6 46%, #ffe39a 54%, transparent);
+  filter: drop-shadow(0 0 6px rgba(242, 198, 92, 0.95));
+}
+
+.pc-cheers-spark::before {
+  width: 100%;
+  height: 2.5px;
+}
+
+.pc-cheers-spark::after {
+  width: 2.5px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #fffef6 46%, #ffe39a 54%, transparent);
+}
+
+.pc-cheers-ring {
+  position: absolute;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(236, 194, 96, 0.9);
+  opacity: 0;
+  animation: pc-cheers-ring-pop 4.2s ease-out infinite;
+}
+
+@keyframes pc-cheers-spark-flash {
+  0%,
+  39% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.25) rotate(18deg);
+  }
+  52% {
+    opacity: 0.4;
+    transform: scale(0.75) rotate(36deg);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(45deg);
+  }
+}
+
+@keyframes pc-cheers-ring-pop {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  43% {
+    opacity: 0.92;
+    transform: scale(0.7);
+  }
+  58% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-ring.a .pc-ring-body,
+  .pc-ring.b .pc-ring-body,
+  .pc-cheers-spark,
+  .pc-cheers-ring {
+    animation: none;
+  }
 }
 
 .pc-vow {

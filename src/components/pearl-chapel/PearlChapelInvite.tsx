@@ -804,26 +804,34 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
                   return (
                     <>
                       <div className={`pc-ring a ${ringA.role}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={ringA.src} alt="" />
-                        <span
-                          className="pc-ring-photo-sheen"
-                          style={{
-                            WebkitMaskImage: `url(${ringA.src})`,
-                            maskImage: `url(${ringA.src})`,
-                          }}
-                        />
+                        <div className="pc-ring-body">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={ringA.src} alt="" />
+                          <span
+                            className="pc-ring-photo-sheen"
+                            style={{
+                              WebkitMaskImage: `url(${ringA.src})`,
+                              maskImage: `url(${ringA.src})`,
+                            }}
+                          />
+                        </div>
                       </div>
                       <div className={`pc-ring b ${ringB.role}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={ringB.src} alt="" />
-                        <span
-                          className="pc-ring-photo-sheen"
-                          style={{
-                            WebkitMaskImage: `url(${ringB.src})`,
-                            maskImage: `url(${ringB.src})`,
-                          }}
-                        />
+                        <div className="pc-ring-body">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={ringB.src} alt="" />
+                          <span
+                            className="pc-ring-photo-sheen"
+                            style={{
+                              WebkitMaskImage: `url(${ringB.src})`,
+                              maskImage: `url(${ringB.src})`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="pc-cheers-burst" aria-hidden="true">
+                        <span className="pc-cheers-spark" />
+                        <span className="pc-cheers-ring" />
                       </div>
                     </>
                   );
