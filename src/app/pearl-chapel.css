@@ -1125,8 +1125,8 @@
 
 .pc-rings {
   position: relative;
-  width: calc(90 * var(--u));
-  height: calc(54 * var(--u));
+  width: calc(76 * var(--u));
+  height: calc(38 * var(--u));
   margin: calc(4 * var(--u)) 0;
 }
 
@@ -1300,21 +1300,21 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(43 * var(--u));
-  filter: drop-shadow(0 calc(3.6 * var(--u)) calc(2.8 * var(--u)) rgba(80, 58, 22, 0.36));
+  width: calc(34 * var(--u));
+  filter: drop-shadow(0 calc(2.8 * var(--u)) calc(2.2 * var(--u)) rgba(80, 58, 22, 0.34));
   will-change: transform, opacity;
 }
 
 .pc-ring.is-groom {
-  width: calc(46.5 * var(--u));
+  width: calc(34 * var(--u));
   aspect-ratio: 720 / 467;
-  margin: calc(-15 * var(--u)) 0 0 calc(-23.25 * var(--u));
+  margin: calc(-11 * var(--u)) 0 0 calc(-17 * var(--u));
 }
 
 .pc-ring.is-bride {
-  width: calc(40.5 * var(--u));
+  width: calc(34 * var(--u));
   aspect-ratio: 720 / 412;
-  margin: calc(-11.6 * var(--u)) 0 0 calc(-20.25 * var(--u));
+  margin: calc(-9.7 * var(--u)) 0 0 calc(-17 * var(--u));
 }
 
 .pc-ring img {
@@ -1372,16 +1372,16 @@
 
 .pc-ring.a {
   transform:
-    translateX(calc((-22.8 - (1 - var(--j)) * 62) * var(--u)))
-    rotate(calc(-7deg - (1 - var(--j)) * 220deg))
-    scale(calc(0.94 + var(--k) * 0.08));
+    translateX(calc((-18.2 - (1 - var(--j)) * 58) * var(--u)))
+    rotate(calc(-6deg - (1 - var(--j)) * 220deg))
+    scale(calc(0.95 + var(--k) * 0.06));
 }
 
 .pc-ring.b {
   transform:
-    translateX(calc((22.2 + (1 - var(--j)) * 62) * var(--u)))
-    rotate(calc(7deg + (1 - var(--j)) * 220deg))
-    scale(calc(0.94 + var(--k) * 0.08));
+    translateX(calc((18.2 + (1 - var(--j)) * 58) * var(--u)))
+    rotate(calc(6deg + (1 - var(--j)) * 220deg))
+    scale(calc(0.95 + var(--k) * 0.06));
 }
 
 .pc-vow {
