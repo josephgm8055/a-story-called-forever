@@ -1307,8 +1307,8 @@
 
 .pc-ring.is-groom {
   width: calc(34 * var(--u));
-  aspect-ratio: 720 / 467;
-  margin: calc(-11 * var(--u)) 0 0 calc(-17 * var(--u));
+  aspect-ratio: 720 / 412;
+  margin: calc(-9.7 * var(--u)) 0 0 calc(-17 * var(--u));
 }
 
 .pc-ring.is-bride {
