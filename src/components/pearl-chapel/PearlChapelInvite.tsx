@@ -649,7 +649,6 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
           <div className="pc-mist" aria-hidden="true" />
 
           <div className="pc-words pc-outside" aria-hidden={inWalkSequence}>
-            {content.greeting ? <p className="pc-salutation-line">{content.greeting}</p> : null}
             <p className="pc-caps">{content.introEyebrow}</p>
             <p className="pc-outside-names">
               {content.firstName} &amp; {content.secondName}
@@ -667,9 +666,6 @@ export function PearlChapelInvite({ content }: { content: PearlChapelContent }) 
           </button>
 
           <div ref={insideWordsRef} className="pc-words pc-inside">
-            {content.greeting ? (
-              <p className="pc-salutation-line pc-delay-1">{content.greeting}</p>
-            ) : null}
             <p id="pc-hero-line" className="pc-caps pc-delay-1">
               {content.heroEyebrow}
             </p>
